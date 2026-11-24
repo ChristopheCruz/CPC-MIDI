@@ -157,6 +157,7 @@ button.ghost { background: transparent; color: var(--accent); }
   <h2>Peut-on essayer par la prise cassette ?</h2>
   <div class="answer read">
     <p class="big">Oui, et MIDITEST la compare à BUSY dans la même capture.</p>
+    <p><span class="pill ok">ESSAI DU 25/11</span> Sur le montage réel, la prise cassette marche mal et le port imprimante marche bien : <b>BUSY est retenu</b> et devient l'entrée par défaut de MIDITEST.</p>
     <p>L'entrée cassette arrive sur le bit 7 du port B du PPI, la ligne BUSY sur le bit 6 : une seule lecture du port donne les deux. Reliez la sortie RX du module aux deux entrées à la fois ; la SONDE et la CAPTURE affichent une colonne par entrée, avec un verdict pour chacune.</p>
     <p>L'étage d'entrée cassette du 6128 (comparateur prévu pour le son d'un magnétophone) n'est pas documenté. Commencez avec une résistance de 4,7 kΩ en série vers la broche 4 ; si la SONDE ne voit aucun front côté CASSETTE, essayez sans. Si la cassette donne <span class="pill bad">DEFORME</span> ou <span class="pill mut">RIEN</span> alors que BUSY donne <span class="pill ok">OK</span>, la suite du projet passera par BUSY.</p>
   </div>
@@ -467,10 +468,10 @@ Branchement : RX -> CASSETTE = prise TAPE broche 4 (masse broche 2)
   3  RECEPTION   octets et messages MIDI en direct
   4  JOUER       le clavier maitre joue sur l'AY (voie A)
 
-  E  ENTREE      (tests 2 a 4) :    CASSETTE (prise TAPE, broche 4)
+  E  ENTREE      (tests 2 a 4) :    BUSY (prise imprimante, broche 11)
 
   Dans un test, ESPACE revient a ce menu.</pre></div>
-  <p class="read"><span class="mono">E</span> choisit l'entrée des tests 2 à 4 (CASSETTE au démarrage). La SONDE regarde toujours les deux. <span class="mono">ESPACE</span> revient au menu depuis n'importe quel test.</p>
+  <p class="read"><span class="mono">E</span> choisit l'entrée des tests 2 à 4 (BUSY au démarrage). La SONDE regarde toujours les deux. <span class="mono">ESPACE</span> revient au menu depuis n'importe quel test.</p>
 
   <!-- 1 SONDE -->
   <article class="test">
@@ -570,7 +571,8 @@ T = trace du signal    C = nouvelle capture    ESPACE = menu</pre></div>
         <thead><tr><th>Vous voyez</th><th>Cela veut dire</th></tr></thead>
         <tbody>
           <tr><td>Messages justes, 0 erreur</td><td><span class="pill ok">BON</span> le récepteur tient la vitesse</td></tr>
-          <tr><td>Erreurs en jouant vite</td><td>Un octet arrivé pendant l'affichage (quelques ms) : attendu sur ce test, pas sur JOUER</td></tr>
+          <tr><td>Rien ne s'affiche en jouant</td><td>Normal : l'affichage attend 1 s de silence pour ne rien rater</td></tr>
+          <tr><td>Premier message manquant après une reprise</td><td>Rejoué pendant l'affichage : l'affichage s'arrête, au plus ce message est perdu</td></tr>
           <tr><td>Erreurs même note par note</td><td>Signal déformé : revenir à CAPTURE</td></tr>
           <tr><td>FE qui monte tout seul</td><td>Le clavier envoie la détection active toutes les 300 ms</td></tr>
         </tbody>
@@ -578,7 +580,7 @@ T = trace du signal    C = nouvelle capture    ESPACE = menu</pre></div>
     </div>
     <div class="screen"><span class="cap">RECEPTION · note, modulation, note relâchée, molette</span><pre>RECEPTION - octets MIDI en direct          ESPACE = menu    entree : BUSY
 
-Niveau de repos detecte : 1    (affichage pendant les silences)
+Niveau de repos detecte : 1    (affichage apres 1 s de silence)
 
 90 3C 64    NOTE ON   C 4  VEL 100   CANAL   1
 B0 01 20    CONTROLE   1 =  32   CANAL   1
@@ -617,7 +619,7 @@ Niveau de repos detecte : 1
 Derniere note : G 4  VEL 110
 
 Une seule voix : la derniere note jouee a la priorite.
-Le son part 0,5 ms apres la fin du message (silence detecte).
+Le son part 0,5 ms apres le message. Affichage apres 1 s de silence.
 
 Octets     3  Erreurs     0  FE     0  F8     0</pre></div>
   </article>
@@ -626,7 +628,7 @@ Octets     3  Erreurs     0  FE     0  F8     0</pre></div>
 <section>
   <span class="eyebrow">Sous le capot</span>
   <h2>Comment un octet est lu</h2>
-  <p class="read">Au repos, le programme lit l'entrée toutes les 8, 8 puis 12 µs. Dès qu'il voit le bit de start, il attend 42 µs et lit le bit 0, puis un bit toutes les 32 µs. Comme le start est vu 0 à 12 µs après le front, chaque lecture tombe dans une fenêtre de 12 µs centrée sur le milieu du bit. Après le bit 7, il attend que la ligne revienne au repos (bit de stop) avant de guetter le start suivant : les octets collés d'un accord ne décalent rien.</p>
+  <p class="read">Au repos, le programme lit l'entrée toutes les 8, 8 puis 12 µs. Dès qu'il voit le bit de start, il attend 42 µs et lit le bit 0, puis un bit toutes les 32 µs. Comme le start est vu 0 à 12 µs après le front, chaque lecture tombe dans une fenêtre de 12 µs centrée sur le milieu du bit. Après le bit 7, il attend que la ligne revienne au repos (bit de stop) avant de guetter le start suivant : les octets collés d'un accord ne décalent rien. Pendant qu'on joue, le programme ne fait que décoder (quelques dizaines de µs par message) : l'affichage, lent, attend 1 s de silence, et s'interrompt dès que le clavier rejoue. Après 7 ms de silence, le décodage se réaligne sur le début d'un message.</p>
   <div class="diagram">
     <svg viewBox="0 0 760 170" role="img" aria-label="Octet 90 hexadécimal sur la ligne MIDI : start, 8 bits poids faible en premier, stop, avec les fenêtres de lecture au milieu de chaque bit">
       <g stroke="var(--line)" stroke-width="1">
@@ -668,8 +670,9 @@ Octets     3  Erreurs     0  FE     0  F8     0</pre></div>
         <tr><td>Vitesse du clavier, phase quelconque du start</td><td class="num">−5 % à +4 %</td></tr>
         <tr><td>Idem avec des fronts montants 5 µs en retard (6N138 lent)</td><td class="num">−5,5 % à +1,5 %</td></tr>
         <tr><td>Accord en statut implicite (7 octets collés)</td><td class="num">0 erreur</td></tr>
+        <tr><td>Jeu réel : accord plaqué à 4 ms, legato (Note Off 3 ms après la note suivante), staccato</td><td class="num">25 / 25 octets</td></tr>
         <tr><td>Toutes les valeurs d'octet, polarité inversée sur la cassette</td><td class="num">0 erreur</td></tr>
-        <tr><td>Tests automatiques (<span class="mono">tools/test_miditest.py</span>)</td><td class="num">15 / 15</td></tr>
+        <tr><td>Tests automatiques (<span class="mono">tools/test_miditest.py</span>)</td><td class="num">19 / 19</td></tr>
       </tbody>
     </table>
   </div>

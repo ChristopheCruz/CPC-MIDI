@@ -28,7 +28,13 @@ Les deux entrées peuvent être reliées en même temps : MIDITEST les compare.
    programme, pitch bend ; FE et F8 comptés).
 4. **JOUER** : la dernière note jouée sonne sur la voie A de l'AY.
 
-`E` choisit l'entrée des tests 2 à 4. `ESPACE` revient au menu.
+`E` choisit l'entrée des tests 2 à 4 : **BUSY par défaut** (sur le montage réel, la prise
+cassette marche mal, le port imprimante bien). `ESPACE` revient au menu.
+
+MIDITEST reste l'outil de mise au point du montage.  Pendant qu'on joue, RECEPTION et
+JOUER ne font que décoder (et jouer) : l'affichage, lent (firmware), attend 1 s de
+silence et s'interrompt si le clavier rejoue.  Après 7 ms de silence, le décodage se
+réaligne sur un début de message.
 
 Récepteur : le start est vu 0 à 12 µs après le front, la lecture du bit 0
 tombe au milieu du bit en moyenne, les bits suivants sont lus toutes les

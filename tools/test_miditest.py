@@ -24,6 +24,7 @@ import cpcsim  # noqa: E402
 DSK = os.path.join(ROOT, "build", "miditest.dsk")
 SYM = os.path.join(ROOT, "build", "miditest.sym")
 cpcsim.FW[0xBC05] = "SCR_SET_OFFSET"
+cpcsim.FW[0xBB78] = "TXT_GET_CURSOR"
 
 
 class Line:
@@ -75,7 +76,21 @@ class MidiCPC(cpcsim.CPC):
     def fw_SCR_SET_OFFSET(self):
         self._corrupt("af", "hl")
 
+    # Durées réalistes (estimées) du firmware en mode 2, en plus des 50 NOP
+    # comptés par cpcsim : c'est pendant ces affichages que le récepteur est
+    # sourd.
+    TXT_COST, CURSOR_COST = 600, 150
+
+    def fw_TXT_SET_CURSOR(self):
+        super().fw_TXT_SET_CURSOR()
+        self.t += self.CURSOR_COST
+
+    def fw_TXT_GET_CURSOR(self):
+        self.m.h, self.m.l = self.cur
+        self._corrupt("af")
+
     def fw_TXT_OUTPUT(self):
+        self.t += self.TXT_COST
         col, row = self.cur
         if col > 80:
             col, row = 1, row + 1
@@ -111,6 +126,23 @@ class MidiCPC(cpcsim.CPC):
 
 def period(note):
     return min(4095, round(1_000_000 / (16 * 440 * 2 ** ((note - 69) / 12))))
+
+
+def playing(t0):
+    """Jeu réel au clavier, statut implicite : accord plaqué (notes à 4 ms),
+    relâché (3 ms), legato (Note Off 3 ms après la note suivante), staccato."""
+    chunks = [(0, [0x90, 60, 90]), (4, [64, 85]), (8, [67, 80]),
+              (150, [60, 0]), (153, [64, 0]), (156, [67, 0]),
+              (300, [62, 100]), (420, [64, 100]), (423, [62, 0]), (540, [64, 0]),
+              (600, [65, 110]), (640, [65, 0])]
+    ev = []
+    for ms, data in chunks:
+        ev += stream(data, t0 + ms * 1000)
+    return ev
+
+
+PLAYING_BYTES = 25
+PLAYING_VOLUMES = [11, 10, 10, 0, 12, 12, 0, 13, 0]     # registre 8 de l'AY
 
 
 class Receiver(unittest.TestCase):
@@ -259,8 +291,9 @@ class FromMenu(unittest.TestCase):
     def test_sonde(self):
         cpc = self.start()
         t0 = cpc.t
-        cpc.lines[6] = Line(stream([0x90, 0x3C, 0x64] * 30, t0 + 1000, gap_us=2000))
-        cpc.space_at = t0 + 260_000
+        cpc.lines[6] = Line(stream([0x90, 0x3C, 0x64] * 120, t0 + 1000, gap_us=2000))
+        cpc.space_at = t0 + 900_000                     # (l'écran SONDE prend 0,3 s)
+        cpc.space_len = 500_000                         # SONDE lit le clavier toutes les 0,15 s
         shot = []
         cpc.on_key_read = lambda c: shot.append(c.screen[:]) if c.t < c.space_at else None
         cpc.menu("1")
@@ -272,8 +305,7 @@ class FromMenu(unittest.TestCase):
 
     def test_reception(self):
         cpc = self.start()
-        cpc.menu("E", until="MENU_KEY")                 # entrée : BUSY
-        self.assertIn("BUSY", cpc.row(17))
+        self.assertIn("BUSY", cpc.row(17))              # entrée par défaut
         t0 = cpc.t
         cpc.chars = [ord("3")]
         cpc.step()
@@ -295,18 +327,17 @@ class FromMenu(unittest.TestCase):
 
     def test_reception_screen(self):
         cpc = self.start()
-        cpc.menu("E")
         cpc.chars = [ord("3")]
         cpc.step()
         cpc.run_until("RX_IDLE")
         t0 = cpc.t
         cpc.lines[6] = Line(stream([0x90, 0x3C, 0x64], t0 + 2000) +
                             stream([0xB0, 0x01, 0x20], t0 + 80_000))
-        cpc.space_at = t0 + 300_000
+        cpc.space_at = t0 + 1_600_000                   # affichage après 1 s de silence
         seen = []
-        cpc.on_key_read = lambda c: seen.append(c.screen_text()) if not seen and c.t > t0 + 200_000 else None
+        cpc.on_key_read = lambda c: seen.append(c.screen_text()) if c.t < c.space_at else None
         cpc.run_until("MENU_KEY", 60_000_000)
-        text = seen[0]
+        text = seen[-1]
         self.assertIn("90 3C 64    NOTE ON   C 4  VEL 100   CANAL   1", text)
         self.assertIn("B0 01 20    CONTROLE   1 =  32   CANAL   1", text)
         rows = text.split("\n")
@@ -315,7 +346,6 @@ class FromMenu(unittest.TestCase):
 
     def test_jouer(self):
         cpc = self.start()
-        cpc.menu("E")
         cpc.chars = [ord("4")]
         cpc.step()
         cpc.run_until("RX_IDLE")
@@ -336,6 +366,86 @@ class FromMenu(unittest.TestCase):
         # le son part peu après la fin du message (silence de 416 µs)
         t_on = [t for t, r, v in cpc.ay_writes[start:] if r == 8][0]
         self.assertLess(t_on - (t0 + 2000 + 3 * 320), 1500)
+
+
+class RealPlaying(unittest.TestCase):
+    """Le récepteur ne doit pas être sourd pendant qu'on joue."""
+
+    def start(self, key):
+        cpc = MidiCPC()
+        cpc.to_menu()
+        cpc.chars = [ord(key)]
+        cpc.step()
+        cpc.run_until("RX_IDLE")
+        return cpc
+
+    def test_jouer(self):
+        cpc = self.start("4")
+        t0 = cpc.t
+        cpc.lines[6] = Line(playing(t0 + 2000))
+        cpc.space_at = t0 + 1_500_000
+        start = len(cpc.ay_writes)
+        cpc.run_until("MENU_KEY", 200_000_000)
+        vols = [v for _, r, v in cpc.ay_writes[start:] if r == 8]
+        self.assertEqual((cpc.var("RX_COUNT", 2), cpc.var("RX_ERRS", 2)), (PLAYING_BYTES, 0))
+        self.assertEqual(vols, PLAYING_VOLUMES + [0])
+
+    def test_reception(self):
+        cpc = self.start("3")
+        t0 = cpc.t
+        cpc.lines[6] = Line(playing(t0 + 2000))
+        cpc.space_at = t0 + 3_500_000
+        seen = []
+        cpc.on_key_read = lambda c: seen.append(c.screen_text()) if c.t < c.space_at else None
+        cpc.run_until("MENU_KEY", 200_000_000)
+        self.assertEqual((cpc.var("RX_COUNT", 2), cpc.var("RX_ERRS", 2)), (PLAYING_BYTES, 0))
+        text = seen[-1]
+        self.assertEqual(text.count("NOTE ON"), 6, text)
+        self.assertEqual(text.count("NOTE OFF"), 6, text)
+
+
+    def test_reception_replay_during_display(self):
+        """Le clavier rejoue pendant l'affichage : l'affichage s'arrête,
+        au plus le premier message de la reprise (3 octets) est perdu."""
+        cpc = self.start("3")
+        t0 = cpc.t
+        shows = []
+        h = cpc.addr("SHOW_LOG")
+        step = cpc.step
+
+        def spy():
+            if cpc.m.pc == h:
+                shows.append(cpc.t - t0)
+            step()
+        cpc.step = spy
+        first = playing(t0 + 2000)
+        cpc.lines[6] = Line(first)
+        # on cherche l'instant où l'affichage commence, puis on rejoue 20 ms après
+        cpc.space_at = None
+        while not shows:
+            cpc.step()
+        again = playing(t0 + shows[0] + 20_000)
+        cpc.lines[6] = Line(first + again)
+        cpc.space_at = t0 + shows[0] + 3_000_000
+        cpc.run_until("MENU_KEY", 300_000_000)
+        got = cpc.var("RX_COUNT", 2)
+        self.assertGreaterEqual(got, 2 * PLAYING_BYTES - 3, (got, cpc.var("RX_ERRS", 2)))
+
+    def test_jouer_replay_after_rest(self):
+        """Reprise juste après l'affichage de JOUER (1 s de silence)."""
+        cpc = self.start("4")
+        t0 = cpc.t
+        first = playing(t0 + 2000)
+        again = playing(t0 + 2000 + 640_000 + 1_000_000 + 15_000)   # pendant l'affichage
+        cpc.lines[6] = Line(first + again)
+        cpc.space_at = t0 + 4_000_000
+        start = len(cpc.ay_writes)
+        cpc.run_until("MENU_KEY", 300_000_000)
+        got = cpc.var("RX_COUNT", 2)
+        self.assertGreaterEqual(got, 2 * PLAYING_BYTES - 1, (got, cpc.var("RX_ERRS", 2)))
+        vols = [v for _, r, v in cpc.ay_writes[start:] if r == 8]
+        self.assertEqual(vols[:len(PLAYING_VOLUMES)], PLAYING_VOLUMES)
+        self.assertEqual(vols[-1], 0)
 
 
 if __name__ == "__main__":

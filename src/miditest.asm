@@ -22,6 +22,7 @@
 
 KM_WAIT_CHAR    equ #BB06
 TXT_OUTPUT      equ #BB5A
+TXT_GET_CURSOR  equ #BB78
 TXT_SET_CURSOR  equ #BB75
 TXT_CUR_OFF     equ #BB84
 SCR_SET_OFFSET  equ #BC05
@@ -53,7 +54,7 @@ start:
         ld bc,#fa7e             ; moteur du lecteur de disquette arrêté
         xor a                   ; (le firmware ne le fera pas : interruptions
         out (c),a               ;  coupées pendant les tests)
-        ld a,MASK_CAS
+        ld a,MASK_BUSY          ; BUSY : la prise cassette marche mal
         ld (inp_mask),a
         xor a
         ld bc,0
@@ -90,7 +91,7 @@ menu_key:
 
 show_input:
         ld hl,#2511             ; colonne 37, ligne 17
-        call TXT_SET_CURSOR
+        call setcur
         ld a,(inp_mask)
         cp MASK_CAS
         ld hl,txt_cas
@@ -173,7 +174,7 @@ ts_show:
         add hl,de
         ld (tot6),hl
         ld hl,#1307             ; cassette : ligne 7
-        call TXT_SET_CURSOR
+        call setcur
         ld a,(ts_level)
         rlca
         call ts_bit
@@ -181,7 +182,7 @@ ts_show:
         ld de,(tot7)
         call ts_vals
         ld hl,#1309             ; busy : ligne 9
-        call TXT_SET_CURSOR
+        call setcur
         ld a,(ts_level)
         rlca
         rlca
@@ -205,7 +206,7 @@ ts_vals:                        ; HL = fronts, DE = total (curseur après le niv
 
 ts_bit: and 1
         add a,'0'
-        jp TXT_OUTPUT
+        jp putc
 
 bar:                            ; HL = fronts : une barre de 28 caractères au plus
         srl h
@@ -227,7 +228,7 @@ bar_l:  ld a,c
         ld a,'#'
         jr nz,bar_c
         ld a,' '
-bar_c:  call TXT_OUTPUT
+bar_c:  call putc
         ld a,c
         or a
         jr z,bar_n
@@ -503,10 +504,10 @@ show_results:
         jr z,sr_1
         ld ix,st_busy
 sr_1:   ld hl,#0D0C             ; colonne 13, ligne 12
-        call TXT_SET_CURSOR
+        call setcur
         call pr_inp_short
         ld hl,#010D
-        call TXT_SET_CURSOR
+        call setcur
         ld b,(ix+ST_NB)
         ld a,b
         or a
@@ -518,7 +519,7 @@ sr_1:   ld hl,#0D0C             ; colonne 13, ligne 12
 rb_l:   ld a,(hl)
         call pr_hex
         ld a,' '
-        call TXT_OUTPUT
+        call putc
         inc hl
         inc c
         ld a,c
@@ -526,7 +527,7 @@ rb_l:   ld a,(hl)
         jr nz,rb_n
         push hl
         ld hl,#010E
-        call TXT_SET_CURSOR
+        call setcur
         pop hl
         ld a,c
 rb_n:   cp 48
@@ -534,7 +535,7 @@ rb_n:   cp 48
         djnz rb_l
 rb_msgs:
         call mp_reset
-        ld hl,print_msg
+        ld hl,print_live
         ld (mp_handler),hl
         ld a,16
         ld (msg_line),a
@@ -613,7 +614,7 @@ res_col:                        ; A = colonne, IX = résultats
 rc_v:   jp prtxt
 rc_at:  ld a,(rc_col)
         ld h,a
-        jp TXT_SET_CURSOR
+        jp setcur
 
 pr_us:                          ; HL = échantillons -> µs (x 8), "-" si aucun
         ld a,h
@@ -653,7 +654,7 @@ tr_sl:  ld a,(tr_s)
         inc a
         ld l,a
         ld h,1
-        call TXT_SET_CURSOR
+        call setcur
         ld hl,(tr_off)
         ld a,(tr_s)
         or a
@@ -723,10 +724,10 @@ pr_time:                        ; "t =  12.3 ms" pour l'échantillon tr_idx
         push af
         call pr_dec3
         ld a,'.'
-        call TXT_OUTPUT
+        call putc
         pop af
         add a,'0'
-        call TXT_OUTPUT
+        call putc
         ld hl,txt_ms
         jp prtxt
 
@@ -835,12 +836,18 @@ t_recv:
         ld hl,txt_recv
         call prtxt
         ld hl,#4601             ; colonne 70, ligne 1 : nom de l'entrée
-        call TXT_SET_CURSOR
+        call setcur
         call pr_inp_short
         call rx_setup
         call mp_reset
-        ld hl,print_msg
+        ld hl,log_msg
         ld (mp_handler),hl
+        ld hl,CAPBUF
+        ld (log_w),hl
+        ld (log_r),hl
+        xor a
+        ld (quiet),a
+        ld (ri_dirty),a
         ld a,6
         ld (msg_line),a
         ld (msg_min),a
@@ -856,10 +863,13 @@ t_recv:
         call rx_run
         jp test_exit
 
-recv_idle:                      ; silence : afficher les octets reçus
+; Pendant qu'on joue, le récepteur ne doit jamais être sourd : un appel ne
+; fait que décoder les octets reçus (quelques dizaines de µs).  L'affichage,
+; lent (firmware), attend un vrai silence.
+recv_idle:                      ; décoder tout de suite, afficher après 1 s
         ld a,(rx_read)
         cp e
-        jr z,ri_keys
+        jr z,ri_quiet
 ri_l:   ld l,a
         ld h,RING/256
         ld a,(hl)
@@ -874,18 +884,122 @@ ri_l:   ld l,a
         ld (rx_read),a
         cp e
         jr nz,ri_l
+        xor a
+        ld (quiet),a
+        jp key_check
+ri_quiet:
+        call quiet_tick
+        cp 140                  ; 140 x 7,2 ms : 1 s de silence
+        jr nz,ri_keys
+        ld a,(ri_dirty)
+        or a
+        jr z,ri_keys            ; rien de neuf (FE seuls)
         push de
+        call watch_on
+        call show_log
         call rx_counters
+        call watch_off
         pop de
+        ld a,(abort)            ; interrompu : on réaffichera
+        ld (ri_dirty),a
 ri_keys:
         jp key_check
+
+quiet_tick:                     ; un appel de plus sans octet : A = silence
+        ld hl,quiet
+        ld a,(hl)
+        inc a
+        jr z,qt_max             ; reste à 255
+        ld (hl),a
+        cp 1
+        ret nz
+        xor a                   ; 7 ms de silence : message suivant aligné
+        ld (mp_cnt),a           ;   (un octet perdu ne décale plus rien)
+        inc a
+        ret
+qt_max: dec a
+        ret
+
+log_msg:                        ; un message complet : noté (4 octets)
+        ld hl,(log_w)
+        ld a,(mp_rs)
+        ld (hl),a
+        inc hl
+        ld a,(mp_d1)
+        ld (hl),a
+        inc hl
+        ld a,(mp_d2)
+        ld (hl),a
+        inc hl
+        ld a,(mp_need)
+        ld (hl),a
+        inc hl
+        ld a,h
+        cp CAPEND/256
+        jr c,lm_ok
+        ld hl,CAPBUF            ; plein : on repart du début
+        ld (log_r),hl
+lm_ok:  ld (log_w),hl
+        ld a,1
+        ld (ri_dirty),a
+        ret
+
+show_log:                       ; les messages notés depuis la dernière fois
+        ld hl,(log_w)           ; (les 16 derniers au plus)
+        ld de,(log_r)
+        or a
+        sbc hl,de
+        ret z
+        ld bc,16*4
+        or a
+        sbc hl,bc
+        jr c,sl_l
+        ld hl,(log_w)
+        or a
+        sbc hl,bc
+        ld (log_r),hl
+sl_l:   ld a,(abort)
+        or a
+        ret nz                  ; le clavier rejoue : la suite plus tard
+        ld hl,(log_r)
+        ld de,(log_w)
+        or a
+        sbc hl,de
+        ret z
+        add hl,de
+        ld a,(hl)
+        ld (pv_rs),a
+        inc hl
+        ld a,(hl)
+        ld (pv_d1),a
+        inc hl
+        ld a,(hl)
+        ld (pv_d2),a
+        inc hl
+        ld a,(hl)
+        ld (pv_need),a
+        inc hl
+        ld (log_r),hl
+        call print_msg
+        jr sl_l
+
+print_live:                     ; CAPTURE : affiché tout de suite
+        ld a,(mp_rs)
+        ld (pv_rs),a
+        ld a,(mp_d1)
+        ld (pv_d1),a
+        ld a,(mp_d2)
+        ld (pv_d2),a
+        ld a,(mp_need)
+        ld (pv_need),a
+        jp print_msg
 
 t_play:
         call cls
         ld hl,txt_play
         call prtxt
         ld hl,#4601             ; colonne 70, ligne 1 : nom de l'entrée
-        call TXT_SET_CURSOR
+        call setcur
         call pr_inp_short
         call rx_setup
         call mp_reset
@@ -895,6 +1009,7 @@ t_play:
         ld (cur_note),a
         xor a
         ld (pl_show),a
+        ld (quiet),a
         call rx_counters
         ld hl,play_idle
         ld (rx_handler),hl
@@ -915,7 +1030,7 @@ t_play:
 play_idle:                      ; silence : jouer les messages reçus
         ld a,(rx_read)
         cp e
-        jr z,pi_keys
+        jr z,pi_quiet
 pi_l:   ld l,a
         ld h,RING/256
         ld a,(hl)
@@ -930,15 +1045,24 @@ pi_l:   ld l,a
         ld (rx_read),a
         cp e
         jr nz,pi_l
+        xor a
+        ld (quiet),a
+        jp key_check
+pi_quiet:
+        call quiet_tick
+        cp 140                  ; 140 x 7,2 ms : 1 s de silence
+        jr nz,pi_keys
         ld a,(pl_show)
         or a
         jr z,pi_keys
-        xor a
-        ld (pl_show),a
         push de
+        call watch_on
         call pl_display
         call rx_counters
+        call watch_off
         pop de
+        ld a,(abort)
+        ld (pl_show),a
 pi_keys:
         jp key_check
 
@@ -1001,7 +1125,7 @@ pm_off: ld a,(mp_d1)
 
 pl_display:
         ld hl,#1106             ; colonne 17, ligne 6
-        call TXT_SET_CURSOR
+        call setcur
         ld a,(pl_note)
         call pr_note
         ld hl,txt_vel
@@ -1033,6 +1157,14 @@ rs_z:   dec c
         jr c,rs_set
         inc a
 rs_set: ld (rx_idlev),a
+        ld a,(inp_mask)
+        ld (la_mask),a
+        ld b,a
+        ld a,(rx_idlev)
+        or a
+        jr z,rs_lp
+        ld a,b
+rs_lp:  ld (la_pat),a
         ; Après IN A,(C) : ADD A,A met le bit 7 dans la retenue et le bit 6
         ; dans le signe.  Saut « actif » : cassette JP NC / JP C, BUSY JP P /
         ; JP M (repos à 1 / à 0) ; saut « repos » = l'autre (opcode XOR 8).
@@ -1064,10 +1196,10 @@ rs_p:   ld (rx_jp1),a
         ld (rx_errs),hl
         ld (rx_count),hl
         ld hl,#1B03             ; colonne 27, ligne 3
-        call TXT_SET_CURSOR
+        call setcur
         ld a,(rx_idlev)
         add a,'0'
-        jp TXT_OUTPUT
+        jp putc
 
 ; --- le récepteur -----------------------------------------------------------
 ; B = #F5 (C sert de compteur : l'octet bas de l'adresse est ignoré),
@@ -1174,19 +1306,19 @@ kc_read:
 
 rx_counters:
         ld hl,#0817
-        call TXT_SET_CURSOR
+        call setcur
         ld hl,(rx_count)
         call pr_dec5
         ld hl,#1717
-        call TXT_SET_CURSOR
+        call setcur
         ld hl,(rx_errs)
         call pr_dec5
         ld hl,#2117
-        call TXT_SET_CURSOR
+        call setcur
         ld hl,(cnt_fe)
         call pr_dec5
         ld hl,#2B17
-        call TXT_SET_CURSOR
+        call setcur
         ld hl,(cnt_f8)
         jp pr_dec5
 
@@ -1267,61 +1399,55 @@ print_msg:                      ; une ligne par message (marque < sur la derniè
         jr z,pg_0
         ld l,a
         ld h,62
-        call TXT_SET_CURSOR
+        call setcur
         ld a,' '
-        call TXT_OUTPUT
+        call putc
 pg_0:   ld a,(msg_line)
         or a
         ret z                   ; plus de place
         ld l,a
         ld h,1
-        call TXT_SET_CURSOR
-        ld b,62
-        call pr_spaces
-        ld a,(msg_line)
-        ld l,a
-        ld h,1
-        call TXT_SET_CURSOR
-        ld a,(mp_rs)
+        call setcur
+        ld a,(pv_rs)
         call pr_hex
         ld a,' '
-        call TXT_OUTPUT
-        ld a,(mp_d1)
+        call putc
+        ld a,(pv_d1)
         call pr_hex
         ld a,' '
-        call TXT_OUTPUT
-        ld a,(mp_need)
+        call putc
+        ld a,(pv_need)
         cp 2
         jr nz,pg_1
-        ld a,(mp_d2)
+        ld a,(pv_d2)
         call pr_hex
         jr pg_2
 pg_1:   ld a,' '
-        call TXT_OUTPUT
-        call TXT_OUTPUT
+        call putc
+        call putc
 pg_2:   ld b,4
         call pr_spaces
-        ld a,(mp_rs)
+        ld a,(pv_rs)
         and #f0
         cp #90
         jr nz,pg_n1
-        ld a,(mp_d2)
+        ld a,(pv_d2)
         or a
         jr z,pg_off
         ld hl,txt_non
         call prtxt
-        ld a,(mp_d1)
+        ld a,(pv_d1)
         call pr_note
         ld hl,txt_vel
         call prtxt
-        ld a,(mp_d2)
+        ld a,(pv_d2)
         call pr_a3
         jp pg_ch
 pg_n1:  cp #80
         jr nz,pg_n2
 pg_off: ld hl,txt_noff
         call prtxt
-        ld a,(mp_d1)
+        ld a,(pv_d1)
         call pr_note
         ld b,9
         call pr_spaces
@@ -1330,18 +1456,18 @@ pg_n2:  cp #b0
         jr nz,pg_n3
         ld hl,txt_cc
         call prtxt
-        ld a,(mp_d1)
+        ld a,(pv_d1)
         call pr_a3
         ld hl,txt_eq
         call prtxt
-        ld a,(mp_d2)
+        ld a,(pv_d2)
         call pr_a3
         jp pg_ch
 pg_n3:  cp #c0
         jr nz,pg_n4
         ld hl,txt_prog
         call prtxt
-        ld a,(mp_d1)
+        ld a,(pv_d1)
         ld l,a
         ld h,0
         inc hl
@@ -1351,7 +1477,7 @@ pg_n4:  cp #e0
         jr nz,pg_n5
         ld hl,txt_bend
         call prtxt
-        ld a,(mp_d2)            ; valeur = d2 x 128 + d1 (8192 = centre)
+        ld a,(pv_d2)            ; valeur = d2 x 128 + d1 (8192 = centre)
         ld h,0
         ld l,a
         add hl,hl
@@ -1361,7 +1487,7 @@ pg_n4:  cp #e0
         add hl,hl
         add hl,hl
         add hl,hl
-        ld a,(mp_d1)
+        ld a,(pv_d1)
         or l
         ld l,a
         call pr_dec5
@@ -1370,29 +1496,36 @@ pg_n5:  cp #a0
         jr nz,pg_n6
         ld hl,txt_at
         call prtxt
-        ld a,(mp_d1)
+        ld a,(pv_d1)
         call pr_note
         ld a,' '
-        call TXT_OUTPUT
-        ld a,(mp_d2)
+        call putc
+        ld a,(pv_d2)
         call pr_a3
         jp pg_ch
 pg_n6:  ld hl,txt_pres          ; #D0
         call prtxt
-        ld a,(mp_d1)
+        ld a,(pv_d1)
         call pr_a3
 pg_ch:  ld hl,txt_canal
         call prtxt
-        ld a,(mp_rs)
+        ld a,(pv_rs)
         and #0f
         inc a
         call pr_a3
-        ld a,(msg_line)
+        call TXT_GET_CURSOR     ; H = colonne : compléter jusqu'à la 60
+        ld a,61
+        sub h
+        jr c,pg_np
+        jr z,pg_np
+        ld b,a
+        call pr_spaces
+pg_np:  ld a,(msg_line)
         ld l,a
         ld h,62
-        call TXT_SET_CURSOR
+        call setcur
         ld a,'<'
-        call TXT_OUTPUT
+        call putc
         ld a,(msg_line)
         ld (msg_prev),a
         ld hl,msg_max
@@ -1425,24 +1558,75 @@ pn_d:   add a,a
         ld hl,note_names
         add hl,de
         ld a,(hl)
-        call TXT_OUTPUT
+        call putc
         inc hl
         ld a,(hl)
-        call TXT_OUTPUT
+        call putc
         ld a,c
         or a
         jr z,pn_m1
         dec a
         add a,'0'
-        jp TXT_OUTPUT
+        jp putc
 pn_m1:  ld a,'-'                ; octave -1
-        call TXT_OUTPUT
+        call putc
         ld a,'1'
-        jp TXT_OUTPUT
+        jp putc
 
 ; ============================================================================
 ; Utilitaires
 ; ============================================================================
+; putc : un caractère.  Quand watch <> 0 (affichage depuis le récepteur),
+; la ligne MIDI est regardée avant chaque caractère : si le clavier rejoue,
+; abort passe à 1 et la suite de l'affichage est sautée.
+putc:   push af
+        ld a,(watch)
+        or a
+        jr z,pc_out
+        ld a,(abort)
+        or a
+        jr nz,pc_skip
+        call line_active
+        jr z,pc_out
+        ld a,1
+        ld (abort),a
+pc_skip:
+        pop af
+        ret
+pc_out: pop af
+        jp TXT_OUTPUT
+
+line_active:                    ; NZ : la ligne MIDI n'est pas au repos
+        push bc
+        ld b,#f5
+        in a,(c)
+        ld bc,(la_mask)         ; C = masque, B = niveau de repos
+        and c
+        xor b
+        pop bc
+        ret
+
+setcur: push af                 ; TXT_SET_CURSOR, sauté après une interruption
+        ld a,(abort)
+        or a
+        jr nz,sc_skip
+        pop af
+        jp TXT_SET_CURSOR
+sc_skip:
+        pop af
+        ret
+
+watch_on:
+        xor a
+        ld (abort),a
+        inc a
+        ld (watch),a
+        ret
+watch_off:
+        xor a
+        ld (watch),a
+        ret
+
 prtxt:                          ; HL = texte (0 = fin, AT,colonne,ligne)
         ld a,(hl)
         inc hl
@@ -1450,7 +1634,7 @@ prtxt:                          ; HL = texte (0 = fin, AT,colonne,ligne)
         ret z
         cp AT
         jr z,pr_at
-        call TXT_OUTPUT
+        call putc
         jr prtxt
 pr_at:  ld d,(hl)
         inc hl
@@ -1458,13 +1642,13 @@ pr_at:  ld d,(hl)
         inc hl
         push hl
         ex de,hl
-        call TXT_SET_CURSOR
+        call setcur
         pop hl
         jr prtxt
 
 pr_spaces:                      ; B espaces
         ld a,' '
-ps_l:   call TXT_OUTPUT
+ps_l:   call putc
         djnz ps_l
         ret
 
@@ -1480,7 +1664,7 @@ pr_nib: and #0f
         cp '9'+1
         jr c,pn_out
         add a,7
-pn_out: jp TXT_OUTPUT
+pn_out: jp putc
 
 pr_a3:  ld l,a                  ; A sur 3 caractères
         ld h,0
@@ -1499,7 +1683,7 @@ pd_3:   ld bc,-100
         call pd_dig
         ld a,l
         add a,'0'
-        jp TXT_OUTPUT
+        jp putc
 pd_dig: ld a,-1
 pd_l:   inc a
         add hl,bc
@@ -1512,7 +1696,7 @@ pd_l:   inc a
         ld e,1
         ld a,d
         add a,'0'
-pd_out: jp TXT_OUTPUT
+pd_out: jp putc
 
 div16_8:                        ; HL / C -> HL, reste dans A
         xor a
@@ -1642,7 +1826,7 @@ txt_ms:         db " ms",0
 txt_recv:
         db AT,1,1,"RECEPTION - octets MIDI en direct          ESPACE = menu    entree : "
         db AT,1,3,"Niveau de repos detecte :"
-        db AT,32,3,"(affichage pendant les silences)"
+        db AT,32,3,"(affichage apres 1 s de silence)"
         db AT,1,23,"Octets",AT,15,23,"Erreurs",AT,30,23,"FE",AT,40,23,"F8"
         db 0
 txt_play:
@@ -1650,7 +1834,7 @@ txt_play:
         db AT,1,3,"Niveau de repos detecte :"
         db AT,1,6,"Derniere note :"
         db AT,1,10,"Une seule voix : la derniere note jouee a la priorite."
-        db AT,1,11,"Le son part 0,5 ms apres la fin du message (silence detecte)."
+        db AT,1,11,"Le son part 0,5 ms apres le message. Affichage apres 1 s de silence."
         db AT,1,23,"Octets",AT,15,23,"Erreurs",AT,30,23,"FE",AT,40,23,"F8"
         db 0
 
@@ -1671,7 +1855,7 @@ note_names:     db "C C#D D#E F F#G G#A A#B "
 ; ============================================================================
 ; Variables
 ; ============================================================================
-inp_mask:       db MASK_CAS
+inp_mask:       db MASK_BUSY
 ts_outer:       db 0
 ts_level:       db 0
 ts_e7:          dw 0
@@ -1716,6 +1900,18 @@ cur_note:       db #ff
 pl_note:        db 0
 pl_vel:         db 0
 pl_show:        db 0
+quiet:          db 0            ; appels du récepteur sans octet (saturé)
+ri_dirty:       db 0
+log_w:          dw 0            ; RECEPTION : messages notés dans CAPBUF
+log_r:          dw 0
+pv_rs:          db 0            ; message à afficher (print_msg)
+pv_d1:          db 0
+pv_d2:          db 0
+pv_need:        db 0
+watch:          db 0            ; affichage surveillé (putc)
+abort:          db 0
+la_mask:        db MASK_BUSY    ; line_active : masque (C) ...
+la_pat:         db MASK_BUSY    ;   ... et niveau de repos (B)
 
         align 256
 RING:           ds 256          ; octets reçus (tampon circulaire)
