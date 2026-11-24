@@ -26,14 +26,17 @@ Les deux entrées peuvent être reliées en même temps : MIDITEST les compare.
    erreurs de trame, verdict (RIEN / OK / BRUIT / DEFORME), messages, trace.
 3. **RECEPTION** : octets et messages MIDI en direct (Note On/Off, contrôleurs,
    programme, pitch bend ; FE et F8 comptés).
-4. **JOUER** : la dernière note jouée sonne sur la voie A de l'AY.
+4. **JOUER** : 8 sons chiptune (CARRE, OCTAVE, CHORUS, BUZZER, TRIANGLE, SYNC,
+   PINCE, BRUIT), choisis aux flèches haut/bas ou par le programme 1 à 8 du
+   clavier maître ; notes tenues retenues (la note précédente reprend).
 
 `E` choisit l'entrée des tests 2 à 4 : **BUSY par défaut** (sur le montage réel, la prise
 cassette marche mal, le port imprimante bien). `ESPACE` revient au menu.
 
 MIDITEST reste l'outil de mise au point du montage.  Pendant qu'on joue, RECEPTION et
-JOUER ne font que décoder (et jouer) : l'affichage, lent (firmware), attend 1 s de
-silence et s'interrompt si le clavier rejoue.  Après 7 ms de silence, le décodage se
+JOUER ne font que décoder (et jouer) : l'affichage, lent (firmware), attend 1 s sans
+note (horloge F8 et time code F1 ignorés) et passe par une file dessinée par
+morceaux, entre deux octets d'horloge.  Après 7 ms de silence, le décodage se
 réaligne sur un début de message.
 
 Récepteur : le start est vu 0 à 12 µs après le front, la lecture du bit 0

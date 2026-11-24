@@ -574,7 +574,8 @@ T = trace du signal    C = nouvelle capture    ESPACE = menu</pre></div>
           <tr><td>Rien ne s'affiche en jouant</td><td>Normal : l'affichage attend 1 s de silence pour ne rien rater</td></tr>
           <tr><td>Premier message manquant après une reprise</td><td>Rejoué pendant l'affichage : l'affichage s'arrête, au plus ce message est perdu</td></tr>
           <tr><td>Erreurs même note par note</td><td>Signal déformé : revenir à CAPTURE</td></tr>
-          <tr><td>FE qui monte tout seul</td><td>Le clavier envoie la détection active toutes les 300 ms</td></tr>
+          <tr><td>FE ou F8 qui montent tout seuls</td><td>Détection active (300 ms) ou horloge MIDI du clavier : comptées, jamais prises pour du jeu</td></tr>
+          <tr><td>Sautes qui monte</td><td>Octets arrivés pendant un affichage : laissés passer en entier plutôt que décodés à moitié (presque toujours de l'horloge)</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -592,43 +593,67 @@ Octets    13  Erreurs     0  FE     1  F8     0</pre></div>
 
   <!-- 4 JOUER -->
   <article class="test">
-    <div class="test-head"><span class="key">4</span><h3>JOUER : le clavier pilote l'AY</h3></div>
+    <div class="test-head"><span class="key">4</span><h3>JOUER : le clavier pilote l'AY, 8 sons chiptune</h3></div>
     <div class="cols">
       <div class="stack">
-        <p>Même récepteur, sans affichage des messages : une Note On règle la période et le volume de la voie A (volume = vélocité / 8), la Note Off de la même note coupe le son. La dernière note jouée a la priorité.</p>
+        <p>Même récepteur : chaque Note On joue tout de suite sur l'AY, avec l'instrument choisi. Les notes tenues sont retenues (8 au plus) : en relâchant la note qui sonne, la note tenue la plus récente reprend, comme sur un synthé mono (trilles, legato).</p>
         <ol>
-          <li>Jouer une gamme, puis des notes rapides.</li>
-          <li>Jouer doucement puis fort : le volume suit.</li>
-          <li>Tenir une note, en jouer une autre, relâcher la première : la seconde continue.</li>
+          <li>Choisir l'instrument avec les flèches <span class="mono">haut</span> / <span class="mono">bas</span> du CPC, ou le programme 1 à 8 sur le clavier maître (programme 9 = 1, etc.).</li>
+          <li>Jouer une gamme, un legato, une trille, puis des notes graves sur BUZZER et TRIANGLE.</li>
+          <li>Jouer doucement puis fort sur CARRE : le volume suit la vélocité.</li>
         </ol>
+        <p>Les sons n'utilisent que le matériel de l'AY (générateur d'enveloppe, bruit, deuxième voix) : aucune mise à jour pendant que la note tient, donc rien qui rende le récepteur sourd.</p>
       </div>
       <div class="tbl"><table>
-        <thead><tr><th>Mesure (simulateur)</th><th class="num">Valeur</th></tr></thead>
+        <thead><tr><th>Prog.</th><th>Instrument</th><th>Comment c'est fait sur l'AY</th></tr></thead>
         <tbody>
-          <tr><td>Son après la fin du message</td><td class="num">≈ 0,5 ms</td></tr>
-          <tr><td>Période de l'AY, Do 4 (note 60)</td><td class="num">239</td></tr>
-          <tr><td>Volume, vélocité 100</td><td class="num">12 / 15</td></tr>
-          <tr><td>Écart lu par le récepteur</td><td class="num">0 à 12 µs</td></tr>
+          <tr><td class="num">1</td><td>CARRE</td><td>voie A, volume = vélocité / 8</td></tr>
+          <tr><td class="num">2</td><td>OCTAVE</td><td>voies A et B, B une octave au-dessus</td></tr>
+          <tr><td class="num">3</td><td>CHORUS</td><td>B un peu plus grave que A : battements</td></tr>
+          <tr><td class="num">4</td><td>BUZZER</td><td>enveloppe en dents de scie à la hauteur de la note (période / 16), tons coupés</td></tr>
+          <tr><td class="num">5</td><td>TRIANGLE</td><td>enveloppe en triangle (période / 32) : basse plus douce</td></tr>
+          <tr><td class="num">6</td><td>SYNC</td><td>carré + dents de scie à la même hauteur</td></tr>
+          <tr><td class="num">7</td><td>PINCE</td><td>carré, enveloppe qui s'éteint en 0,8 s, relancée à chaque note</td></tr>
+          <tr><td class="num">8</td><td>BRUIT</td><td>bruit (plus aigu vers le haut du clavier), s'éteint en 0,2 s</td></tr>
         </tbody>
       </table></div>
     </div>
-    <div class="screen"><span class="cap">JOUER · un Sol 4 joué vélocité 110</span><pre>JOUER - une voix sur l'AY (voie A)         ESPACE = menu    entree : BUSY
+    <div class="screen"><span class="cap">JOUER · BUZZER choisi par le programme 4, un Sol 2 joué, horloge MIDI en marche</span><pre>JOUER - chiptune sur l'AY                  ESPACE = menu    entree : BUSY
 
 Niveau de repos detecte : 1
 
-Derniere note : G 4  VEL 110
+Derniere note : G 2  VEL 104
 
-Une seule voix : la derniere note jouee a la priorite.
-Le son part 0,5 ms apres le message. Affichage apres 1 s de silence.
+Instrument : fleches haut / bas, ou programme 1 a 8 sur le clavier maitre
 
-Octets     3  Erreurs     0  FE     0  F8     0</pre></div>
+    1 CARRE      carre pur, volume = velocite
+    2 OCTAVE     deux voix a l'octave
+    3 CHORUS     deux voix desaccordees (battements)
+  &gt; 4 BUZZER     enveloppe en dents de scie (basse)
+    5 TRIANGLE   enveloppe en triangle (basse douce)
+    6 SYNC       carre + dents de scie
+    7 PINCE      carre qui s'eteint (harpe, clavecin)
+    8 BRUIT      bruit qui s'eteint (percussions)
+
+Notes tenues : en relachant, la note precedente reprend.
+Affichage apres 1 s sans note (horloge et time code ignores).
+
+Octets    64  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Récepteur sourd après…</th><th class="num">Durée (simulateur)</th><th>Conséquence</th></tr></thead>
+      <tbody>
+        <tr><td>une Note On</td><td class="num">0,7 à 0,9 ms</td><td rowspan="2">Un message qui arrive dans cette fenêtre est perdu : rare, sauf en jeu très rapide (trilles serrées)</td></tr>
+        <tr><td>une Note Off</td><td class="num">0,3 à 0,4 ms</td></tr>
+        <tr><td>un changement d'instrument</td><td class="num">1,9 ms</td><td>Une fois, au changement</td></tr>
+      </tbody>
+    </table></div>
   </article>
 </section>
 
 <section>
   <span class="eyebrow">Sous le capot</span>
   <h2>Comment un octet est lu</h2>
-  <p class="read">Au repos, le programme lit l'entrée toutes les 8, 8 puis 12 µs. Dès qu'il voit le bit de start, il attend 42 µs et lit le bit 0, puis un bit toutes les 32 µs. Comme le start est vu 0 à 12 µs après le front, chaque lecture tombe dans une fenêtre de 12 µs centrée sur le milieu du bit. Après le bit 7, il attend que la ligne revienne au repos (bit de stop) avant de guetter le start suivant : les octets collés d'un accord ne décalent rien. Pendant qu'on joue, le programme ne fait que décoder (quelques dizaines de µs par message) : l'affichage, lent, attend 1 s de silence, et s'interrompt dès que le clavier rejoue. Après 7 ms de silence, le décodage se réaligne sur le début d'un message.</p>
+  <p class="read">Au repos, le programme lit l'entrée toutes les 8, 8 puis 12 µs. Dès qu'il voit le bit de start, il attend 42 µs et lit le bit 0, puis un bit toutes les 32 µs. Comme le start est vu 0 à 12 µs après le front, chaque lecture tombe dans une fenêtre de 12 µs centrée sur le milieu du bit. Après le bit 7, il attend que la ligne revienne au repos (bit de stop) avant de guetter le start suivant : les octets collés d'un accord ne décalent rien. Pendant qu'on joue, le programme ne fait que décoder (quelques dizaines de µs par message) : l'affichage, lent, attend 1 s sans note (l'horloge F8 et le time code F1 ne comptent pas) ; il passe par une file dessinée par morceaux entre deux octets d'horloge, et laisse passer en entier un octet qui arrive pendant qu'il dessine. Après 7 ms de silence, le décodage se réaligne sur le début d'un message.</p>
   <div class="diagram">
     <svg viewBox="0 0 760 170" role="img" aria-label="Octet 90 hexadécimal sur la ligne MIDI : start, 8 bits poids faible en premier, stop, avec les fenêtres de lecture au milieu de chaque bit">
       <g stroke="var(--line)" stroke-width="1">
@@ -671,8 +696,9 @@ Octets     3  Erreurs     0  FE     0  F8     0</pre></div>
         <tr><td>Idem avec des fronts montants 5 µs en retard (6N138 lent)</td><td class="num">−5,5 % à +1,5 %</td></tr>
         <tr><td>Accord en statut implicite (7 octets collés)</td><td class="num">0 erreur</td></tr>
         <tr><td>Jeu réel : accord plaqué à 4 ms, legato (Note Off 3 ms après la note suivante), staccato</td><td class="num">25 / 25 octets</td></tr>
+        <tr><td>Le même jeu avec l'horloge MIDI à 120 BPM (F8 toutes les 21 ms, jamais de silence)</td><td class="num">toutes les notes, affichage OK</td></tr>
         <tr><td>Toutes les valeurs d'octet, polarité inversée sur la cassette</td><td class="num">0 erreur</td></tr>
-        <tr><td>Tests automatiques (<span class="mono">tools/test_miditest.py</span>)</td><td class="num">19 / 19</td></tr>
+        <tr><td>Tests automatiques (<span class="mono">tools/test_miditest.py</span>)</td><td class="num">25 / 25</td></tr>
       </tbody>
     </table>
   </div>
@@ -717,6 +743,8 @@ Octets     3  Erreurs     0  FE     0  F8     0</pre></div>
         <label>Messages justes<select id="r_ok"><option value="">—</option><option>oui</option><option>en partie</option><option>non</option></select></label>
         <label>Erreurs (note par note)<input type="number" id="r_err" min="0" inputmode="numeric"></label>
         <label>JOUER : le son suit le clavier<select id="p_ok"><option value="">—</option><option>oui</option><option>en partie</option><option>non</option></select></label>
+        <label>JOUER : jeu très rapide<select id="p_fast"><option value="">—</option><option>rien de raté</option><option>quelques notes ratées</option><option>beaucoup</option></select></label>
+        <label>Instruments préférés<input type="text" id="p_inst" placeholder="BUZZER, PINCE…"></label>
       </div>
       <label>Remarques (accords, notes rapides, molette, bruit…)<textarea id="notes"></textarea></label>
     </fieldset>
@@ -763,7 +791,7 @@ Octets     3  Erreurs     0  FE     0  F8     0</pre></div>
       "SONDE : CASSETTE repos " + v("s_cas_lvl") + ", fronts " + v("s_cas_e") + " | BUSY repos " + v("s_busy_lvl") + ", fronts " + v("s_busy_e"),
       "CAPTURE : CASSETTE " + v("c_cas_v") + " (impulsions " + v("c_cas_p") + ") | BUSY " + v("c_busy_v") + " (impulsions " + v("c_busy_p") + ")",
       "RECEPTION : entrée " + v("r_inp") + ", messages justes " + v("r_ok") + ", erreurs " + v("r_err"),
-      "JOUER : " + v("p_ok"),
+      "JOUER : " + v("p_ok") + ", jeu très rapide : " + v("p_fast") + ", instruments : " + v("p_inst"),
       "Remarques : " + v("notes")
     ].join("\n");
   }

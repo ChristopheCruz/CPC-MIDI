@@ -60,6 +60,7 @@ class MidiCPC(cpcsim.CPC):
         super().__init__(binary, cpcsim.read_symbols(SYM), load=0x1000)
         self.lines = {7: None, 6: None}
         self.space_at = None
+        self.key_events = []                  # (début, fin, touche) en µs
         self.space_len = 150_000
         self._blank80()
         a = self.addr
@@ -104,9 +105,11 @@ class MidiCPC(cpcsim.CPC):
             for bit, line in self.lines.items():
                 v |= (1 if line is None else line.level(self.t)) << bit
             return v
-        if self.space_at is not None:
-            pressed = self.space_at <= self.t < self.space_at + self.space_len
-            self.keys = {cpcsim.KEY_SPACE} if pressed else set()
+        if self.space_at is not None or self.key_events:
+            keys = {k for a, b, k in self.key_events if a <= self.t < b}
+            if self.space_at is not None and self.space_at <= self.t < self.space_at + self.space_len:
+                keys.add(cpcsim.KEY_SPACE)
+            self.keys = keys
         return super()._in(port)
 
     def var(self, name, n=1):
@@ -139,6 +142,24 @@ def playing(t0):
     for ms, data in chunks:
         ev += stream(data, t0 + ms * 1000)
     return ev
+
+
+def with_clock(events, t_start, t_end, period_us=20833.0):
+    """Ajoute l'horloge MIDI (F8, 120 BPM) entre les octets, comme un clavier."""
+    busy = sorted(events)
+    out = list(busy)
+    t = t_start
+    while t < t_end:
+        moved = True
+        while moved:
+            moved = False
+            for ts, _ in busy:
+                if ts - 320 < t < ts + 320:
+                    t, moved = ts + 320, True
+        out.append((t, 0xF8))
+        busy.append((t, 0xF8))
+        t += period_us
+    return sorted(out)
 
 
 PLAYING_BYTES = 25
@@ -359,10 +380,10 @@ class FromMenu(unittest.TestCase):
         cpc.run_until("MENU_KEY", 60_000_000)
         w = [(r, v) for _, r, v in cpc.ay_writes[start:]]
         p60, p62 = period(60), period(62)
-        self.assertEqual(w[:4], [(0, p60 & 255), (1, p60 >> 8), (7, 0x3E), (8, 100 >> 3)])
-        self.assertEqual(w[4:8], [(0, p62 & 255), (1, p62 >> 8), (7, 0x3E), (8, 15)])
-        self.assertEqual(w[8], (8, 0))                  # Note On vel 0 sur 62
-        self.assertEqual(w[-1], (8, 0))                 # silence en sortant
+        self.assertEqual(w[:3], [(0, p60 & 255), (1, p60 >> 8), (8, 100 >> 3)])
+        self.assertEqual(w[3:6], [(0, p62 & 255), (1, p62 >> 8), (8, 15)])
+        self.assertEqual(w[6:8], [(8, 0), (9, 0)])      # Note Off de 62 (60 déjà relâchée)
+        self.assertEqual(w[-3:], [(8, 0), (9, 0), (7, 0x3F)])   # silence en sortant
         # le son part peu après la fin du message (silence de 416 µs)
         t_on = [t for t, r, v in cpc.ay_writes[start:] if r == 8][0]
         self.assertLess(t_on - (t0 + 2000 + 3 * 320), 1500)
@@ -410,7 +431,7 @@ class RealPlaying(unittest.TestCase):
         cpc = self.start("3")
         t0 = cpc.t
         shows = []
-        h = cpc.addr("SHOW_LOG")
+        h = cpc.addr("RI_BUILD")
         step = cpc.step
 
         def spy():
@@ -446,6 +467,101 @@ class RealPlaying(unittest.TestCase):
         vols = [v for _, r, v in cpc.ay_writes[start:] if r == 8]
         self.assertEqual(vols[:len(PLAYING_VOLUMES)], PLAYING_VOLUMES)
         self.assertEqual(vols[-1], 0)
+
+
+class Chiptune(unittest.TestCase):
+    """JOUER : horloge MIDI permanente, notes tenues, instruments."""
+
+    def start(self):
+        cpc = MidiCPC()
+        cpc.to_menu()
+        cpc.chars = [ord("4")]
+        cpc.step()
+        cpc.run_until("RX_IDLE")
+        return cpc, cpc.t, len(cpc.ay_writes)
+
+    def run_jouer(self, cpc, events, until):
+        cpc.lines[6] = Line(events)
+        cpc.space_at = until
+        shot = []
+        cpc.on_key_read = lambda c: shot.append(c.screen_text()) if c.t < c.space_at else None
+        cpc.run_until("MENU_KEY", 400_000_000)
+        return shot[-1] if shot else ""
+
+    def test_clock_never_silent(self):
+        cpc, t0, w0 = self.start()
+        ev = with_clock(playing(t0 + 2000), t0 + 500, t0 + 2_600_000)
+        clocks = sum(1 for _, b in ev if b == 0xF8)
+        screen = self.run_jouer(cpc, ev, t0 + 2_600_000)
+        vols = [v for _, r, v in cpc.ay_writes[w0:] if r == 8]
+        self.assertEqual(vols, PLAYING_VOLUMES + [0])
+        self.assertEqual(cpc.var("RX_ERRS", 2), 0)
+        got, skipped = cpc.var("RX_COUNT", 2), cpc.var("CNT_SKIP", 2)
+        # Toutes les notes arrivent (sons ci-dessus).  Pendant l'affichage (1 s
+        # après la dernière note), un F8 envoyé pendant qu'un caractère se
+        # dessine (0,65 ms) passe inaperçu : quelques octets d'horloge au plus.
+        self.assertGreaterEqual(got + skipped, PLAYING_BYTES + clocks - 4, (got, skipped, clocks))
+        self.assertIn("Derniere note : F 4  VEL 110", screen)   # affiché malgré l'horloge
+
+    def test_reception_with_clock(self):
+        cpc = MidiCPC()
+        cpc.to_menu()
+        cpc.chars = [ord("3")]
+        cpc.step()
+        cpc.run_until("RX_IDLE")
+        t0 = cpc.t
+        cpc.lines[6] = Line(with_clock(playing(t0 + 2000), t0 + 500, t0 + 4_000_000))
+        cpc.space_at = t0 + 4_000_000
+        seen = []
+        cpc.on_key_read = lambda c: seen.append(c.screen_text()) if c.t < c.space_at else None
+        cpc.run_until("MENU_KEY", 400_000_000)
+        text = seen[-1]
+        self.assertEqual(cpc.var("RX_ERRS", 2), 0)
+        self.assertEqual((text.count("NOTE ON"), text.count("NOTE OFF")), (6, 6), text)
+
+    def test_trill_held_note_returns(self):
+        cpc, t0, w0 = self.start()
+        ev = (stream([0x90, 60, 100], t0 + 2000) + stream([62, 100], t0 + 100_000) +
+              stream([62, 0], t0 + 200_000) + stream([60, 0], t0 + 300_000))
+        self.run_jouer(cpc, ev, t0 + 600_000)
+        tones = [v for _, r, v in cpc.ay_writes[w0:] if r == 0]
+        p60, p62 = period(60) & 255, period(62) & 255
+        self.assertEqual(tones, [p60, p62, p60])        # 62 relâchée : 60 reprend
+        vols = [v for _, r, v in cpc.ay_writes[w0:] if r == 8]
+        self.assertEqual(vols, [12, 12, 12, 0, 0])      # puis 60 relâchée : silence
+
+    def test_program_change_buzzer(self):
+        cpc, t0, w0 = self.start()
+        ev = stream([0xC0, 3], t0 + 2000) + stream([0x90, 48, 100], t0 + 50_000)
+        self.run_jouer(cpc, ev, t0 + 300_000)
+        w = [(r, v) for _, r, v in cpc.ay_writes[w0:]]
+        self.assertEqual(cpc.var("INST"), 3)
+        self.assertIn((7, 0x3F), w)
+        self.assertIn((13, 0x08), w)                    # dents de scie
+        ep = period(48) >> 4
+        i = w.index((13, 0x08))
+        self.assertEqual(w[i + 1:i + 4], [(11, ep & 255), (12, ep >> 8), (8, 0x10)])
+
+    def test_arrow_down_selects_octave(self):
+        cpc, t0, w0 = self.start()
+        cpc.key_events = [(t0 + 50_000, t0 + 400_000, cpcsim.KEY_DOWN)]
+        ev = stream([0x90, 60, 100], t0 + 600_000)
+        self.run_jouer(cpc, ev, t0 + 900_000)
+        self.assertEqual(cpc.var("INST"), 1)
+        w = [(r, v) for _, r, v in cpc.ay_writes[w0:]]
+        p = period(60)
+        i = w.index((0, p & 255))
+        self.assertEqual(w[i:i + 6], [(0, p & 255), (1, p >> 8), (2, (p >> 1) & 255),
+                                      (3, p >> 9), (8, 12), (9, 10)])
+
+    def test_pince_rings_after_release(self):
+        cpc, t0, w0 = self.start()
+        ev = (stream([0xC0, 6], t0 + 2000) + stream([0x90, 60, 100], t0 + 50_000) +
+              stream([60, 0], t0 + 150_000))
+        self.run_jouer(cpc, ev, t0 + 400_000)
+        w = [(r, v) for t, r, v in cpc.ay_writes[w0:] if t > t0 + 50_000]
+        self.assertEqual(w[:4], [(0, period(60) & 255), (1, period(60) >> 8), (13, 0), (8, 0x10)])
+        self.assertNotIn((8, 0), w[:-3])                # pas coupée au relâchement
 
 
 if __name__ == "__main__":
