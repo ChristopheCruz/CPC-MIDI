@@ -1,0 +1,677 @@
+<title>Banc d'essai MIDITEST</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page : une colonne de lecture (~70 car.), les écrans du CPC en
+   pleine largeur, tableaux et schémas défilant dans leur propre boîte. */
+:root {
+  --bg: #f3f5f7;
+  --surface: #ffffff;
+  --fg: #16202b;
+  --muted: #586675;
+  --line: #d5dce3;
+  --accent: #0b7d93;
+  --accent-soft: #dff1f4;
+  --ok: #1f7a46;
+  --warn: #9a6400;
+  --bad: #b3261e;
+  --screen-bg: #04070d;
+  --screen-fg: #39e4f2;
+  --screen-dim: #1d7f88;
+  --f-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #070b12; --surface: #0e1520; --fg: #dbe6ee; --muted: #8fa1b1;
+    --line: #223041; --accent: #39d0e0; --accent-soft: #0d2a33;
+    --ok: #4cc683; --warn: #e2a73c; --bad: #ff6b5e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #070b12; --surface: #0e1520; --fg: #dbe6ee; --muted: #8fa1b1;
+  --line: #223041; --accent: #39d0e0; --accent-soft: #0d2a33;
+  --ok: #4cc683; --warn: #e2a73c; --bad: #ff6b5e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 400 16px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 56px; }
+.read { max-width: 70ch; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 700; letter-spacing: .01em; }
+h2 { font-size: 1.6rem; font-weight: 600; }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--f-mono); font-size: .92em; }
+.eyebrow { font: 600 .75rem/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+section { display: grid; gap: 20px; }
+.stack { display: grid; gap: 12px; }
+
+/* en-tête */
+header.top { padding-top: 48px; display: grid; gap: 18px; }
+header.top .lede { font-size: 1.12rem; color: var(--muted); max-width: 62ch; }
+.specs { display: flex; flex-wrap: wrap; gap: 10px; }
+.spec { font: 500 .85rem/1 var(--f-mono); padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+.spec b { color: var(--accent); font-weight: 500; }
+
+/* réponse cassette */
+.answer { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 20px 22px; border-radius: 0 6px 6px 0; display: grid; gap: 10px; }
+.answer .big { font: 600 1.25rem/1.3 var(--f-display); }
+
+/* tableaux */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .95rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 .75rem/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td.num, .tab { font-variant-numeric: tabular-nums; }
+
+/* écran du CPC (mode 2, encre cyan) : identique dans les deux thèmes */
+.screen { background: var(--screen-bg); border-radius: 6px; overflow-x: auto; border: 1px solid #0f2a30; }
+.screen pre { margin: 0; padding: 14px 16px; color: var(--screen-fg); font: 400 12.5px/1.35 var(--f-mono); white-space: pre; text-shadow: 0 0 6px rgba(57, 228, 242, .35); }
+.screen .cap { display: block; padding: 8px 16px; font: 500 .72rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--screen-dim); border-bottom: 1px solid #0f2a30; }
+
+/* tests */
+.test { display: grid; gap: 16px; padding-top: 8px; border-top: 1px solid var(--line); }
+.test-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.key { font: 700 1.05rem/1 var(--f-mono); color: var(--screen-fg); background: var(--screen-bg); border-radius: 4px; padding: 7px 10px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.cols > * { min-width: 0; }
+ol, ul { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.pill { display: inline-block; font: 600 .72rem/1 var(--f-mono); letter-spacing: .06em; padding: 4px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.ok { color: var(--ok); } .pill.warn { color: var(--warn); } .pill.bad { color: var(--bad); } .pill.mut { color: var(--muted); }
+
+/* schéma */
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+.diagram svg { display: block; min-width: 700px; width: 100%; height: auto; }
+.diagram text { font-family: var(--f-mono); font-size: 12px; fill: var(--fg); }
+.diagram .dim { fill: var(--muted); }
+.diagram .w { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.diagram .sig { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.diagram .box { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; }
+.diagram .res { fill: var(--surface); stroke: var(--fg); stroke-width: 2; }
+.diagram .dot { fill: var(--fg); }
+.diagram .sdot { fill: var(--accent); }
+.diagram .solid { fill: var(--fg); stroke: var(--fg); stroke-width: 1.5; }
+.diagram .led { fill: none; stroke: var(--fg); stroke-width: 2; }
+.diagram .t { font-family: var(--f-display); font-size: 14px; font-weight: 600; }
+.diagram .s { font-size: 11px; }
+.diagram.small svg { min-width: 420px; }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+.figs > * { min-width: 0; }
+figure { margin: 0; display: grid; gap: 8px; }
+figcaption { color: var(--muted); font-size: .92rem; max-width: 70ch; }
+
+/* fiche d'essai */
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 22px; }
+.sheet fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 12px; }
+.sheet legend { font: 600 1rem/1.2 var(--f-display); padding: 0 0 8px; }
+.grid-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 18px; }
+.grid-in > * { min-width: 0; }
+label { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
+label.chk { display: flex; align-items: center; gap: 8px; color: var(--fg); }
+input[type=number], input[type=text], select, textarea {
+  font: 400 .95rem/1.3 var(--f-body); color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; width: 100%;
+}
+textarea { min-height: 90px; resize: vertical; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 .95rem/1 var(--f-body); padding: 11px 16px; border-radius: 4px; border: 1px solid var(--accent); background: var(--accent); color: var(--bg); cursor: pointer; }
+button.ghost { background: transparent; color: var(--accent); }
+#status { font-size: .9rem; color: var(--muted); }
+#summary { width: 100%; font: 400 .85rem/1.4 var(--f-mono); }
+.foot { color: var(--muted); font-size: .9rem; display: grid; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <span class="eyebrow">MIDI CPC · étape 0</span>
+  <h1>Banc d'essai MIDITEST</h1>
+  <p class="lede">Quatre tests pour vérifier qu'un module MIDI IN à 6N138 parle au CPC 6128, par la prise cassette ou par la ligne BUSY de la prise imprimante, avant d'écrire le vrai pilote.</p>
+  <div class="specs">
+    <span class="spec">31 250 bauds · <b>1 bit = 32 µs = 32 NOP</b></span>
+    <span class="spec">Tolérance mesurée <b>−5 % / +4 %</b> (norme ±1 %)</span>
+    <span class="spec">Les <b>2 entrées</b> lues dans le même accès au port B</span>
+    <span class="spec">Disquette <b>build/miditest.dsk</b> · <b>RUN"MIDITEST</b></span>
+  </div>
+</header>
+
+<section>
+  <span class="eyebrow">La question</span>
+  <h2>Peut-on essayer par la prise cassette ?</h2>
+  <div class="answer read">
+    <p class="big">Oui, et MIDITEST la compare à BUSY dans la même capture.</p>
+    <p>L'entrée cassette arrive sur le bit 7 du port B du PPI, la ligne BUSY sur le bit 6 : une seule lecture du port donne les deux. Reliez la sortie RX du module aux deux entrées à la fois ; la SONDE et la CAPTURE affichent une colonne par entrée, avec un verdict pour chacune.</p>
+    <p>L'étage d'entrée cassette du 6128 (comparateur prévu pour le son d'un magnétophone) n'est pas documenté. Commencez avec une résistance de 4,7 kΩ en série vers la broche 4 ; si la SONDE ne voit aucun front côté CASSETTE, essayez sans. Si la cassette donne <span class="pill bad">DEFORME</span> ou <span class="pill mut">RIEN</span> alors que BUSY donne <span class="pill ok">OK</span>, la suite du projet passera par BUSY.</p>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Branchement</span>
+  <h2>Quatre fils</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Module 6N138</th><th>Vers</th><th>Lu par MIDITEST</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">VCC</td><td>+5 V (bloc USB). Si le module a un cavalier 3,3 V / 5 V : 5 V.</td><td>—</td></tr>
+        <tr><td class="mono">GND</td><td>Masse du bloc USB <b>et</b> masse du CPC : prise TAPE broche 2, ou une masse de la prise imprimante.</td><td>—</td></tr>
+        <tr><td class="mono">RX</td><td><b>CASSETTE</b> : prise TAPE (DIN 5 broches), broche 4 = DATA IN, par 4,7 kΩ pour commencer.</td><td class="mono">port B bit 7</td></tr>
+        <tr><td class="mono">RX</td><td><b>BUSY</b> : prise imprimante, broche 11.</td><td class="mono">port B bit 6</td></tr>
+        <tr><td class="mono">TX</td><td>Rien pour l'instant (sortie MIDI plus tard).</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="read">Prise TAPE du 6128 : 1 et 3 = relais du moteur, 2 = masse, 4 = DATA IN, 5 = DATA OUT. Repérez les numéros moulés sur la fiche DIN plutôt que la position des broches. Masses de la prise imprimante : voir le <a href="https://cpcwiki.eu/index.php/Connector:Printer_port">brochage CPCWiki</a>. Branchez tout CPC éteint.</p>
+</section>
+
+<section>
+  <span class="eyebrow">Schémas du montage</span>
+  <h2>Trois façons de brancher RX</h2>
+  <p class="read">Le câble MIDI va de la prise MIDI OUT du clavier à la prise MIDI IN du module (câble DIN 5 broches droit). Dans tous les cas, VCC et GND du module vont aussi au bloc USB 5 V, et la masse du module rejoint celle du CPC. Sur les schémas, un fil bleu porte le signal MIDI vers le CPC ; un point marque une soudure, un pont un simple croisement.</p>
+  <div class="figs">
+    <figure>
+      <div class="diagram small">
+        <svg viewBox="0 0 440 175" role="img" aria-label="Montage A : RX du module vers la broche 4 de la prise TAPE par une résistance de 4,7 kilo-ohms, GND vers la broche 2">
+          <text x="10" y="18" class="t">A · prise cassette seule</text>
+          <rect class="box" x="20" y="32" width="120" height="115" rx="4"/>
+          <text x="58" y="84" text-anchor="middle">module</text>
+          <text x="58" y="100" text-anchor="middle" class="dim s">6N138</text>
+          <text x="132" y="54" text-anchor="end">VCC</text>
+          <text x="132" y="79" text-anchor="end">GND</text>
+          <text x="132" y="104" text-anchor="end">RX</text>
+          <text x="132" y="129" text-anchor="end">TX</text>
+          <path class="w" d="M140 50 H168"/>
+          <text x="174" y="54" class="dim s">+5 V (USB)</text>
+          <path class="w" d="M140 75 H300"/>
+          <path class="sig" d="M140 100 H200 M250 100 H300"/>
+          <rect class="res" x="200" y="93" width="50" height="14" rx="2"/>
+          <text x="225" y="88" text-anchor="middle" class="s">4,7 kΩ</text>
+          <text x="148" y="140" class="dim s">TX : libre</text>
+          <rect class="box" x="300" y="55" width="128" height="70" rx="4"/>
+          <text x="364" y="47" text-anchor="middle" class="s">prise TAPE</text>
+          <text x="310" y="79">2 · masse</text>
+          <text x="310" y="104">4 · DATA IN</text>
+          <circle class="dot" cx="300" cy="75" r="3.5"/><circle class="sdot" cx="300" cy="100" r="3.5"/>
+          <text x="20" y="166" class="dim s">GND aussi au 0 V du bloc USB · lu sur le bit 7 du port B</text>
+        </svg>
+      </div>
+      <figcaption>La résistance protège l'étage d'entrée cassette, dont les valeurs ne sont pas publiées. Si la SONDE ne voit aucun front côté CASSETTE, la remplacer par un fil.</figcaption>
+    </figure>
+    <figure>
+      <div class="diagram small">
+        <svg viewBox="0 0 440 175" role="img" aria-label="Montage B : RX du module vers la broche 11 BUSY de la prise imprimante, GND vers une masse de la prise imprimante">
+          <text x="10" y="18" class="t">B · ligne BUSY seule</text>
+          <rect class="box" x="20" y="32" width="120" height="115" rx="4"/>
+          <text x="58" y="84" text-anchor="middle">module</text>
+          <text x="58" y="100" text-anchor="middle" class="dim s">6N138</text>
+          <text x="132" y="54" text-anchor="end">VCC</text>
+          <text x="132" y="79" text-anchor="end">GND</text>
+          <text x="132" y="104" text-anchor="end">RX</text>
+          <text x="132" y="129" text-anchor="end">TX</text>
+          <path class="w" d="M140 50 H168"/>
+          <text x="174" y="54" class="dim s">+5 V (USB)</text>
+          <path class="w" d="M140 75 H300"/>
+          <path class="sig" d="M140 100 H300"/>
+          <text x="148" y="140" class="dim s">TX : libre</text>
+          <rect class="box" x="300" y="55" width="128" height="70" rx="4"/>
+          <text x="364" y="47" text-anchor="middle" class="s">prise imprimante</text>
+          <text x="310" y="79">masse</text>
+          <text x="310" y="104">11 · BUSY</text>
+          <circle class="dot" cx="300" cy="75" r="3.5"/><circle class="sdot" cx="300" cy="100" r="3.5"/>
+          <text x="20" y="166" class="dim s">GND aussi au 0 V du bloc USB · lu sur le bit 6 du port B</text>
+        </svg>
+      </div>
+      <figcaption>Entrée logique sans circuit audio : le signal 0 / 5 V du module y entre tel quel. Choisir une broche de masse sur le <a href="https://cpcwiki.eu/index.php/Connector:Printer_port">brochage de la prise imprimante</a>.</figcaption>
+    </figure>
+  </div>
+
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 900 315" role="img" aria-label="Montage C : clavier maître vers le module, module alimenté par un bloc USB 5 volts, RX relié à la fois à la prise TAPE broche 4 par 4,7 kilo-ohms et à la prise imprimante broche 11, masses communes">
+        <text x="10" y="18" class="t">C · les deux entrées à la fois (MIDITEST les compare)</text>
+        <rect class="box" x="20" y="110" width="150" height="70" rx="4"/>
+        <text x="95" y="141" text-anchor="middle">clavier maître</text>
+        <text x="95" y="161" text-anchor="middle" class="dim s">MIDI OUT</text>
+        <path class="w" d="M170 145 H260"/>
+        <text x="215" y="136" text-anchor="middle" class="dim s">câble DIN 5</text>
+        <rect class="box" x="260" y="95" width="180" height="120" rx="4"/>
+        <text x="330" y="141" text-anchor="middle">module MIDI IN</text>
+        <text x="330" y="159" text-anchor="middle" class="dim s">6N138</text>
+        <text x="432" y="124" text-anchor="end">VCC</text>
+        <text x="432" y="149" text-anchor="end">GND</text>
+        <text x="432" y="174" text-anchor="end">RX</text>
+        <text x="432" y="199" text-anchor="end">TX</text>
+        <text x="404" y="199" text-anchor="end" class="dim s">libre</text>
+        <rect class="box" x="520" y="20" width="160" height="58" rx="4"/>
+        <text x="528" y="42">+5 V</text>
+        <text x="528" y="66">0 V</text>
+        <text x="672" y="56" text-anchor="end" class="dim s">bloc USB 5 V</text>
+        <path class="w" d="M440 120 H490 V38 H520"/>
+        <path class="w" d="M440 145 H505 V62 H520"/>
+        <path class="w" d="M505 145 V290 H680 V215 H700 M680 250 H700"/>
+        <circle class="dot" cx="505" cy="145" r="3.5"/><circle class="dot" cx="680" cy="250" r="3.5"/>
+        <path class="sig" d="M440 170 H498 a7 7 0 0 1 14 0 H700 M580 170 V130 H610 M660 130 H700"/>
+        <rect class="res" x="610" y="123" width="50" height="14" rx="2"/>
+        <text x="635" y="117" text-anchor="middle" class="s">4,7 kΩ</text>
+        <circle class="sdot" cx="580" cy="170" r="3.5"/>
+        <rect class="box" x="700" y="95" width="185" height="180" rx="4"/>
+        <text x="792" y="300" text-anchor="middle" class="t">CPC 6128</text>
+        <text x="710" y="134">TAPE 4 · DATA IN</text>
+        <text x="710" y="149" class="dim s">port B bit 7</text>
+        <text x="710" y="174">IMPRIMANTE 11 · BUSY</text>
+        <text x="710" y="189" class="dim s">port B bit 6</text>
+        <text x="710" y="219">TAPE 2 · masse</text>
+        <text x="710" y="254">IMPRIMANTE · masse</text>
+        <circle class="sdot" cx="700" cy="130" r="3.5"/><circle class="sdot" cx="700" cy="170" r="3.5"/>
+        <circle class="dot" cx="700" cy="215" r="3.5"/><circle class="dot" cx="700" cy="250" r="3.5"/>
+      </svg>
+    </div>
+    <figcaption>Le montage conseillé pour le premier essai : un seul passage de la SONDE et de la CAPTURE dit laquelle des deux entrées reçoit un signal propre. Le pont sur le fil RX marque un croisement sans contact avec la masse.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 900 270" role="img" aria-label="Schéma de principe de l'entrée MIDI du module : broche 4 de la prise MIDI IN par 220 ohms vers l'anode de la LED du 6N138, broche 5 vers la cathode, diode 1N4148 en inverse, sortie broche 6 avec résistance de rappel de 1 kilo-ohm vers 5 volts, broche 7 vers la masse par 10 kilo-ohms">
+        <defs>
+          <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L8 4 L0 8 Z" fill="var(--accent)"/>
+          </marker>
+        </defs>
+        <text x="10" y="18" class="t">D · dans le module : l'entrée MIDI normalisée (déjà câblée)</text>
+        <rect class="box" x="20" y="60" width="120" height="140" rx="4"/>
+        <text x="80" y="52" text-anchor="middle" class="s">prise MIDI IN</text>
+        <text x="30" y="94">broche 4</text>
+        <text x="30" y="134" class="dim s">2 : non reliée</text>
+        <text x="30" y="174">broche 5</text>
+        <path class="w" d="M140 90 H200 M260 90 H330 M140 170 H330"/>
+        <rect class="res" x="200" y="83" width="60" height="14" rx="2"/>
+        <text x="230" y="77" text-anchor="middle" class="s">220 Ω</text>
+        <path class="w" d="M300 90 V120 M290 120 H310 M300 138 V170"/>
+        <polygon class="solid" points="290,138 310,138 300,120"/>
+        <text x="284" y="134" text-anchor="end" class="s">1N4148</text>
+        <circle class="dot" cx="300" cy="90" r="3.5"/><circle class="dot" cx="300" cy="170" r="3.5"/>
+        <rect class="box" x="330" y="55" width="230" height="150" rx="4"/>
+        <text x="445" y="48" text-anchor="middle" class="s">6N138</text>
+        <text x="338" y="84" class="dim s">2</text>
+        <text x="338" y="186" class="dim s">3</text>
+        <path class="w" d="M330 90 H380 V108 M370 126 H390 M380 126 V170 H330"/>
+        <polygon class="led" points="370,108 390,108 380,126"/>
+        <path d="M396 108 L414 100 M396 120 L414 112" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr)"/>
+        <text x="440" y="136" text-anchor="middle" class="dim s">photodiode</text>
+        <text x="440" y="152" text-anchor="middle" class="dim s">+ darlington</text>
+        <text x="552" y="84" text-anchor="end" class="s">8 VCC</text>
+        <text x="552" y="119" text-anchor="end" class="s">7</text>
+        <text x="552" y="154" text-anchor="end" class="s">6 sortie</text>
+        <text x="552" y="189" text-anchor="end" class="s">5 GND</text>
+        <path class="w" d="M560 80 H600 V40 H860"/>
+        <text x="860" y="32" text-anchor="end">+5 V ← VCC</text>
+        <path class="w" d="M560 185 H600 V230 H860"/>
+        <text x="860" y="250" text-anchor="end">0 V ← GND</text>
+        <path class="w" d="M560 115 H640 V117 M640 140 V230"/>
+        <rect class="res" x="633" y="117" width="14" height="23" rx="2"/>
+        <text x="654" y="132" class="s">10 kΩ</text>
+        <path class="w" d="M720 40 V66 M720 112 V150"/>
+        <rect class="res" x="713" y="66" width="14" height="46" rx="2"/>
+        <text x="734" y="94" class="s">1 kΩ (rappel)</text>
+        <path class="sig" d="M560 150 H633 a7 7 0 0 1 14 0 H860"/>
+        <text x="860" y="142" text-anchor="end">RX → CPC</text>
+        <circle class="dot" cx="720" cy="40" r="3.5"/><circle class="sdot" cx="720" cy="150" r="3.5"/>
+        <circle class="dot" cx="640" cy="230" r="3.5"/>
+      </svg>
+    </div>
+    <figcaption>Schéma de principe pour comprendre ce que fait la carte, les valeurs exactes varient d'un module à l'autre. Un courant de 5 mA venant du clavier allume la LED, le phototransistor tire alors RX à 0 V : repos = 1, bit de start = 0, comme le lit MIDITEST. La seule chose à vérifier au voltmètre : RX à environ 5 V clavier branché et silencieux (résistance de rappel présente).</figcaption>
+  </figure>
+</section>
+
+<section>
+  <span class="eyebrow">Les tests</span>
+  <h2>Dans l'ordre du menu</h2>
+  <div class="screen"><span class="cap">Menu · écran réel, CPC simulé</span><pre>MIDITEST v1 - reception MIDI sur CPC, module 6N138 (VCC GND RX TX)
+
+Branchement : RX -> CASSETTE = prise TAPE broche 4 (masse broche 2)
+              RX -> BUSY     = prise imprimante broche 11 (+ une masse)
+              VCC = +5 V (bloc USB), GND commun avec le CPC
+
+  1  SONDE       niveaux et fronts des 2 entrees, en direct
+  2  CAPTURE     enregistre 205 ms, decode les octets, trace le signal
+  3  RECEPTION   octets et messages MIDI en direct
+  4  JOUER       le clavier maitre joue sur l'AY (voie A)
+
+  E  ENTREE      (tests 2 a 4) :    CASSETTE (prise TAPE, broche 4)
+
+  Dans un test, ESPACE revient a ce menu.</pre></div>
+  <p class="read"><span class="mono">E</span> choisit l'entrée des tests 2 à 4 (CASSETTE au démarrage). La SONDE regarde toujours les deux. <span class="mono">ESPACE</span> revient au menu depuis n'importe quel test.</p>
+
+  <!-- 1 SONDE -->
+  <article class="test">
+    <div class="test-head"><span class="key">1</span><h3>SONDE : le signal arrive-t-il ?</h3></div>
+    <div class="cols">
+      <div class="stack">
+        <p>Compte les fronts de chaque entrée par fenêtre de 105 ms et affiche le dernier niveau lu. C'est le test du câblage, à faire en premier.</p>
+        <ol>
+          <li>Clavier branché, ne rien jouer : noter le niveau et les fronts.</li>
+          <li>Jouer des notes : les fronts doivent monter sur l'entrée reliée.</li>
+          <li>Débrancher le câble MIDI : les fronts retombent à 0.</li>
+        </ol>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Vous voyez</th><th>Cela veut dire</th></tr></thead>
+        <tbody>
+          <tr><td>Niveau 1, 0 front, puis des fronts en jouant</td><td><span class="pill ok">BON</span> l'entrée suit le module</td></tr>
+          <tr><td>Aucun front en jouant</td><td>Câblage, alimentation 5 V, masse commune, ou étage cassette qui bloque</td></tr>
+          <tr><td>Des fronts sans jouer, réguliers</td><td>Le clavier envoie FE ou F8 : normal, voir RECEPTION</td></tr>
+          <tr><td>Des fronts sans clavier branché</td><td>Entrée en l'air ou parasites</td></tr>
+          <tr><td>Niveau 0 au repos</td><td>Signal inversé : MIDITEST s'adapte tout seul</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="screen"><span class="cap">SONDE · RX sur BUSY seulement, notes jouées</span><pre>SONDE - niveaux et fronts en direct, fenetres de 105 ms      ESPACE = menu
+
+Entree           Niveau        Fronts         Total     Activite
+
+CASSETTE PB7      1            0            0
+
+BUSY     PB6      1          202          406     ############################
+
+Au repos : 0 front, niveau 1 sur l'entree reliee au RX du module.</pre></div>
+  </article>
+
+  <!-- 2 CAPTURE -->
+  <article class="test">
+    <div class="test-head"><span class="key">2</span><h3>CAPTURE : le signal est-il propre ?</h3></div>
+    <div class="cols">
+      <div class="stack">
+        <p>Attend un front sur l'entrée choisie, enregistre les deux entrées pendant 205 ms (une lecture toutes les 8 µs, 4 par bit MIDI), puis les décode sans contrainte de temps. Le verdict tranche entre cassette et BUSY.</p>
+        <ol>
+          <li><span class="mono">E</span> pour choisir l'entrée qui déclenche, puis <span class="mono">2</span>.</li>
+          <li>Jouer une note ou un accord : l'analyse prend 2 à 3 secondes.</li>
+          <li><span class="mono">T</span> : trace du signal, 4 bandes de 5,1 ms ; flèches gauche/droite pour défiler. <span class="mono">C</span> : nouvelle capture.</li>
+        </ol>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Verdict</th><th>Règle</th><th>Suite</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill ok">OK</span></td><td>Des octets, aucune erreur de trame</td><td>Passer à RECEPTION</td></tr>
+          <tr><td><span class="pill bad">DEFORME</span></td><td>Au moins une erreur de trame</td><td>Regarder la trace et les impulsions min.</td></tr>
+          <tr><td><span class="pill warn">BRUIT</span></td><td>Des fronts, aucun octet</td><td>Parasites ou impulsions trop courtes</td></tr>
+          <tr><td><span class="pill mut">RIEN</span></td><td>Aucun front</td><td>Entrée non reliée ou bloquée</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="read stack">
+      <p><b>Impulsion 0 min</b> et <b>impulsion 1 min</b> : la plus courte période active et la plus courte période de repos, en µs, par pas de 8. Un signal sain donne <b>32</b> (24 à 40 selon l'échantillonnage). Une valeur de 8 ou 16 trahit des pics parasites ; un étage cassette qui ne transmet que les changements donnerait des impulsions courtes et un verdict BRUIT ou DEFORME.</p>
+    </div>
+    <div class="screen"><span class="cap">CAPTURE · deux notes jouées et relâchées, RX sur BUSY</span><pre>CAPTURE - 205 ms echantillonnes toutes les 8 us
+
+                             CASSETTE PB7        BUSY PB6
+Niveau de repos                  1                   1
+Fronts                           0                  48
+Impulsion 0 min (us)             -                  32
+Impulsion 1 min (us)             -                  32
+Octets decodes                   0                  12
+Erreurs de trame                 0                   0
+Verdict                        RIEN                  OK
+
+Octets de : BUSY
+90 3C 64 90 40 50 80 3C 40 80 40 40
+
+Messages :
+90 3C 64    NOTE ON   C 4  VEL 100   CANAL   1
+90 40 50    NOTE ON   E 4  VEL  80   CANAL   1
+80 3C 40    NOTE OFF  C 4            CANAL   1
+80 40 40    NOTE OFF  E 4            CANAL   1               &lt;
+
+T = trace du signal    C = nouvelle capture    ESPACE = menu</pre></div>
+  </article>
+
+  <!-- 3 RECEPTION -->
+  <article class="test">
+    <div class="test-head"><span class="key">3</span><h3>RECEPTION : les octets en direct</h3></div>
+    <div class="cols">
+      <div class="stack">
+        <p>Le vrai récepteur, celui du futur pilote : il décode chaque octet au vol (interruptions coupées) et affiche les messages pendant les silences. Les messages FE (détection active) et F8 (horloge) sont comptés à part.</p>
+        <ol>
+          <li>Jouer note par note, puis la molette de hauteur et la modulation.</li>
+          <li>Changer de programme sur le clavier.</li>
+          <li>Jouer vite et des accords : regarder le compteur d'erreurs.</li>
+        </ol>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Vous voyez</th><th>Cela veut dire</th></tr></thead>
+        <tbody>
+          <tr><td>Messages justes, 0 erreur</td><td><span class="pill ok">BON</span> le récepteur tient la vitesse</td></tr>
+          <tr><td>Erreurs en jouant vite</td><td>Un octet arrivé pendant l'affichage (quelques ms) : attendu sur ce test, pas sur JOUER</td></tr>
+          <tr><td>Erreurs même note par note</td><td>Signal déformé : revenir à CAPTURE</td></tr>
+          <tr><td>FE qui monte tout seul</td><td>Le clavier envoie la détection active toutes les 300 ms</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="screen"><span class="cap">RECEPTION · note, modulation, note relâchée, molette</span><pre>RECEPTION - octets MIDI en direct          ESPACE = menu    entree : BUSY
+
+Niveau de repos detecte : 1    (affichage pendant les silences)
+
+90 3C 64    NOTE ON   C 4  VEL 100   CANAL   1
+B0 01 20    CONTROLE   1 =  32   CANAL   1
+80 3C 40    NOTE OFF  C 4            CANAL   1
+E0 00 50    PITCH BEND 10240   CANAL   1                     &lt;
+
+Octets    13  Erreurs     0  FE     1  F8     0</pre></div>
+  </article>
+
+  <!-- 4 JOUER -->
+  <article class="test">
+    <div class="test-head"><span class="key">4</span><h3>JOUER : le clavier pilote l'AY</h3></div>
+    <div class="cols">
+      <div class="stack">
+        <p>Même récepteur, sans affichage des messages : une Note On règle la période et le volume de la voie A (volume = vélocité / 8), la Note Off de la même note coupe le son. La dernière note jouée a la priorité.</p>
+        <ol>
+          <li>Jouer une gamme, puis des notes rapides.</li>
+          <li>Jouer doucement puis fort : le volume suit.</li>
+          <li>Tenir une note, en jouer une autre, relâcher la première : la seconde continue.</li>
+        </ol>
+      </div>
+      <div class="tbl"><table>
+        <thead><tr><th>Mesure (simulateur)</th><th class="num">Valeur</th></tr></thead>
+        <tbody>
+          <tr><td>Son après la fin du message</td><td class="num">≈ 0,5 ms</td></tr>
+          <tr><td>Période de l'AY, Do 4 (note 60)</td><td class="num">239</td></tr>
+          <tr><td>Volume, vélocité 100</td><td class="num">12 / 15</td></tr>
+          <tr><td>Écart lu par le récepteur</td><td class="num">0 à 12 µs</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="screen"><span class="cap">JOUER · un Sol 4 joué vélocité 110</span><pre>JOUER - une voix sur l'AY (voie A)         ESPACE = menu    entree : BUSY
+
+Niveau de repos detecte : 1
+
+Derniere note : G 4  VEL 110
+
+Une seule voix : la derniere note jouee a la priorite.
+Le son part 0,5 ms apres la fin du message (silence detecte).
+
+Octets     3  Erreurs     0  FE     0  F8     0</pre></div>
+  </article>
+</section>
+
+<section>
+  <span class="eyebrow">Sous le capot</span>
+  <h2>Comment un octet est lu</h2>
+  <p class="read">Au repos, le programme lit l'entrée toutes les 8, 8 puis 12 µs. Dès qu'il voit le bit de start, il attend 42 µs et lit le bit 0, puis un bit toutes les 32 µs. Comme le start est vu 0 à 12 µs après le front, chaque lecture tombe dans une fenêtre de 12 µs centrée sur le milieu du bit. Après le bit 7, il attend que la ligne revienne au repos (bit de stop) avant de guetter le start suivant : les octets collés d'un accord ne décalent rien.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 760 170" role="img" aria-label="Octet 90 hexadécimal sur la ligne MIDI : start, 8 bits poids faible en premier, stop, avec les fenêtres de lecture au milieu de chaque bit">
+      <g stroke="var(--line)" stroke-width="1">
+        <line x1="40" y1="22" x2="40" y2="118"/><line x1="104" y1="22" x2="104" y2="118"/>
+        <line x1="168" y1="22" x2="168" y2="118"/><line x1="232" y1="22" x2="232" y2="118"/>
+        <line x1="296" y1="22" x2="296" y2="118"/><line x1="360" y1="22" x2="360" y2="118"/>
+        <line x1="424" y1="22" x2="424" y2="118"/><line x1="488" y1="22" x2="488" y2="118"/>
+        <line x1="552" y1="22" x2="552" y2="118"/><line x1="616" y1="22" x2="616" y2="118"/>
+        <line x1="680" y1="22" x2="680" y2="118"/>
+      </g>
+      <g fill="var(--accent)" opacity=".22">
+        <rect x="40" y="30" width="24" height="70"/>
+        <rect x="124" y="30" width="24" height="70"/><rect x="188" y="30" width="24" height="70"/>
+        <rect x="252" y="30" width="24" height="70"/><rect x="316" y="30" width="24" height="70"/>
+        <rect x="380" y="30" width="24" height="70"/><rect x="444" y="30" width="24" height="70"/>
+        <rect x="508" y="30" width="24" height="70"/><rect x="572" y="30" width="24" height="70"/>
+      </g>
+      <path d="M0 40 H40 V90 H360 V40 H424 V90 H552 V40 H760" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>
+      <g text-anchor="middle">
+        <text x="72" y="136">start</text><text x="136" y="136">b0</text><text x="200" y="136">b1</text>
+        <text x="264" y="136">b2</text><text x="328" y="136">b3</text><text x="392" y="136">b4</text>
+        <text x="456" y="136">b5</text><text x="520" y="136">b6</text><text x="584" y="136">b7</text>
+        <text x="648" y="136">stop</text>
+        <text x="136" y="114" class="dim">0</text><text x="200" y="114" class="dim">0</text>
+        <text x="264" y="114" class="dim">0</text><text x="328" y="114" class="dim">0</text>
+        <text x="392" y="60" class="dim">1</text><text x="456" y="114" class="dim">0</text>
+        <text x="520" y="114" class="dim">0</text><text x="584" y="60" class="dim">1</text>
+      </g>
+      <text x="40" y="160" class="dim">start vu 0–12 µs après le front</text>
+      <text x="300" y="160" class="dim">lectures toutes les 32 µs</text>
+      <text x="560" y="160" class="dim">repos attendu, puis start suivant</text>
+      <text x="4" y="16" class="dim">octet #90 (Note On, canal 1) · 2 px = 1 µs</text>
+    </svg>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Mesuré sur le CPC simulé (durées des instructions en NOP)</th><th class="num">Résultat</th></tr></thead>
+      <tbody>
+        <tr><td>Vitesse du clavier, phase quelconque du start</td><td class="num">−5 % à +4 %</td></tr>
+        <tr><td>Idem avec des fronts montants 5 µs en retard (6N138 lent)</td><td class="num">−5,5 % à +1,5 %</td></tr>
+        <tr><td>Accord en statut implicite (7 octets collés)</td><td class="num">0 erreur</td></tr>
+        <tr><td>Toutes les valeurs d'octet, polarité inversée sur la cassette</td><td class="num">0 erreur</td></tr>
+        <tr><td>Tests automatiques (<span class="mono">tools/test_miditest.py</span>)</td><td class="num">15 / 15</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Fiche d'essai</span>
+  <h2>Noter les résultats</h2>
+  <p class="read">La fiche reste dans ce navigateur. Le bouton du bas copie un résumé à coller dans la conversation pour la suite (pilote, choix de l'entrée).</p>
+  <form class="sheet" id="sheet" autocomplete="off">
+    <fieldset>
+      <legend>Branchement</legend>
+      <div class="grid-in">
+        <label class="chk"><input type="checkbox" id="w_busy"> RX relié à BUSY</label>
+        <label class="chk"><input type="checkbox" id="w_cas"> RX relié à CASSETTE</label>
+        <label>Résistance vers la broche 4<input type="text" id="w_res" placeholder="4,7 kΩ, aucune…"></label>
+        <label>Clavier maître<input type="text" id="w_kbd" placeholder="modèle"></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>1 · SONDE</legend>
+      <div class="grid-in">
+        <label>CASSETTE : niveau au repos<select id="s_cas_lvl"><option value="">—</option><option>1</option><option>0</option><option>change</option></select></label>
+        <label>CASSETTE : fronts en jouant<select id="s_cas_e"><option value="">—</option><option>oui</option><option>non</option></select></label>
+        <label>BUSY : niveau au repos<select id="s_busy_lvl"><option value="">—</option><option>1</option><option>0</option><option>change</option></select></label>
+        <label>BUSY : fronts en jouant<select id="s_busy_e"><option value="">—</option><option>oui</option><option>non</option></select></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>2 · CAPTURE</legend>
+      <div class="grid-in">
+        <label>CASSETTE : verdict<select id="c_cas_v"><option value="">—</option><option>OK</option><option>DEFORME</option><option>BRUIT</option><option>RIEN</option></select></label>
+        <label>CASSETTE : impulsion 0 / 1 min (µs)<input type="text" id="c_cas_p" placeholder="32 / 32"></label>
+        <label>BUSY : verdict<select id="c_busy_v"><option value="">—</option><option>OK</option><option>DEFORME</option><option>BRUIT</option><option>RIEN</option></select></label>
+        <label>BUSY : impulsion 0 / 1 min (µs)<input type="text" id="c_busy_p" placeholder="32 / 32"></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>3 · RECEPTION et 4 · JOUER</legend>
+      <div class="grid-in">
+        <label>Entrée utilisée<select id="r_inp"><option value="">—</option><option>CASSETTE</option><option>BUSY</option></select></label>
+        <label>Messages justes<select id="r_ok"><option value="">—</option><option>oui</option><option>en partie</option><option>non</option></select></label>
+        <label>Erreurs (note par note)<input type="number" id="r_err" min="0" inputmode="numeric"></label>
+        <label>JOUER : le son suit le clavier<select id="p_ok"><option value="">—</option><option>oui</option><option>en partie</option><option>non</option></select></label>
+      </div>
+      <label>Remarques (accords, notes rapides, molette, bruit…)<textarea id="notes"></textarea></label>
+    </fieldset>
+    <div class="actions">
+      <button type="button" id="copy">Copier le résumé</button>
+      <button type="button" class="ghost" id="clear">Vider la fiche</button>
+      <span id="status" role="status"></span>
+    </div>
+    <textarea id="summary" readonly hidden aria-label="Résumé à copier"></textarea>
+  </form>
+</section>
+
+<footer class="foot read">
+  <p>Projet <span class="mono">midi-cpc</span> : <span class="mono">src/miditest.asm</span> (RASM), <span class="mono">build/miditest.dsk</span>, <span class="mono">tools/test_miditest.py</span>.</p>
+  <p>Les écrans de cette page viennent du vrai binaire exécuté sur le CPC simulé, avec un signal MIDI injecté au microseconde près. Rien n'a encore tourné sur un vrai CPC.</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var KEY = "miditest-fiche-v1";
+  var form = document.getElementById("sheet");
+  var fields = Array.prototype.slice.call(form.querySelectorAll("input, select, textarea"))
+    .filter(function (el) { return el.id && el.id !== "summary"; });
+  function load() {
+    var data = {};
+    try { data = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { data = {}; }
+    fields.forEach(function (el) {
+      if (!(el.id in data)) return;
+      if (el.type === "checkbox") el.checked = !!data[el.id]; else el.value = data[el.id];
+    });
+  }
+  function save() {
+    var data = {};
+    fields.forEach(function (el) { data[el.id] = el.type === "checkbox" ? el.checked : el.value; });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* stockage indisponible */ }
+  }
+  function v(id) { var el = document.getElementById(id); return el.type === "checkbox" ? (el.checked ? "oui" : "non") : (el.value || "—"); }
+  function summary() {
+    return [
+      "MIDITEST — résultats",
+      "Branchement : BUSY " + v("w_busy") + ", CASSETTE " + v("w_cas") + " (résistance : " + v("w_res") + "), clavier : " + v("w_kbd"),
+      "SONDE : CASSETTE repos " + v("s_cas_lvl") + ", fronts " + v("s_cas_e") + " | BUSY repos " + v("s_busy_lvl") + ", fronts " + v("s_busy_e"),
+      "CAPTURE : CASSETTE " + v("c_cas_v") + " (impulsions " + v("c_cas_p") + ") | BUSY " + v("c_busy_v") + " (impulsions " + v("c_busy_p") + ")",
+      "RECEPTION : entrée " + v("r_inp") + ", messages justes " + v("r_ok") + ", erreurs " + v("r_err"),
+      "JOUER : " + v("p_ok"),
+      "Remarques : " + v("notes")
+    ].join("\n");
+  }
+  var status = document.getElementById("status");
+  var box = document.getElementById("summary");
+  form.addEventListener("input", save);
+  form.addEventListener("change", save);
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = summary();
+    box.value = text;
+    function fallback() {
+      box.hidden = false; box.rows = 8; box.focus(); box.select();
+      status.textContent = "Résumé sélectionné : copiez-le avec Ctrl+C.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        box.hidden = true; status.textContent = "Résumé copié.";
+      }, fallback);
+    } else { fallback(); }
+  });
+  document.getElementById("clear").addEventListener("click", function () {
+    fields.forEach(function (el) { if (el.type === "checkbox") el.checked = false; else el.value = ""; });
+    save(); box.hidden = true; status.textContent = "Fiche vidée.";
+  });
+  load();
+})();
+</script>

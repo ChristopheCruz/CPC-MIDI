@@ -1,0 +1,342 @@
+"""Tests de MIDITEST sur le CPC simulé (tools/cpcsim.py, durées CPC en NOP).
+
+Un signal MIDI (sortie RX du module : 1 au repos, start = 0, 8 bits poids
+faible en premier, stop = 1) est présenté sur le bit 7 (cassette) ou le
+bit 6 (BUSY) du port B du PPI, au microseconde près.  On vérifie :
+- la réception en direct (phases, vitesse +-3 %, fronts montants en retard
+  comme avec un 6N138, polarité inversée, octets collés) ;
+- la capture et son analyse (octets, erreurs, impulsions, verdict) ;
+- les tests complets depuis le menu (SONDE, RECEPTION, JOUER, trace).
+
+    python tools/test_miditest.py          (après build.sh ; pip install z80)
+"""
+import bisect
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..")
+sys.path.insert(0, HERE)
+import amsdsk  # noqa: E402
+import cpcsim  # noqa: E402
+
+DSK = os.path.join(ROOT, "build", "miditest.dsk")
+SYM = os.path.join(ROOT, "build", "miditest.sym")
+cpcsim.FW[0xBC05] = "SCR_SET_OFFSET"
+
+
+class Line:
+    """Sortie RX du module.  events = [(début en µs, octet), ...]."""
+
+    def __init__(self, events=(), bit_us=32.0, rise_delay=0.0, invert=False):
+        self.invert = invert
+        times, levels = [], []
+        for t0, byte in sorted(events):
+            bits = [0] + [(byte >> i) & 1 for i in range(8)] + [1]
+            for k, b in enumerate(bits):
+                t = t0 + k * bit_us + (rise_delay if b else 0.0)
+                if levels and levels[-1] == b:
+                    continue
+                times.append(t)
+                levels.append(b)
+        self.times, self.levels = times, levels
+
+    def level(self, t):
+        i = bisect.bisect_right(self.times, t) - 1
+        lv = 1 if i < 0 else self.levels[i]
+        return lv ^ 1 if self.invert else lv
+
+
+def stream(data, t0, bit_us=32.0, gap_us=0.0):
+    """Octets à la suite (gap_us de repos entre deux)."""
+    return [(t0 + i * (10 * bit_us + gap_us), b) for i, b in enumerate(data)]
+
+
+class MidiCPC(cpcsim.CPC):
+    def __init__(self):
+        binary = amsdsk.read_file(DSK, "MIDITEST.BIN")
+        super().__init__(binary, cpcsim.read_symbols(SYM), load=0x1000)
+        self.lines = {7: None, 6: None}
+        self.space_at = None
+        self.space_len = 150_000
+        self._blank80()
+        a = self.addr
+        self.strict = [(a("RX_RUN"), a("KEY_CHECK")), (a("CAPTURE"), a("ANALYSE_ALL"))]
+
+    def _blank80(self):
+        self.screen = [[" "] * 80 for _ in range(25)]
+        self.cur = [1, 1]
+
+    def fw_SCR_SET_MODE(self):
+        super().fw_SCR_SET_MODE()
+        self._blank80()
+
+    def fw_SCR_SET_OFFSET(self):
+        self._corrupt("af", "hl")
+
+    def fw_TXT_OUTPUT(self):
+        col, row = self.cur
+        if col > 80:
+            col, row = 1, row + 1
+        if 1 <= row <= 25:
+            self.screen[row - 1][col - 1] = chr(self.m.a) if 32 <= self.m.a < 127 else "#"
+        self.cur = [col + 1, row]
+
+    def _in(self, port):
+        if (port >> 8) & 0xFF == 0xF5:
+            v = 0x3E
+            for bit, line in self.lines.items():
+                v |= (1 if line is None else line.level(self.t)) << bit
+            return v
+        if self.space_at is not None:
+            pressed = self.space_at <= self.t < self.space_at + self.space_len
+            self.keys = {cpcsim.KEY_SPACE} if pressed else set()
+        return super()._in(port)
+
+    def var(self, name, n=1):
+        v = self.peek(self.addr(name), n)
+        return v[0] if n == 1 else int.from_bytes(v, "little")
+
+    def to_menu(self):
+        self.m.iff1 = self.m.iff2 = 1
+        self.m.pc = self.addr("START")
+        self.run_until("MENU_KEY")
+
+    def menu(self, key, until="MENU_KEY", limit=60_000_000):
+        self.chars = [ord(key)]
+        self.step()
+        self.run_until(until, limit)
+
+
+def period(note):
+    return min(4095, round(1_000_000 / (16 * 440 * 2 ** ((note - 69) / 12))))
+
+
+class Receiver(unittest.TestCase):
+    """Récepteur en direct (rx_run), sans affichage : octets dans RING."""
+
+    def receive(self, data, bit=6, bit_us=32.0, rise=0.0, invert=False, phase=0.0,
+                gap_us=0.0):
+        cpc = MidiCPC()
+        cpc.poke(cpc.addr("INP_MASK"), [1 << bit])
+        if invert:                              # repos à 0 dès rx_setup
+            cpc.lines[bit] = Line(invert=True)
+        cpc.call("RX_SETUP")
+        h = cpc.addr("KEY_CHECK")
+        cpc.poke(cpc.addr("RX_HANDLER"), [h & 0xFF, h >> 8])
+        t0 = cpc.t + 2000 + phase
+        cpc.lines[bit] = Line(stream(data, t0, bit_us, gap_us), bit_us, rise, invert)
+        cpc.space_at = t0 + len(data) * (10 * bit_us + gap_us) + 5000
+        cpc.call("RX_RUN", limit=5_000_000)
+        return cpc, cpc.peek(cpc.addr("RING"), len(data)), cpc.var("RX_ERRS", 2)
+
+    def check(self, data, **kw):
+        cpc, got, errs = self.receive(data, **kw)
+        self.assertEqual((got.hex(" "), errs), (bytes(data).hex(" "), 0), kw)
+        self.assertEqual(cpc.peek(cpc.addr("RING") + len(data), 1), b"\0", "octet en trop")
+
+    def test_note_on_off(self):
+        self.check([0x90, 0x3C, 0x64, 0x80, 0x3C, 0x40])
+
+    def test_every_byte_value(self):
+        self.check(list(range(0, 256, 3)) + [0xFF, 0x00, 0xAA, 0x55])
+
+    def test_detection_phase(self):
+        """Le start peut tomber n'importe où entre deux lectures (12 µs au plus)."""
+        for phase in range(0, 13):
+            self.check([0x90, 0x40, 0x7F, 0x55, 0xAA], phase=phase + 0.5)
+
+    def test_speed_tolerance(self):
+        """Norme MIDI : +-1 %.  On tient +-3 %, phase quelconque."""
+        for bit_us in (32 * 0.97, 32 * 1.03):
+            for phase in (0.5, 4.5, 8.5, 12.5):
+                self.check([0x90, 0x3C, 0x64, 0xF0, 0x0F, 0x80], bit_us=bit_us, phase=phase)
+
+    def test_slow_rising_edge(self):
+        """6N138 : le retour au repos (front montant) arrive en retard."""
+        for rise in (2.0, 5.0, 8.0):
+            for phase in (0.5, 6.5, 12.5):
+                self.check([0x90, 0x3C, 0x64, 0x00, 0xFF], rise=rise, phase=phase)
+
+    def test_cassette_inverted(self):
+        """Entrée cassette, signal inversé par l'étage d'entrée : repos à 0."""
+        cpc, got, errs = self.receive([0x90, 0x3C, 0x64], bit=7, invert=True)
+        self.assertEqual(cpc.var("RX_IDLEV"), 0)
+        self.assertEqual((got.hex(" "), errs), ("90 3c 64", 0))
+
+    def test_chord_running_status(self):
+        """Accord en statut implicite : 7 octets collés."""
+        self.check([0x90, 0x3C, 0x64, 0x40, 0x64, 0x43, 0x64])
+
+    def test_framing_error_counted(self):
+        cpc = MidiCPC()
+        cpc.poke(cpc.addr("INP_MASK"), [0x40])
+        cpc.call("RX_SETUP")
+        h = cpc.addr("KEY_CHECK")
+        cpc.poke(cpc.addr("RX_HANDLER"), [h & 0xFF, h >> 8])
+        t0 = cpc.t + 2000
+        line = Line()
+        line.times, line.levels = [t0, t0 + 400, t0 + 1500], [0, 1, 0]   # trop long
+        line.times += [t0 + 1600]
+        line.levels += [1]
+        cpc.lines[6] = line
+        cpc.space_at = t0 + 6000
+        cpc.call("RX_RUN", limit=5_000_000)
+        self.assertGreaterEqual(cpc.var("RX_ERRS", 2), 1)
+
+
+class Capture(unittest.TestCase):
+    def capture(self, lines):
+        cpc = MidiCPC()
+        t0 = cpc.t
+        for bit, events in lines.items():
+            cpc.lines[bit] = Line([(t0 + t, b) for t, b in events]) if events is not None else None
+        cpc.call("CAPTURE", b=0xF5, hl=0x4000, de=100, limit=2_000_000)
+        cpc.call("ANALYSE_ALL", limit=20_000_000)
+        return cpc
+
+    def result(self, cpc, name):
+        base = cpc.addr(name)
+        raw = cpc.peek(base, 16)
+        nb = raw[7]
+        return {"idle": raw[0], "edges": raw[1] | raw[2] << 8, "min0": raw[3] | raw[4] << 8,
+                "min1": raw[5] | raw[6] << 8, "nb": nb, "ferr": raw[8] | raw[9] << 8,
+                "bytes": cpc.peek(base + 16, nb)}
+
+    def test_two_inputs(self):
+        notes = [0x90, 0x3C, 0x64]
+        off = [0x80, 0x3C, 0x40]
+        ev = stream(notes, 5) + stream(off, 60_000)
+        cpc = self.capture({6: ev, 7: stream([0xC0, 0x05], 1000)})
+        busy, cas = self.result(cpc, "ST_BUSY"), self.result(cpc, "ST_CAS")
+        self.assertEqual(busy["bytes"].hex(" "), "90 3c 64 80 3c 40")
+        self.assertEqual((busy["idle"], busy["ferr"]), (1, 0))
+        self.assertEqual(busy["min0"], 4)              # 32 µs = 4 échantillons
+        self.assertIn(busy["min1"], (4, 5))
+        self.assertEqual(cas["bytes"].hex(" "), "c0 05")
+        # Verdicts et messages à l'écran (entrée choisie : BUSY)
+        cpc.poke(cpc.addr("INP_MASK"), [0x40])
+        cpc.call("SHOW_RESULTS")
+        text = cpc.screen_text()
+        self.assertIn("NOTE ON   C 4  VEL 100   CANAL   1", text)
+        self.assertIn("NOTE OFF  C 4", text)
+        self.assertEqual(cpc.row(10)[29:36].strip(), "OK")
+        self.assertEqual(cpc.row(10)[49:56].strip(), "OK")
+
+    def test_nothing_and_noise(self):
+        noise = Line()
+        noise.times = [100.0 * k for k in range(1, 500)]
+        noise.levels = [k & 1 for k in range(1, 500)]
+        cpc = MidiCPC()
+        cpc.lines[7] = noise
+        cpc.call("CAPTURE", b=0xF5, hl=0x4000, de=100, limit=2_000_000)
+        cpc.call("ANALYSE_ALL", limit=20_000_000)
+        cas, busy = self.result(cpc, "ST_CAS"), self.result(cpc, "ST_BUSY")
+        self.assertEqual(busy["edges"], 0)
+        self.assertGreater(cas["edges"], 400)
+        cpc.call("SHOW_RESULTS")
+        self.assertEqual(cpc.row(10)[49:56].strip(), "RIEN")
+
+    def test_trace_draws(self):
+        cpc = self.capture({6: stream([0x90, 0x3C, 0x64], 5), 7: None})
+        cpc.chars = [ord(" ")]
+        cpc.call("TRACE")
+        # bande 1 : BUSY sur les lignes de texte 5 (haut) et 6 (bas), pixels 2-3
+        hi = cpc.peek(0xC000 + 5 * 80 + 0x1000, 80)
+        lo = cpc.peek(0xC000 + 6 * 80 + 0x1000, 80)
+        self.assertTrue(any(hi) and any(lo))
+        self.assertEqual(hi[60:], bytes([0xFF] * 20))   # repos ensuite
+
+
+class FromMenu(unittest.TestCase):
+    def start(self):
+        cpc = MidiCPC()
+        cpc.to_menu()
+        self.assertIn("MIDITEST v1", cpc.row(1))
+        return cpc
+
+    def test_sonde(self):
+        cpc = self.start()
+        t0 = cpc.t
+        cpc.lines[6] = Line(stream([0x90, 0x3C, 0x64] * 30, t0 + 1000, gap_us=2000))
+        cpc.space_at = t0 + 260_000
+        shot = []
+        cpc.on_key_read = lambda c: shot.append(c.screen[:]) if c.t < c.space_at else None
+        cpc.menu("1")
+        # la dernière fenêtre affichée a vu des fronts sur BUSY, aucun sur cassette
+        cas, busy = ("".join(shot[-1][6]), "".join(shot[-1][8]))
+        self.assertEqual(cas[18], "1")
+        self.assertEqual(int(cas[40:47]), 0)
+        self.assertGreater(int(busy[40:47]), 100)
+
+    def test_reception(self):
+        cpc = self.start()
+        cpc.menu("E", until="MENU_KEY")                 # entrée : BUSY
+        self.assertIn("BUSY", cpc.row(17))
+        t0 = cpc.t
+        cpc.chars = [ord("3")]
+        cpc.step()
+        cpc.run_until("RX_IDLE")
+        t0 = cpc.t
+        data = [0xFE] + [0x90, 0x3C, 0x64] + [0xB0, 0x01, 0x20] + [0xE0, 0x00, 0x40] + \
+               [0xC0, 0x05] + [0x80, 0x3C, 0x40]
+        ev = []
+        for i, chunk in enumerate([data[0:1], data[1:4], data[4:7], data[7:10], data[10:12],
+                                   data[12:15]]):
+            ev += stream(chunk, t0 + 2000 + i * 60_000)
+        cpc.lines[6] = Line(ev)
+        cpc.space_at = t0 + 420_000
+        cpc.run_until("MENU_KEY", 60_000_000)
+        # le menu a été réaffiché : on regarde ce que RECEPTION a noté
+        self.assertEqual(cpc.var("RX_COUNT", 2), 15)
+        self.assertEqual(cpc.var("RX_ERRS", 2), 0)
+        self.assertEqual(cpc.var("CNT_FE", 2), 1)
+
+    def test_reception_screen(self):
+        cpc = self.start()
+        cpc.menu("E")
+        cpc.chars = [ord("3")]
+        cpc.step()
+        cpc.run_until("RX_IDLE")
+        t0 = cpc.t
+        cpc.lines[6] = Line(stream([0x90, 0x3C, 0x64], t0 + 2000) +
+                            stream([0xB0, 0x01, 0x20], t0 + 80_000))
+        cpc.space_at = t0 + 300_000
+        seen = []
+        cpc.on_key_read = lambda c: seen.append(c.screen_text()) if not seen and c.t > t0 + 200_000 else None
+        cpc.run_until("MENU_KEY", 60_000_000)
+        text = seen[0]
+        self.assertIn("90 3C 64    NOTE ON   C 4  VEL 100   CANAL   1", text)
+        self.assertIn("B0 01 20    CONTROLE   1 =  32   CANAL   1", text)
+        rows = text.split("\n")
+        self.assertTrue(rows[0].rstrip().endswith("entree : BUSY"), rows[0])
+        self.assertEqual(rows[22][39:43], "F8  ", rows[22])
+
+    def test_jouer(self):
+        cpc = self.start()
+        cpc.menu("E")
+        cpc.chars = [ord("4")]
+        cpc.step()
+        cpc.run_until("RX_IDLE")
+        t0 = cpc.t
+        cpc.lines[6] = Line(stream([0x90, 0x3C, 0x64], t0 + 2000) +
+                            stream([0x90, 0x3E, 0x7F], t0 + 50_000) +
+                            stream([0x80, 0x3C, 0x00], t0 + 80_000) +     # pas celle qui sonne
+                            stream([0x3E, 0x00], t0 + 110_000))          # statut implicite : off
+        cpc.space_at = t0 + 300_000
+        start = len(cpc.ay_writes)
+        cpc.run_until("MENU_KEY", 60_000_000)
+        w = [(r, v) for _, r, v in cpc.ay_writes[start:]]
+        p60, p62 = period(60), period(62)
+        self.assertEqual(w[:4], [(0, p60 & 255), (1, p60 >> 8), (7, 0x3E), (8, 100 >> 3)])
+        self.assertEqual(w[4:8], [(0, p62 & 255), (1, p62 >> 8), (7, 0x3E), (8, 15)])
+        self.assertEqual(w[8], (8, 0))                  # Note On vel 0 sur 62
+        self.assertEqual(w[-1], (8, 0))                 # silence en sortant
+        # le son part peu après la fin du message (silence de 416 µs)
+        t_on = [t for t, r, v in cpc.ay_writes[start:] if r == 8][0]
+        self.assertLess(t_on - (t0 + 2000 + 3 * 320), 1500)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
