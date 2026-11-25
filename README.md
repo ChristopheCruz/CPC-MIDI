@@ -28,7 +28,7 @@ Les deux entrées peuvent être reliées en même temps : MIDITEST les compare.
    programme, pitch bend ; FE et F8 comptés).
 4. **JOUER** : 8 sons chiptune (CARRE, OCTAVE, CHORUS, BUZZER, TRIANGLE, SYNC,
    PINCE, BRUIT), choisis aux flèches haut/bas ou par le programme 1 à 8 du
-   clavier maître ; notes tenues retenues (la note précédente reprend).
+   clavier maître ; une voix (chaque note remplace la précédente).
 
 `E` choisit l'entrée des tests 2 à 4 : **BUSY par défaut** (sur le montage réel, la prise
 cassette marche mal, le port imprimante bien). `ESPACE` revient au menu.
@@ -44,8 +44,13 @@ Jamais un demi-octet : pendant chaque traitement, la ligne est regardée
 Sautes) ; un octet décodé à moitié donnerait un faux statut qui, en statut
 implicite, ferait perdre toutes les notes suivantes.  L'horloge F8 ne réveille
 pas le traitement ; les messages système (F1 time code, SysEx) gardent le statut.
-Simulateur, jeu rapide + horloge : 0 faux message, 4 à 10 % de messages manqués
-(notes à moins d'1 ms d'une autre) : prochaine étape, décoder pendant le traitement.
+La ligne est regardée toutes les 31 µs au plus pendant les traitements
+(`tools/gaps_miditest.py --instruments`), et au retour dans le récepteur une ligne
+déjà active fait passer l'octet en entier.  Le firmware (LOW JUMP) réactive les
+interruptions : elles sont recoupées après chaque appel (sinon l'interruption du
+temps casse la réception et son balayage clavier fait croire à ESPACE).
+Simulateur (interruptions modélisées), jeu rapide + horloge : 0 faux message,
+5 à 10 % de messages manqués (notes arrivées pendant un traitement).
 
 Récepteur : le start est vu 0 à 12 µs après le front, la lecture du bit 0
 tombe au milieu du bit en moyenne, les bits suivants sont lus toutes les

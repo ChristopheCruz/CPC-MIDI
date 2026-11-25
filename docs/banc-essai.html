@@ -596,10 +596,10 @@ Octets    13  Erreurs     0  FE     1  F8     0</pre></div>
     <div class="test-head"><span class="key">4</span><h3>JOUER : le clavier pilote l'AY, 8 sons chiptune</h3></div>
     <div class="cols">
       <div class="stack">
-        <p>Même récepteur : chaque Note On joue tout de suite sur l'AY, avec l'instrument choisi. Les notes tenues sont retenues (8 au plus) : en relâchant la note qui sonne, la note tenue la plus récente reprend, comme sur un synthé mono (trilles, legato).</p>
+        <p>Même récepteur : chaque Note On joue tout de suite sur l'AY, avec l'instrument choisi. Une seule voix : chaque Note On remplace la note qui sonne, et seule la Note Off de cette note l'arrête.</p>
         <ol>
           <li>Choisir l'instrument avec les flèches <span class="mono">haut</span> / <span class="mono">bas</span> du CPC, ou le programme 1 à 8 sur le clavier maître (programme 9 = 1, etc.).</li>
-          <li>Jouer une gamme, un legato, une trille, puis des notes graves sur BUZZER et TRIANGLE.</li>
+          <li>Jouer une gamme, des notes rapides, puis des notes graves sur BUZZER et TRIANGLE.</li>
           <li>Jouer doucement puis fort sur CARRE : le volume suit la vélocité.</li>
         </ol>
         <p>Les sons n'utilisent que le matériel de l'AY (générateur d'enveloppe, bruit, deuxième voix) : aucune mise à jour pendant que la note tient, donc rien qui rende le récepteur sourd.</p>
@@ -635,15 +635,15 @@ Instrument : fleches haut / bas, ou programme 1 a 8 sur le clavier maitre
     7 PINCE      carre qui s'eteint (harpe, clavecin)
     8 BRUIT      bruit qui s'eteint (percussions)
 
-Notes tenues : en relachant, la note precedente reprend.
+Une voix : chaque note remplace la precedente.
 Affichage apres 1 s sans note (horloge et time code ignores).
 
 Octets    64  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
     <div class="tbl"><table>
       <thead><tr><th>Jeu au clavier (simulateur, statut implicite)</th><th class="num">Messages manqués</th><th class="num">Faux messages</th></tr></thead>
       <tbody>
-        <tr><td>normal (une note toutes les 120 ms) + horloge MIDI</td><td class="num">4 %</td><td class="num">0</td></tr>
-        <tr><td>rapide (60 ms) + horloge</td><td class="num">6 %</td><td class="num">0</td></tr>
+        <tr><td>normal (une note toutes les 120 ms) + horloge MIDI</td><td class="num">5,5 %</td><td class="num">0</td></tr>
+        <tr><td>rapide (60 ms) + horloge</td><td class="num">6,5 %</td><td class="num">0</td></tr>
         <tr><td>très rapide (25 ms) + horloge</td><td class="num">9 %</td><td class="num">0</td></tr>
         <tr><td>très rapide + time code F1</td><td class="num">10 %</td><td class="num">0</td></tr>
       </tbody>
@@ -656,7 +656,8 @@ Octets    64  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
   <span class="eyebrow">Sous le capot</span>
   <h2>Comment un octet est lu</h2>
   <p class="read">Au repos, le programme lit l'entrée toutes les 8, 8 puis 12 µs. Dès qu'il voit le bit de start, il attend 42 µs et lit le bit 0, puis un bit toutes les 32 µs. Comme le start est vu 0 à 12 µs après le front, chaque lecture tombe dans une fenêtre de 12 µs centrée sur le milieu du bit. Après le bit 7, il attend que la ligne revienne au repos (bit de stop) avant de guetter le start suivant : les octets collés d'un accord ne décalent rien. Pendant qu'on joue, le programme ne fait que décoder (quelques dizaines de µs par message) : l'affichage, lent, attend 1 s sans note (l'horloge F8 et le time code F1 ne comptent pas) ; il passe par une file dessinée par morceaux entre deux octets d'horloge, et laisse passer en entier un octet qui arrive pendant qu'il dessine. Après 7 ms de silence, le décodage se réaligne sur le début d'un message.</p>
-  <p class="read"><b>Jamais un demi-octet.</b> Si un octet commence pendant que le programme traite une note, il ne doit pas être décodé à partir de son milieu : il donnerait un faux statut (par exemple A7 au lieu de 90) et, comme le clavier n'envoie le statut qu'une fois (statut implicite), toutes les notes suivantes seraient perdues. C'est ce qui rendait le jeu si difficile. Désormais, pendant chaque traitement, la ligne est regardée toutes les 46 µs au plus (le plus souvent moins de 30 µs) : un octet qui commence est laissé passer en entier, et un affichage se termine toujours par 0,4 ms de repos vérifié. L'horloge F8 ne réveille plus le traitement, et les messages système (time code F1, SysEx) ne font plus oublier le statut.</p>
+  <p class="read"><b>Jamais un demi-octet.</b> Si un octet commence pendant que le programme traite une note, il ne doit pas être décodé à partir de son milieu : il donnerait un faux statut (par exemple A7 au lieu de 90) et, comme le clavier n'envoie le statut qu'une fois (statut implicite), toutes les notes suivantes seraient perdues. C'est ce qui rendait le jeu si difficile. Désormais, pendant chaque traitement, la ligne est regardée toutes les 31 µs au plus (vérifié pour les 8 instruments par <span class="mono">tools/gaps_miditest.py</span>) : un bit de start (32 µs) ne peut plus passer inaperçu, l'octet qui commence est laissé passer en entier. Au retour dans le récepteur, une ligne déjà active signale un octet commencé à un instant inconnu : il passe en entier lui aussi. Un affichage se termine toujours par 0,4 ms de repos vérifié. L'horloge F8 ne réveille plus le traitement, et les messages système (time code F1, SysEx) ne font plus oublier le statut.</p>
+  <p class="read"><b>Jamais d'interruption pendant la réception.</b> Le firmware appelé par le jumpblock réactive les interruptions (SOFT968, chapitre 11 : « the LOW JUMP instruction in the main firmware jumpblock enables interrupts »). Après le premier affichage, l'interruption du temps (300 Hz) tombait au milieu de la réception, et son balayage du clavier, au milieu de la lecture d'ESPACE : d'où les erreurs et le retour tout seul au menu. Les interruptions sont maintenant recoupées après chaque appel au firmware ; le simulateur modélise ce comportement.</p>
   <div class="diagram">
     <svg viewBox="0 0 760 170" role="img" aria-label="Octet 90 hexadécimal sur la ligne MIDI : start, 8 bits poids faible en premier, stop, avec les fenêtres de lecture au milieu de chaque bit">
       <g stroke="var(--line)" stroke-width="1">
@@ -695,16 +696,32 @@ Octets    64  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
     <table>
       <thead><tr><th>Mesuré sur le CPC simulé (durées des instructions en NOP)</th><th class="num">Résultat</th></tr></thead>
       <tbody>
-        <tr><td>Vitesse du clavier, phase quelconque du start</td><td class="num">−5 % à +4 %</td></tr>
-        <tr><td>Idem avec des fronts montants 5 µs en retard (6N138 lent)</td><td class="num">−5,5 % à +1,5 %</td></tr>
+        <tr><td>Vitesse du clavier, phase quelconque du start</td><td class="num">−5 % à +3,5 %</td></tr>
+        <tr><td>Idem avec des fronts montants 5 µs en retard (6N138 lent)</td><td class="num">−5,5 % à +2 %</td></tr>
         <tr><td>Accord en statut implicite (7 octets collés)</td><td class="num">0 erreur</td></tr>
         <tr><td>Jeu réel : accord plaqué à 4 ms, legato (Note Off 3 ms après la note suivante), staccato</td><td class="num">25 / 25 octets</td></tr>
         <tr><td>Le même jeu avec l'horloge MIDI à 120 BPM (F8 toutes les 21 ms, jamais de silence)</td><td class="num">toutes les notes, affichage OK</td></tr>
         <tr><td>Toutes les valeurs d'octet, polarité inversée sur la cassette</td><td class="num">0 erreur</td></tr>
-        <tr><td>Tests automatiques (<span class="mono">tools/test_miditest.py</span>)</td><td class="num">27 / 27</td></tr>
+        <tr><td>Tests automatiques (<span class="mono">tools/test_miditest.py</span>)</td><td class="num">30 / 30</td></tr>
       </tbody>
     </table>
   </div>
+</section>
+
+<section>
+  <span class="eyebrow">Pistes</span>
+  <h2>Pour ne plus rien perdre</h2>
+  <p class="read">Les messages manqués qui restent arrivent pendant qu'un autre est traité : l'octet est alors laissé passer, faute de pouvoir le lire à temps.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Piste</th><th>Ce que ça donne</th><th>Effort</th></tr></thead>
+    <tbody>
+      <tr><td>Couper l'horloge et le time code sur le clavier maître (menu MIDI « Clock / Sync out »)</td><td>Moins d'octets, moins de collisions : essai immédiat</td><td>aucun</td></tr>
+      <tr><td>Lire l'octet même pendant le traitement : la ligne regardée toutes les 16 à 20 µs, l'octet recalé sur son premier front</td><td>Plus aucun message perdu, sans matériel ; base du récepteur du synthé</td><td>gros (logiciel)</td></tr>
+      <tr><td>Affichage dessiné par le programme lui-même (sans firmware)</td><td>Affichage instantané et surveillé, plus d'appel qui réactive les interruptions</td><td>moyen</td></tr>
+      <tr><td>Petit microcontrôleur (Arduino Nano, Pi Pico) entre le module et le CPC : vraie liaison série, filtre l'horloge, garde les octets en mémoire, le CPC vient les chercher à son rythme (BUSY + une ligne de la prise imprimante)</td><td>Zéro perte quoi que fasse le CPC : tout le processeur libre pour le synthé</td><td>moyen (matériel simple)</td></tr>
+      <tr><td>Carte série sur le port d'extension (ACIA 6850, comme les interfaces MIDI d'époque)</td><td>La solution classique</td><td>gros (matériel)</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
 <section>

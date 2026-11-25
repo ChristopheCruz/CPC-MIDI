@@ -886,16 +886,16 @@ t_recv:
 ; attend 1 s sans message (horloge F8 et time code F1 ne comptent pas) ; il
 ; passe par une file dessinée par morceaux, entre deux octets d'horloge.
 recv_idle:                      ; décoder tout de suite, afficher après 1 s
-        CHK
-        ld a,(rx_read)
-        cp e
-        jr z,ri_quiet
+        CHK                     ; (règle : au plus 22 µs de code entre deux
+        ld a,(rx_read)          ;   lectures de la ligne, soit 31 µs avec le
+        cp e                    ;   CHK : un bit de start ne passe jamais
+        jr z,ri_quiet           ;   entre deux)
 ri_l:   ld l,a
         ld h,RING/256
         ld c,(hl)
+        push de
         CHK
         ld a,c
-        push de
         call mp_byte
         pop de
         CHK
@@ -912,48 +912,63 @@ ri_l:   ld l,a
 ri_quiet:                       ; sans octet : le travail complet une fois
         ld hl,slow_div          ;   sur 4 (toutes les 29 ms), sinon retour
         dec (hl)                ;   immédiat
-        jr z,ri_full
-        CHK
-        xor a
-        ret
-ri_full:
+        jr nz,ri_ret
         ld (hl),4
+        CHK
 ri_proc:
         call batch_end          ; A = appels complets sans message
         cp 35                   ; 35 x 29 ms : 1 s sans note
-        jr c,ri_keys
+        jr c,key_check
         push de
-        call ri_build            ; NZ : préparé dans cet appel (sourd 2 à 4 ms) :
+        call ri_build           ; NZ : préparé dans cet appel (sourd 2 à 4 ms) :
         call z,flush_step       ;   on écoute d'abord, le dessin attendra
         pop de
         CHK
-ri_keys:
-        jp key_check
+key_check:                      ; A <> 0 : ESPACE (lue 1 appel complet sur 2)
+        ld hl,kc_div
+        dec (hl)
+        jr z,kc_read
+ri_ret: CHK                     ; sortie : une lecture juste avant le retour
+        xor a
+        ret
+kc_read:
+        ld (hl),2
+        CHK
+        call key_space
+        jr nz,ri_ret
+        ld a,1
+        ret
 
 batch_end:                      ; fin d'un appel : silence, réalignement
         CHK                     ; A = appels sans message de canal (saturé)
         ld hl,mp_got
         ld a,(hl)
         ld (hl),0
+        ld c,a
+        CHK
+        ld a,c
         or a
         ld hl,quiet
         jr z,be_tick
         ld (hl),0               ; une note... : rien d'autre
-        CHK
         xor a
-        ret
+        jr be_ret
 be_tick:                        ; ni note ni contrôle dans cet appel (les
         ld a,(hl)               ;   messages système ne coupent jamais un
         inc a                   ;   message de canal, l'horloge ne réveille
         jr nz,be_st             ;   pas) : le prochain octet de données
         dec a                   ;   commence un message
 be_st:  ld (hl),a
+        CHK
+        ld a,(hl)
         dec a
-        jr nz,be_r
+        jr nz,be_nr
         ld (mp_cnt),a
         ld (mp_skip),a
-be_r:   CHK
-        ld a,(quiet)
+be_nr:  ld a,(hl)
+be_ret: ld c,a
+        CHK
+        ld a,c
         ret
 
 log_msg:                        ; un message complet : noté (4 octets)
@@ -978,18 +993,19 @@ log_msg:                        ; un message complet : noté (4 octets)
         ld hl,CAPBUF            ; plein : on repart du début
         ld (log_r),hl
 lm_ok:  ld (log_w),hl
+        CHK
         ld a,1
         ld (ri_dirty),a
-        CHK
         ret
 
 ri_build:                       ; un message de plus dans la file d'affichage
-        CHK
-        ld hl,(qw)              ; (les 16 derniers au plus), puis les compteurs
+        CHK                     ; (les 16 derniers au plus), puis les compteurs
+        ld hl,(qw)
         ld de,qbuf+700
         or a
         sbc hl,de
         jr nc,ib_none           ; file bien remplie : on dessine d'abord
+        CHK
         ld hl,(log_w)
         ld de,(log_r)
         or a
@@ -1020,7 +1036,8 @@ ib_one: ld hl,(log_r)
         call watch_on
         call print_msg
         jr ib_done
-ib_cnt: ld a,(ri_dirty)
+ib_cnt: CHK
+        ld a,(ri_dirty)
         or a
         ret z
         xor a
@@ -1029,9 +1046,11 @@ ib_cnt: ld a,(ri_dirty)
         call rx_counters
 ib_done:
         call watch_off
+        CHK
         or 1
         ret
 ib_none:
+        CHK
         xor a
         ret
 
@@ -1095,9 +1114,9 @@ play_idle:                      ; jouer tout de suite, afficher après 1 s
 pi_l:   ld l,a
         ld h,RING/256
         ld c,(hl)
+        push de
         CHK
         ld a,c
-        push de
         call mp_byte
         pop de
         CHK
@@ -1114,23 +1133,54 @@ pi_l:   ld l,a
 pi_quiet:                       ; sans octet : le travail complet une fois
         ld hl,slow_div          ;   sur 4 (toutes les 29 ms), sinon retour
         dec (hl)                ;   immédiat
-        jr z,pi_full
-        CHK
-        xor a
-        ret
-pi_full:
+        jr nz,pk_ret
         ld (hl),4
+        CHK
 pi_proc:
         call batch_end          ; A = appels complets sans message
         cp 35                   ; 35 x 29 ms : 1 s sans note
-        jr c,pi_keys
+        jr c,play_keys
         push de
-        call pl_build            ; NZ : préparé dans cet appel (sourd 2 à 4 ms) :
+        call pl_build           ; NZ : préparé dans cet appel (sourd 2 à 4 ms) :
         call z,flush_step       ;   on écoute d'abord, le dessin attendra
         pop de
         CHK
-pi_keys:
-        jp play_keys
+play_keys:                      ; A <> 0 : ESPACE ; flèches haut / bas :
+        ld hl,kc_div            ;   instrument (clavier lu 1 appel complet
+        dec (hl)                ;   sur 2)
+        jr z,pk_read
+pk_ret: CHK                     ; sortie : une lecture juste avant le retour
+        xor a
+        ret
+pk_read:
+        ld (hl),2
+        CHK
+        call key_space
+        jr z,pk_quit
+        xor a                   ; ligne 0 : bit 0 = haut, bit 2 = bas
+        call key_row
+        cpl
+        and 5
+        ld b,a
+        ld hl,pk_prev
+        xor (hl)
+        and b                   ; touches qui viennent d'être enfoncées
+        ld (hl),b
+        jr z,pk_ret
+        ld b,a
+        ld a,(inst)
+        bit 0,b
+        jr z,pk_dn
+        dec a
+pk_dn:  bit 2,b
+        jr z,pk_set
+        inc a
+pk_set: and 7
+        call inst_select
+        jr pk_ret
+pk_quit:
+        ld a,1
+        ret
 
 pl_build:                       ; dernière note et compteurs dans la file
         CHK                     ; (Z : rien à préparer)
@@ -1143,51 +1193,16 @@ pl_build:                       ; dernière note et compteurs dans la file
         call pl_display
         call rx_counters
         call watch_off
+        CHK
         or 1
-        ret
-
-play_keys:                      ; A <> 0 : ESPACE ; flèches haut / bas :
-        CHK                     ;   instrument (clavier lu 1 appel sur 8)
-        ld hl,kc_div
-        dec (hl)
-        ld a,(hl)
-        and 1
-        jr z,pk_read
-        xor a
-        ret
-pk_read:
-        CHK
-        call key_space
-        ld a,1
-        ret z
-        xor a                   ; ligne 0 : bit 0 = haut, bit 2 = bas
-        call key_row
-        cpl
-        and 5
-        ld b,a
-        ld hl,pk_prev
-        xor (hl)
-        and b                   ; touches qui viennent d'être enfoncées
-        ld (hl),b
-        jr z,pk_none
-        ld b,a
-        ld a,(inst)
-        bit 0,b
-        jr z,pk_dn
-        dec a
-pk_dn:  bit 2,b
-        jr z,pk_set
-        inc a
-pk_set: and 7
-        call inst_select
-pk_none:
-        CHK
-        xor a
         ret
 
 play_msg:                       ; un message complet (mp_rs, mp_d1, mp_d2)
         ld a,(mp_rs)
         and #f0
+        ld c,a
+        CHK
+        ld a,c
         cp #90
         jr z,pm_on
         cp #80
@@ -1201,137 +1216,68 @@ play_msg:                       ; un message complet (mp_rs, mp_d1, mp_d2)
 pm_on:  ld a,(mp_d2)
         or a
         jr z,pm_off             ; Note On vélocité 0 = Note Off
-        ld (pl_vel),a
-        CHK
-        ld a,(mp_d1)
-        call ns_remove          ; (déjà tenue : remise en haut de la pile)
-        CHK
-        ld a,(mp_d1)
-        call ns_push
-        CHK
-        ld a,(pl_vel)
         ld c,a
-        ld a,(mp_d1)
-        jp voice_on
-pm_off: CHK
-        ld a,(mp_d1)
-        call ns_remove
         CHK
         ld a,(mp_d1)
-        ld hl,cur_note
-        cp (hl)
-        ret nz                  ; pas la note qui sonne
-        ld a,(ns_n)
-        or a
-        jp z,voice_off          ; plus rien de tenu
+        jp voice_on             ; A = note, C = vélocité
+pm_off: CHK                     ; une voix : seule la note qui sonne s'arrête
         ld a,(inst)
         cp 6
         ret nc                  ; PINCE, BRUIT : la note s'éteint seule
         CHK
-        ld a,(ns_n)             ; legato, trille : la note tenue la plus
-        dec a                   ;   récente reprend
-        add a,a
-        ld e,a
-        ld d,0
-        ld hl,ns
-        add hl,de
+        ld a,(mp_d1)
+        ld hl,cur_note
+        cp (hl)
+        ret nz                  ; pas la note qui sonne : rien
         CHK
-        ld a,(hl)
-        inc hl
-        ld c,(hl)
-        jp voice_on
-
-; --- notes tenues : pile de 8 paires (note, vélocité) ------------------------
-ns_remove:                      ; A = note : retirée de la pile
-        ld e,a
-        ld a,(ns_n)
-        or a
-        ret z
-        ld b,a
-        ld hl,ns
-nr_l:   CHK
-        ld a,(hl)
-        cp e
-        jr z,nr_hit
-        inc hl
-        inc hl
-        djnz nr_l
-        ret
-nr_hit: ld a,(ns_n)
-        dec a
-        ld (ns_n),a
-        dec b                   ; paires au-dessus de celle-ci
-        ret z
-        ld d,h
-        ld e,l
-        inc hl
-        inc hl
-        jp ns_move              ; B paires vers le bas
-
-ns_push:                        ; A = note, (pl_vel) = vélocité
-        ld e,a
-        ld a,(ns_n)
-        cp 8
-        jr c,np_ok
-        push de                 ; pleine : la plus ancienne s'en va
-        ld hl,ns+2
-        ld de,ns
-        ld b,7
-        call ns_move
-        pop de
-        ld a,7
-np_ok:  ld l,a
-        inc a
-        ld (ns_n),a
-        CHK
-        ld h,0
-        add hl,hl
-        ld bc,ns
-        add hl,bc
-        ld (hl),e
-        inc hl
-        ld a,(pl_vel)
-        ld (hl),a
-        ret
-
-ns_move:                        ; B paires de (HL) vers (DE), avec CHK
-        CHK
-        ld a,(hl)
-        ld (de),a
-        inc hl
-        inc de
-        ld a,(hl)
-        ld (de),a
-        inc hl
-        inc de
-        djnz ns_move
-        ret
+        ld a,#ff
+        ld (cur_note),a
+        ld a,8
+        ld c,0
+        call ay_write
+        ld a,9
+        ld c,0
+        jp ay_write
 
 ; --- instruments ------------------------------------------------------------
 ; Rien que le matériel de l'AY (générateur d'enveloppe, bruit, 2e voix) :
 ; aucune mise à jour périodique, donc rien qui rende le récepteur sourd.
 voice_on:                       ; A = note, C = vélocité
-        ld b,a
-        CHK
-        ld a,b
         ld (cur_note),a
         ld (pl_note),a
         ld b,a
         ld a,c
         ld (pl_vel),a
+        CHK
         ld a,1
         ld (pl_show),a
-        CHK
         ld l,b
         ld h,0
         add hl,hl
         ld de,periods
         add hl,de
+        CHK
         ld a,(hl)
         inc hl
         ld h,(hl)
         ld l,a
         ld (v_per),hl           ; période de la note
+        ld a,(pl_vel)
+        rrca
+        rrca
+        rrca
+        and #0f                 ; volume = vélocité / 8 (au moins 1)
+        ld c,a
+        CHK
+        ld a,c
+        or a
+        jr nz,vo_1
+        inc a
+vo_1:   ld (v_vol),a
+        cp 3
+        jr c,vo_2
+        sub 2                   ; voie B : 2 crans plus doux
+vo_2:   ld (v_vol2),a
         CHK
         ld a,(inst)
         add a,a
@@ -1346,20 +1292,6 @@ voice_on:                       ; A = note, C = vélocité
         CHK
         jp (hl)
 
-voice_off:                      ; plus de note tenue
-        CHK
-        ld a,#ff
-        ld (cur_note),a
-        ld a,(inst)
-        cp 6
-        ret nc                  ; PINCE, BRUIT : on laisse sonner
-        ld a,8
-        ld c,0
-        call ay_write
-        ld a,9
-        ld c,0
-        jp ay_write
-
 inst_on:
         dw io_carre,io_octave,io_chorus,io_buzzer
         dw io_tri,io_sync,io_pince,io_bruit
@@ -1371,13 +1303,12 @@ io_carre:
 io_octave:
         xor a
         call ay_per
-        CHK
         ld hl,(v_per)
         srl h
-        rr l
-        ld (v_per),hl           ; voie B : une octave au-dessus
+        rr l                    ; voie B : une octave au-dessus
+        CHK
         ld a,2
-        call ay_per
+        call ay_per_hl
         call vol_a
         jp vol_b
 io_chorus:
@@ -1395,11 +1326,10 @@ ic_s:   CHK
         or e
         jr nz,ic_d
         inc e                   ; écart d'au moins 1
-ic_d:   CHK
-        add hl,de
-        ld (v_per),hl           ; voie B : un peu plus grave (battements)
+ic_d:   add hl,de               ; voie B : un peu plus grave (battements)
+        CHK
         ld a,2
-        call ay_per
+        call ay_per_hl
         call vol_a
         jp vol_b
 io_buzzer:                      ; dents de scie : période d'enveloppe = P / 16
@@ -1407,9 +1337,18 @@ io_buzzer:                      ; dents de scie : période d'enveloppe = P / 16
         jr io_env
 io_tri:                         ; triangle : cycle double, P / 32
         ld b,5
-io_env: call ep_shift
+io_env: ld hl,(v_per)
+es_l:   CHK
+        srl h
+        rr l
+        djnz es_l
+        ld a,h
+        or l
+        jr nz,es_ok
+        inc l                   ; au moins 1
+es_ok:  CHK
         ld a,11
-        call ay_per
+        call ay_per_hl
         ld a,8
         ld c,#10                ; voie A suit l'enveloppe
         jp ay_write
@@ -1437,56 +1376,30 @@ io_bruit:                       ; bruit : plus aigu quand la note monte
         jr nz,ib_np
         inc a
 ib_np:  ld c,a
+        CHK
         ld a,6
         call ay_write
         jr io_decay
 
-ep_shift:                       ; v_per >> B (au moins 1)
+ay_per:                         ; registres A et A+1 <- (v_per)
         ld hl,(v_per)
-es_l:   CHK
-        srl h
-        rr l
-        djnz es_l
-        ld a,h
-        or l
-        jr nz,es_ok
-        inc l
-es_ok:  ld (v_per),hl
-        ret
-
-ay_per:                         ; registres A et A+1 <- v_per
-        ld hl,(v_per)
+ay_per_hl:                      ; registres A et A+1 <- HL (E modifié)
+        ld e,a
         ld c,l
-        push af
         call ay_write
-        pop af
+        ld a,e
         inc a
-        ld hl,(v_per)
         ld c,h
         jp ay_write
 
-vol_a:  CHK
-        call vel_vol
+vol_a:  ld a,(v_vol)            ; voie A : volume de la note
         ld c,a
         ld a,8
         jp ay_write
-vol_b:  CHK
-        call vel_vol            ; voie B : 2 crans plus doux
-        cp 3
-        jr c,vb_1
-        sub 2
-vb_1:   ld c,a
+vol_b:  ld a,(v_vol2)           ; voie B
+        ld c,a
         ld a,9
         jp ay_write
-vel_vol:                        ; volume = vélocité / 8 (au moins 1)
-        ld a,(pl_vel)
-        rrca
-        rrca
-        rrca
-        and #0f
-        ret nz
-        inc a
-        ret
 
 ; réglages fixes : mélangeur, forme d'enveloppe (#FF : aucune), période
 inst_setup:
@@ -1504,8 +1417,6 @@ inst_select:                    ; A = instrument 0 à 7 (interruptions coupées)
         CHK
         ld a,#ff
         ld (cur_note),a
-        xor a
-        ld (ns_n),a
         ld a,8
         ld c,0
         call ay_write
@@ -1537,9 +1448,8 @@ inst_select:                    ; A = instrument 0 à 7 (interruptions coupées)
         ld a,h
         or l
         jr z,is_np
-        ld (v_per),hl
         ld a,11
-        call ay_per
+        call ay_per_hl          ; période d'enveloppe (déjà dans HL)
 is_np:  pop de
         ld a,e
         inc a
@@ -1632,6 +1542,7 @@ rs_c:   ld a,(rx_idlev)
 rs_p:   ld (rx_jp1),a
         ld (rx_jp2),a
         ld (rx_jp3),a
+        ld (rx_jpr),a
         xor 8
         ld (rx_jpi),a
         ld (rx_jpw),a
@@ -1690,11 +1601,22 @@ rx_jp3: jp nc,rx_got
         jp nz,rx_idle           ; 3
         push de                 ; silence : 0,45 ms après un octet,
         call rx_call            ;   puis toutes les 7 ms
+        di                      ; (garde-fou : jamais d'interruption ici)
         pop de
         ld b,#f5
-        ld l,0
         or a
-        jp z,rx_idle
+        jr nz,rx_quit
+resume_in:
+        in a,(c)                ; reprise : si la ligne est déjà active, un
+        add a,a                 ;   octet a commencé pendant la fin du
+rx_jpr: jp nc,rx_late           ;   traitement, à un instant inconnu : il
+        ld l,0                  ;   passe en entier au lieu d'être décodé
+        jp rx_idle              ;   en retard (faux octet)
+rx_late:
+        call skip_burst
+        ld l,0
+        jp rx_idle
+rx_quit:
         ei
         ret
 rx_call:
@@ -1735,6 +1657,7 @@ rx_jpw: jp c,rx_we_ok
         jr nz,rx_we
         push de
         call rx_call
+        di
         pop de
         ld b,#f5
         ld l,0
@@ -1753,26 +1676,6 @@ rx_we_ok:
         ld l,16                 ; 2   silence : 16 x 28 µs
 rx_rt:  jp rx_idle              ; 3   le front suivant arrive 1 bit au
                                 ;     moins après le retour au repos
-
-key_check:                      ; A <> 0 : ESPACE enfoncée (lue 1 fois sur 8)
-        CHK
-        ld hl,kc_div
-        dec (hl)
-        ld a,(hl)
-        and 1
-        jr z,kc_read
-        xor a
-        ret
-kc_read:
-        CHK
-        call key_space
-        ld a,0
-        jr nz,kc_no
-        inc a
-        ret
-kc_no:  CHK
-        xor a
-        ret
 
 rx_counters:
         ld hl,#0817
@@ -1809,14 +1712,14 @@ mp_reset:
         ret
 
 mp_byte:                        ; A = octet reçu
+        ld c,a
         cp #f8
         jr nc,mp_rt
         cp #80
         jp c,mp_data
         cp #f0
         jr nc,mp_sys
-        ld c,a                  ; statut de canal (80-EF)
-        CHK
+        CHK                     ; statut de canal (80-EF)
         ld a,c
         ld (mp_rs),a
         ld (mp_got),a           ; (non nul) un vrai message arrive
@@ -1826,48 +1729,48 @@ mp_byte:                        ; A = octet reçu
         CHK
         ld a,c
         and #f0
-        cp #c0
-        jr z,mp_one
-        cp #d0
-        jr z,mp_one
+        sub #c0
+        cp #20                  ; C0-DF : un seul octet de données
         ld a,2
-        ld (mp_need),a
-        ret
-mp_one: ld a,1
+        sbc a,0
         ld (mp_need),a
         ret
 mp_sys:                         ; F0-F7 : le statut implicite est gardé (un
-        ld c,a                  ;   clavier le renvoie de toute façon) et
-        CHK                     ;   leurs octets de données sont sautés
-        ld a,c                  ;   (time code F1 xx, SysEx F0...F7)
-        sub #f0
-        ld e,a
-        ld d,0
-        ld hl,sys_len
-        add hl,de
+        CHK                     ;   clavier le renvoie de toute façon) et
+        ld a,c                  ;   leurs octets de données sont sautés
+        and 7                   ;   (time code F1 xx, SysEx F0...F7)
+        add a,sys_len&255
+        ld l,a
+        ld h,sys_len/256
         ld a,(hl)
         ld (mp_skip),a
         ret
+        align 8
 sys_len:
         db #ff,1,2,1,0,0,0,0    ; F0 : jusqu'à F7 ; F1 F3 : 1 ; F2 : 2
 mp_rt:  cp #f8
         jr nz,mp_rt2
         CHK
-        ld hl,(cnt_f8)          ; horloge
-        inc hl
-        ld (cnt_f8),hl
-        ret
-mp_rt2: cp #fe
+        ld hl,cnt_f8            ; horloge
+        inc (hl)
         ret nz
-        CHK
-        ld hl,(cnt_fe)          ; détection active
         inc hl
-        ld (cnt_fe),hl
+        inc (hl)
         ret
-mp_data:
-        ld c,a
+mp_rt2: CHK
+        ld a,c
+        cp #fe
+        ret nz
+        ld hl,cnt_fe            ; détection active
+        inc (hl)
+        ret nz
+        inc hl
+        inc (hl)
+        ret
+mp_data:                        ; (C = octet)
         CHK
-        ld a,(mp_skip)
+        ld hl,mp_skip
+        ld a,(hl)
         or a
         jr nz,md_skip
         ld a,(mp_rs)
@@ -1880,6 +1783,7 @@ mp_data:
         jr nz,mp_2nd
         ld a,c
         ld (mp_d1),a
+        CHK
         ld a,(mp_need)
         dec a
         jr z,mp_done
@@ -1889,8 +1793,7 @@ mp_data:
 md_skip:
         inc a
         ret z                   ; dans un SysEx : jusqu'à F7
-        sub 2
-        ld (mp_skip),a          ; octet de time code... sauté
+        dec (hl)                ; octet de time code... sauté
         ret
 mp_2nd: ld a,c
         ld (mp_d2),a
@@ -2164,12 +2067,18 @@ q_reset:
         ret
 
 flush_step:                     ; dessine la file tant que la ligne est au repos
+        CHK
         ld hl,(qr)
         ld de,(qw)
         or a
         sbc hl,de
-        jp z,q_reset            ; rien à dessiner : file remise au début
-        xor a
+        jr nz,fs_go
+        CHK                     ; rien à dessiner : file remise au début
+        ld hl,qbuf
+        ld (qr),hl
+        ld (qw),hl
+        ret
+fs_go:  xor a
         ld (fs_out),a
         ld b,8                  ; 8 éléments au plus par appel (5 ms) : un
 fs_l:   ld hl,(qr)              ;   octet arrivé pendant un caractère (0,65 ms)
@@ -2189,7 +2098,11 @@ fs_l:   ld hl,(qr)              ;   octet arrivé pendant un caractère (0,65 ms
         jr z,fs_at
         ld (qr),hl
         call TXT_OUTPUT
-        djnz fs_l
+        di                      ; le jumpblock (LOW JUMP) réactive les
+        djnz fs_l               ;   interruptions (SOFT968 ch. 11) : coupées
+                                ;   aussitôt, sinon l'interruption du temps
+                                ;   (300 Hz) casse la réception et lit le
+                                ;   clavier au milieu de nos lectures
         jr skip_byte            ; la suite au prochain appel
 fs_at:  ld d,(hl)
         inc hl
@@ -2198,6 +2111,7 @@ fs_at:  ld d,(hl)
         ld (qr),hl
         ex de,hl
         call TXT_SET_CURSOR
+        di
         djnz fs_l
         jr skip_byte
 fs_end: call q_reset
@@ -2332,10 +2246,10 @@ dv_l:   add hl,hl
 dv_n:   djnz dv_l
         ret
 
-ay_write:                       ; registre A de l'AY <- C (interruptions coupées)
-        push af
+ay_write:                       ; registre A de l'AY <- C (D modifié ;
+        ld d,a                  ;   interruptions coupées)
         CHK
-        pop af
+        ld a,d
         ld b,#f4
         out (c),a
         ld b,#f6
@@ -2361,7 +2275,8 @@ key_space:                      ; Z = ESPACE enfoncée (ligne 5, bit 7)
         ret
 
 key_row:                        ; A = ligne du clavier -> A (bit à 0 = enfoncée)
-        ld e,a                  ; (lecture directe, interruptions coupées)
+        or #40                  ; (lecture directe, interruptions coupées ;
+        ld e,a                  ;   E modifié)
         CHK
         ld bc,#f40e
         out (c),c
@@ -2373,9 +2288,7 @@ key_row:                        ; A = ligne du clavier -> A (bit à 0 = enfoncé
         ld bc,#f792             ; port A en entrée
         out (c),c
         ld b,#f6
-        ld a,e
-        or #40                  ; ligne + lecture de l'AY
-        out (c),a
+        out (c),e               ; ligne + lecture de l'AY
         ld b,#f4
         in a,(c)
         ld e,a
@@ -2483,7 +2396,7 @@ txt_play:
         db AT,5,15,"6 SYNC       carre + dents de scie"
         db AT,5,16,"7 PINCE      carre qui s'eteint (harpe, clavecin)"
         db AT,5,17,"8 BRUIT      bruit qui s'eteint (percussions)"
-        db AT,1,19,"Notes tenues : en relachant, la note precedente reprend."
+        db AT,1,19,"Une voix : chaque note remplace la precedente."
         db AT,1,20,"Affichage apres 1 s sans note (horloge et time code ignores)."
         db AT,1,23,"Octets",AT,15,23,"Erreurs",AT,30,23,"FE",AT,40,23,"F8",AT,50,23,"Sautes"
         db 0
@@ -2538,7 +2451,7 @@ rx_read:        db 0
 rx_errs:        dw 0
 rx_count:       dw 0
 rx_handler:     dw 0
-kc_div:         db 0
+kc_div:         db 2            ; clavier lu 1 appel complet sur 2
 mp_rs:          db 0
 mp_need:        db 0
 mp_cnt:         db 0
@@ -2576,8 +2489,8 @@ cnt_skip:       dw 0            ; octets laissés passer pendant l'affichage
 inst:           db 0            ; instrument de JOUER (0 à 7)
 pk_prev:        db 0            ; flèches déjà enfoncées
 v_per:          dw 0
-ns_n:           db 0            ; notes tenues
-ns:             ds 16           ;   (note, vélocité) x 8
+v_vol:          db 0            ; volume de la note (voie A)
+v_vol2:         db 0            ;   et de la voie B
 la_mask:        db MASK_BUSY    ; line_active : masque (C) ...
 la_pat:         db MASK_BUSY    ;   ... et niveau de repos (B)
 

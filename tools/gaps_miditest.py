@@ -55,8 +55,11 @@ def chk_lines():
     return out
 
 
-def measure(key, label):
+def measure(key, label, inst=None, top=15):
     events, _, end = T.keyboard(2, 2, gap_ms=25, clock=True, mtc=True)
+    if inst is not None:                   # changement de programme d'abord
+        events = [(t + 2000, b) for t, b in events]
+        events = sorted(events + [(100, 0xC0), (420, inst)])
     cpc = Gap()
     cpc.to_menu()
     cpc.chars = [ord(key)]
@@ -85,8 +88,10 @@ def measure(key, label):
         if i < len(cpc.fw_times) and cpc.fw_times[i] < t2:
             continue                       # firmware : suivi d'un instant sûr
         a, b = where(p1), where(p2)
-        if "LINE_ACTIVE" in (a, b) or a.startswith("RX_") or b.startswith("RX_"):
-            continue                       # attente de repos, ou récepteur
+        if "LINE_ACTIVE" in (a, b):
+            continue                       # attente de repos vérifié (instant sûr)
+        if a.startswith("RX_") and b.startswith("RX_"):
+            continue                       # dans le récepteur lui-même
         gaps.append((t2 - t1, a, b))
     gaps.sort(reverse=True)
     print("%s : plus longs intervalles entre deux lectures (µs)" % label)
@@ -96,10 +101,16 @@ def measure(key, label):
             continue
         seen.add((g[1], g[2]))
         print("   %4d  %s -> %s" % g)
-        if len(seen) >= 15:
+        if len(seen) >= top:
             break
+    return gaps[0][0] if gaps else 0
 
 
 if __name__ == "__main__":
-    measure("4", "JOUER")
-    measure("3", "RECEPTION")
+    if sys.argv[1:] == ["--instruments"]:
+        names = "CARRE OCTAVE CHORUS BUZZER TRIANGLE SYNC PINCE BRUIT".split()
+        for i, n in enumerate(names):
+            measure("4", "JOUER %d %s" % (i + 1, n), inst=i, top=2)
+    else:
+        measure("4", "JOUER")
+        measure("3", "RECEPTION")
