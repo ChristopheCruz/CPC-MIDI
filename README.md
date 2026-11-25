@@ -31,59 +31,68 @@ Les deux entrées peuvent être reliées en même temps : MIDITEST les compare.
    clavier maître ; une voix (chaque note remplace la précédente).
 
 `E` choisit l'entrée des tests 2 à 4 : **BUSY par défaut** (sur le montage réel, la prise
-cassette marche mal, le port imprimante bien). `ESPACE` revient au menu.
+cassette marche mal, le port imprimante bien).  Dans RECEPTION et JOUER, l'écran se
+met à jour après 1 s de silence, ou tout de suite avec `RETURN` (ou `ENTER`) : le
+time code du clavier ne laisse jamais de silence.  `ESPACE` revient au menu.
 
 MIDITEST reste l'outil de mise au point du montage.
 
-## Réception sans perte, 100 % logicielle
+## Version 1.1 : retour au récepteur de la v1
 
-- **Au repos**, le récepteur (`rx_run`) lit la ligne toutes les 8 à 12 µs : le start
-  est vu 0 à 12 µs après le front, la lecture du bit 0 tombe au milieu du bit en
-  moyenne, les bits suivants sont lus toutes les 32 µs, puis on attend le retour
-  au repos (bit de stop).  Les octets vont dans un anneau de 256 octets.
-- **Pendant un traitement** (analyse du message, son, touches du CPC), le code est
-  parsemé de la macro `POLL` (9 µs) : la ligne est lue toutes les 20 µs au plus.
-  Dès qu'un start apparaît, `rx_in` décode l'octet sur place (bit 0 lu 6 à 26 µs
-  après son début), le range dans l'anneau, guette 60 µs un octet collé, puis rend
-  la main au traitement.  Les écritures dans l'AY passent par une liste de
-  registres envoyée avec un `POLL` tous les deux `OUT`.
-- **Passages sourds** : seuls l'affichage (firmware, après 1 s sans note, par
-  morceaux de 8 caractères) et le changement d'instrument ne regardent pas la
-  ligne.  Ils finissent par 0,36 ms de silence vérifié : jamais un demi-octet (un
-  octet décodé à moitié donnerait un faux statut qui, en statut implicite, ferait
-  perdre toutes les notes suivantes).  Un octet coupé est compté dans Sautes.
-- L'horloge F8 ne réveille pas le traitement ; les messages système (F1 time code,
-  SysEx) gardent le statut.  Après 7 ms de silence, le décodage se réaligne sur un
-  début de message.
-- Le firmware (LOW JUMP) réactive les interruptions : elles sont recoupées après
-  chaque appel (sinon l'interruption du temps casse la réception et son balayage
-  clavier fait croire à ESPACE).
+La version « 100 % logicielle » qui lisait les octets même pendant le traitement
+(commit 4770b1d) ne marchait pas sur le vrai CPC, alors que la première version
+(d14191d) marchait presque parfaitement.  La v1.1 repart de celle-ci.
 
-Mesures sur le simulateur (interruptions modélisées) :
+- **Récepteur de la v1** : la ligne est lue toutes les 8 à 12 µs, le start vu 0 à
+  12 µs après le front, le bit 0 lu au milieu en moyenne, puis un bit toutes les
+  32 µs et le retour au repos (bit de stop) ; les octets vont dans un anneau de 256
+  octets.  Le traitement (analyse, son, touches) n'est appelé qu'après 0,45 ms de
+  silence, puis toutes les 7 ms.
+- **Ajouts** : les 8 sons de JOUER (3 à 5 écritures dans l'AY par note, aussi court
+  que la v1) ; `RETURN` / `ENTER` pour afficher sans attendre un silence ; les
+  interruptions recoupées après chaque affichage (le firmware les réactive :
+  l'interruption du temps casse la réception, et son balayage du clavier fait croire
+  à ESPACE).
+- **Collisions** : le CPC ne regarde pas la ligne pendant un traitement, un octet
+  qui y commence ne peut pas être lu.  La v1 le lisait à partir de son milieu :
+  faux statut, et sans time code toutes les notes suivantes étaient perdues ou
+  fausses.  La v1.1 :
+  - ligne déjà active au retour du traitement : l'octet passe en entier (0,34 ms
+    de repos vérifié), compteur **Sautes** ;
+  - erreur de trame : même attente, et un repère (#FD, jamais envoyé par un
+    clavier) fait reprendre au décodeur le dernier statut qui a donné un message
+    complet ;
+  - F1 à F7 (time code...) gardent le statut implicite, leurs données sont
+    sautées : un faux F3 ne fait plus perdre toutes les notes.
 
-- `tools/gaps_miditest.py --instruments` : au plus 20 µs entre deux lectures de la
-  ligne pendant les traitements de RECEPTION et de JOUER, pour les 8 sons (23 µs
-  juste après un octet lu par `rx_in`).
-- Jeu normal, rapide, très rapide, avec horloge F8 ou time code : **0 message
-  manqué, 0 faux, 0 erreur de trame** (la version précédente manquait 5 à 10 % des
-  messages arrivés pendant un traitement).
-- Récepteur au repos : clavier jusqu'à 4 % plus rapide ou 4 % plus lent (norme
-  MIDI : ±1 %) ; avec des fronts montants en retard de 5 µs (6N138 lent), de 3,5 %
-  plus rapide à 2,5 % plus lent.
-- Jeu très rapide avec horloge et time code (octets lus pendant les traitements) :
-  aucun message perdu de 2 % plus rapide à 3 % plus lent ; avec des fronts
-  montants en retard de 4 µs, de 3 % plus rapide à 1 % plus lent ; de 6 µs, de 3 %
-  plus rapide à la vitesse exacte.
+Mesures sur le simulateur (interruptions modélisées), 8 parties de 2 s de jeu
+aléatoire par cas, statut implicite :
+
+| Jeu au clavier | v1 | v1.1 |
+|---|---|---|
+| une note toutes les 60 ms + time code | 5,5 % manqués, 0 faux | 8 % manqués, 0 faux |
+| une note toutes les 25 ms + time code | 5 % manqués, 5 faux | 5,3 % manqués, 0 faux |
+| une note toutes les 60 ms + horloge seule | 27,5 % manqués, 48 faux | 12 % manqués, 0 faux |
+| une note toutes les 25 ms + horloge seule | 62 % manqués, 202 faux | 15 % manqués, 0 faux |
+
+C'est la limite de ce récepteur : un message qui arrive pendant le traitement du
+précédent est perdu.  Le time code du clavier fait renvoyer le statut toutes les
+10 ms, ce qui limite les dégâts.  Ne plus rien perdre demande soit de lire la ligne
+pendant le traitement (essayé : ne marche pas sur le vrai CPC), soit un
+microcontrôleur qui reçoit le MIDI et le garde en mémoire.
+
+Tolérance du récepteur : clavier jusqu'à 5 % plus rapide ou 4 % plus lent (norme
+MIDI : ±1 %) ; avec des fronts montants en retard de 5 µs (6N138 lent), de 5,5 %
+plus rapide à 2 % plus lent.
 
 ## Fabriquer et tester
 
 ```
 RASM=/chemin/rasm PYTHON=python3 ./build.sh     (ou build.bat, RASM=tools\rasm.exe)
 python tools/test_miditest.py                   (pip install z80)
-python tools/gaps_miditest.py --instruments     (écarts entre lectures de la ligne)
 ```
 
-`tools/test_miditest.py` (30 tests) fait tourner le vrai binaire sur un CPC
+`tools/test_miditest.py` (32 tests) fait tourner le vrai binaire sur un CPC
 simulé (`tools/cpcsim.py`, durées des instructions du CPC en NOP, interruptions
 du firmware) et lui présente un signal MIDI au microseconde près : phases,
 vitesses, fronts lents, polarité inversée, accords en statut implicite, jeu

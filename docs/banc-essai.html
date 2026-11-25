@@ -146,8 +146,8 @@ button.ghost { background: transparent; color: var(--accent); }
   <p class="lede">Quatre tests pour vérifier qu'un module MIDI IN à 6N138 parle au CPC 6128, par la prise cassette ou par la ligne BUSY de la prise imprimante, avant d'écrire le vrai pilote.</p>
   <div class="specs">
     <span class="spec">31 250 bauds · <b>1 bit = 32 µs = 32 NOP</b></span>
-    <span class="spec">Octets lus <b>même pendant le traitement</b> · 0 perte en simulation</span>
-    <span class="spec">Tolérance mesurée <b>±4 %</b> (norme ±1 %)</span>
+    <span class="spec"><b>v1.1</b> · le récepteur de la v1, validé sur le vrai CPC</span>
+    <span class="spec">Tolérance mesurée <b>−5 % / +4 %</b> (norme ±1 %)</span>
     <span class="spec">Les <b>2 entrées</b> lues dans le même accès au port B</span>
     <span class="spec">Disquette <b>build/miditest.dsk</b> · <b>RUN"MIDITEST</b></span>
   </div>
@@ -458,7 +458,7 @@ button.ghost { background: transparent; color: var(--accent); }
 <section>
   <span class="eyebrow">Les tests</span>
   <h2>Dans l'ordre du menu</h2>
-  <div class="screen"><span class="cap">Menu · écran réel, CPC simulé</span><pre>MIDITEST v1 - reception MIDI sur CPC, module 6N138 (VCC GND RX TX)
+  <div class="screen"><span class="cap">Menu · écran réel, CPC simulé</span><pre>MIDITEST v1.1 - reception MIDI sur CPC, module 6N138 (VCC GND RX TX)
 
 Branchement : RX -> CASSETTE = prise TAPE broche 4 (masse broche 2)
               RX -> BUSY     = prise imprimante broche 11 (+ une masse)
@@ -467,7 +467,7 @@ Branchement : RX -> CASSETTE = prise TAPE broche 4 (masse broche 2)
   1  SONDE       niveaux et fronts des 2 entrees, en direct
   2  CAPTURE     enregistre 205 ms, decode les octets, trace le signal
   3  RECEPTION   octets et messages MIDI en direct
-  4  JOUER       le clavier maitre joue sur l'AY (voie A)
+  4  JOUER       le clavier maitre joue sur l'AY, 8 sons chiptune
 
   E  ENTREE      (tests 2 a 4) :    BUSY (prise imprimante, broche 11)
 
@@ -561,29 +561,29 @@ T = trace du signal    C = nouvelle capture    ESPACE = menu</pre></div>
     <div class="test-head"><span class="key">3</span><h3>RECEPTION : les octets en direct</h3></div>
     <div class="cols">
       <div class="stack">
-        <p>Le vrai récepteur, celui du futur pilote : il décode chaque octet au vol (interruptions coupées), même pendant qu'il traite le message précédent, et affiche les messages pendant les silences. Les messages FE (détection active) et F8 (horloge) sont comptés à part.</p>
+        <p>Le vrai récepteur, celui du futur pilote : il décode chaque octet au vol (interruptions coupées) et affiche les messages après 1 s de silence, ou tout de suite avec <span class="mono">RETURN</span> (ou <span class="mono">ENTER</span>) : le time code du clavier ne laisse jamais de silence. Les messages FE (détection active) et F8 (horloge) sont comptés à part.</p>
         <ol>
-          <li>Jouer note par note, puis la molette de hauteur et la modulation.</li>
+          <li>Jouer note par note, puis la molette de hauteur et la modulation ; s'arrêter et appuyer sur <span class="mono">RETURN</span>.</li>
           <li>Changer de programme sur le clavier.</li>
-          <li>Jouer très vite et des accords, horloge du clavier en marche : regarder Erreurs et Sautes.</li>
+          <li>Jouer très vite et des accords : regarder Erreurs et Sautes.</li>
         </ol>
       </div>
       <div class="tbl"><table>
         <thead><tr><th>Vous voyez</th><th>Cela veut dire</th></tr></thead>
         <tbody>
           <tr><td>Messages justes, 0 erreur</td><td><span class="pill ok">BON</span> le récepteur tient la vitesse</td></tr>
-          <tr><td>Rien ne s'affiche en jouant</td><td>Normal : l'affichage attend 1 s de silence pour ne rien rater</td></tr>
-          <tr><td>Premier message manquant après une reprise</td><td>Rejoué pendant l'affichage : l'affichage s'arrête, au plus ce message est perdu</td></tr>
+          <tr><td>Rien ne s'affiche en jouant</td><td>Normal : l'affichage (lent, par le firmware) attend 1 s de silence ou <span class="mono">RETURN</span>, pour ne rien rater</td></tr>
+          <tr><td>Premier message manquant après une reprise</td><td>Rejoué pendant l'affichage : l'affichage s'arrête, un ou deux messages sont perdus</td></tr>
           <tr><td>Erreurs même note par note</td><td>Signal déformé : revenir à CAPTURE</td></tr>
           <tr><td>FE ou F8 qui montent tout seuls</td><td>Détection active (300 ms) ou horloge MIDI du clavier : comptées, jamais prises pour du jeu</td></tr>
-          <tr><td>Sautes qui monte un peu</td><td>Octets arrivés pendant un affichage ou un changement d'instrument, les deux seuls moments sourds : laissés passer en entier plutôt que décodés à moitié (souvent de l'horloge)</td></tr>
-          <tr><td>Sautes qui monte pendant le jeu</td><td>Anormal : les octets doivent être lus même pendant le traitement. Le noter dans la fiche</td></tr>
+          <tr><td>Sautes qui monte un peu</td><td>Un message a commencé pendant que le CPC traitait le précédent : il passe en entier plutôt que d'être lu à moitié (faux statut). C'est la limite connue : quelques messages sur cent en jeu très rapide</td></tr>
+          <tr><td>Erreurs qui montent en jeu rapide</td><td>Même cause, octet coupé ; le décodeur reprend le dernier statut sûr</td></tr>
         </tbody>
       </table></div>
     </div>
     <div class="screen"><span class="cap">RECEPTION · note, modulation, note relâchée, molette</span><pre>RECEPTION - octets MIDI en direct          ESPACE = menu    entree : BUSY
 
-Niveau de repos detecte : 1    (affichage apres 1 s sans message)
+Niveau de repos detecte : 1    (affichage apres 1 s de silence, ou RETURN)
 
 90 3C 64    NOTE ON   C 4  VEL 100   CANAL   1
 B0 01 20    CONTROLE   1 =  32   CANAL   1
@@ -620,7 +620,7 @@ Octets    13  Erreurs     0  FE     1  F8     0  Sautes     0</pre></div>
         </tbody>
       </table></div>
     </div>
-    <div class="screen"><span class="cap">JOUER · BUZZER choisi par le programme 4, un Sol 2 joué, horloge MIDI en marche</span><pre>JOUER - chiptune sur l'AY                  ESPACE = menu    entree : BUSY
+    <div class="screen"><span class="cap">JOUER · BUZZER choisi par le programme 4, un Sol 2 joué, horloge MIDI en marche, puis RETURN</span><pre>JOUER - chiptune sur l'AY                  ESPACE = menu    entree : BUSY
 
 Niveau de repos detecte : 1
 
@@ -638,28 +638,28 @@ Instrument : fleches haut / bas, ou programme 1 a 8 sur le clavier maitre
     8 BRUIT      bruit qui s'eteint (percussions)
 
 Une voix : chaque note remplace la precedente.
-Affichage apres 1 s sans note (horloge et time code ignores).
+Le son part 0,5 ms apres le message. Affichage apres 1 s de silence,
+ou RETURN (les octets qui arrivent pendant l'affichage sont perdus).
 
-Octets    62  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
+Octets    58  Erreurs     0  FE     0  F8    53  Sautes     0</pre></div>
     <div class="tbl"><table>
-      <thead><tr><th>Jeu au clavier (simulateur, statut implicite, interruptions modélisées)</th><th class="num">Manqués, version précédente</th><th class="num">Manqués</th><th class="num">Faux</th><th class="num">Erreurs de trame</th></tr></thead>
+      <thead><tr><th>Jeu aléatoire au clavier (simulateur, statut implicite, 8 parties de 2 s)</th><th class="num">v1 : manqués</th><th class="num">v1 : faux</th><th class="num">v1.1 : manqués</th><th class="num">v1.1 : faux</th></tr></thead>
       <tbody>
-        <tr><td>normal (une note toutes les 120 ms) + horloge MIDI</td><td class="num">5,5 %</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-        <tr><td>rapide (60 ms) + horloge</td><td class="num">6,5 %</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-        <tr><td>très rapide (25 ms) + horloge</td><td class="num">9 %</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-        <tr><td>très rapide + time code F1</td><td class="num">10 %</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr><td>une note toutes les 60 ms + time code (votre clavier)</td><td class="num">5,5 %</td><td class="num">0</td><td class="num">8 %</td><td class="num">0</td></tr>
+        <tr><td>une note toutes les 25 ms + time code</td><td class="num">5 %</td><td class="num">5</td><td class="num">5,3 %</td><td class="num">0</td></tr>
+        <tr><td>une note toutes les 60 ms + horloge seule</td><td class="num">27,5 %</td><td class="num">48</td><td class="num">12 %</td><td class="num">0</td></tr>
+        <tr><td>une note toutes les 25 ms + horloge seule</td><td class="num">62 %</td><td class="num">202</td><td class="num">15 %</td><td class="num">0</td></tr>
       </tbody>
     </table></div>
-    <p class="read">Une note qui arrive pendant que la précédente est traitée n'est plus laissée passer : l'octet est lu sur place, puis le traitement reprend. Seuls l'affichage (après 1 s sans note) et le changement d'instrument restent sourds ; ils laissent passer en entier l'octet qui arrive (compteur Sautes).</p>
+    <p class="read">Une note qui arrive pendant que la précédente est traitée (0,3 à 0,6 ms après chaque message) est perdue : c'est la limite de ce récepteur. La v1 la lisait à partir de son milieu, ce qui donnait parfois un faux statut ; le time code de votre clavier fait renvoyer le statut toutes les 10 ms, d'où un jeu « presque parfait ». Sans time code, toutes les notes suivantes pouvaient être perdues ou fausses. La v1.1 laisse passer ce message en entier (compteur Sautes) : jamais de note fausse.</p>
   </article>
 </section>
 
 <section>
   <span class="eyebrow">Sous le capot</span>
   <h2>Comment un octet est lu</h2>
-  <p class="read">Au repos, le programme lit l'entrée toutes les 8, 8 puis 12 µs. Dès qu'il voit le bit de start, il attend 42 µs et lit le bit 0, puis un bit toutes les 32 µs. Comme le start est vu 0 à 12 µs après le front, chaque lecture tombe dans une fenêtre de 12 µs centrée sur le milieu du bit. Après le bit 7, il attend que la ligne revienne au repos (bit de stop) avant de guetter le start suivant : les octets collés d'un accord ne décalent rien. Les octets vont dans un anneau de 256 octets ; le traitement (analyse du message, son, touches du CPC) les reprend dans l'ordre. L'affichage, lent, attend 1 s sans note (l'horloge F8 et le time code F1 ne comptent pas) ; il passe par une file dessinée par morceaux entre deux octets d'horloge. Après 7 ms de silence, le décodage se réaligne sur le début d'un message.</p>
-  <p class="read"><b>Lu même pendant le traitement.</b> Tout le code du traitement est parsemé d'une lecture de la ligne (macro <span class="mono">POLL</span>, 9 µs) : jamais plus de 20 µs entre deux lectures, vérifié pour RECEPTION, JOUER et les 8 instruments par <span class="mono">tools/gaps_miditest.py</span>. Dès qu'une lecture voit un bit de start, le sous-programme <span class="mono">rx_in</span> décode l'octet sur place : bit 0 lu 38 µs après cette lecture, donc 6 à 26 µs après le début du bit selon l'instant du start, puis un bit toutes les 32 µs. Il range l'octet dans l'anneau, guette 60 µs un octet collé, puis rend la main au traitement, qui reprend où il en était. Les écritures dans l'AY passent par une liste de registres envoyée avec une lecture tous les deux <span class="mono">OUT</span>.</p>
-  <p class="read"><b>Jamais un demi-octet.</b> Un octet décodé à partir de son milieu donnerait un faux statut (par exemple A7 au lieu de 90) et, comme le clavier n'envoie le statut qu'une fois (statut implicite), toutes les notes suivantes seraient perdues. Les deux seuls passages sourds, l'affichage par le firmware et le changement d'instrument, se terminent donc par 0,36 ms de repos vérifié : un octet commencé pendant eux passe en entier (compteur Sautes). L'horloge F8 ne réveille pas le traitement, et les messages système (time code F1, SysEx) ne font pas oublier le statut.</p>
+  <p class="read">Au repos, le programme lit l'entrée toutes les 8, 8 puis 12 µs. Dès qu'il voit le bit de start, il attend 42 µs et lit le bit 0, puis un bit toutes les 32 µs. Comme le start est vu 0 à 12 µs après le front, chaque lecture tombe dans une fenêtre de 12 µs centrée sur le milieu du bit. Après le bit 7, il attend que la ligne revienne au repos (bit de stop) avant de guetter le start suivant : les octets collés d'un accord ne décalent rien. Les octets vont dans un anneau de 256 octets ; le traitement (analyse du message, son, touches du CPC) n'est appelé qu'après 0,45 ms de silence, puis toutes les 7 ms, et reprend les octets dans l'ordre. L'affichage, lent, attend 1 s de silence ou <span class="mono">RETURN</span>. Après 7 ms de silence, le décodage se réaligne sur le début d'un message.</p>
+  <p class="read"><b>Jamais un demi-octet.</b> Pendant le traitement, le CPC ne regarde pas la ligne. Un octet qui y commence, lu ensuite à partir de son milieu, donnerait un faux statut (par exemple E5 au lieu de 90) et, comme le clavier n'envoie le statut qu'une fois (statut implicite), toutes les notes suivantes seraient perdues ou fausses. La v1.1 se protège à trois endroits. Si la ligne est déjà active au retour du traitement, l'octet passe en entier (0,34 ms de repos vérifié, compteur Sautes). Après une erreur de trame, même attente, et un repère dans l'anneau fait reprendre au décodeur le dernier statut qui a donné un message complet. Enfin, les messages système F1 à F7 (time code...) gardent le statut implicite : un faux F3 ne fait plus perdre toutes les notes.</p>
   <p class="read"><b>Jamais d'interruption pendant la réception.</b> Le firmware appelé par le jumpblock réactive les interruptions (SOFT968, chapitre 11 : « the LOW JUMP instruction in the main firmware jumpblock enables interrupts »). Après le premier affichage, l'interruption du temps (300 Hz) tombait au milieu de la réception, et son balayage du clavier, au milieu de la lecture d'ESPACE : d'où les erreurs et le retour tout seul au menu. Les interruptions sont maintenant recoupées après chaque appel au firmware ; le simulateur modélise ce comportement.</p>
   <div class="diagram">
     <svg viewBox="0 0 760 170" role="img" aria-label="Octet 90 hexadécimal sur la ligne MIDI : start, 8 bits poids faible en premier, stop, avec les fenêtres de lecture au milieu de chaque bit">
@@ -699,17 +699,14 @@ Octets    62  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
     <table>
       <thead><tr><th>Mesuré sur le CPC simulé (durées des instructions en NOP)</th><th class="num">Résultat</th></tr></thead>
       <tbody>
-        <tr><td>Récepteur au repos : vitesse du clavier, phase quelconque du start</td><td class="num">4 % plus rapide à 4 % plus lent</td></tr>
-        <tr><td>Idem avec des fronts montants 5 µs en retard (6N138 lent)</td><td class="num">3,5 % plus rapide à 2,5 % plus lent</td></tr>
-        <tr><td>Octets lus pendant le traitement (jeu très rapide, horloge et time code)</td><td class="num">2 % plus rapide à 3 % plus lent</td></tr>
-        <tr><td>Idem avec des fronts montants 4 µs en retard</td><td class="num">3 % plus rapide à 1 % plus lent</td></tr>
-        <tr><td>Écart entre deux lectures de la ligne pendant un traitement (8 instruments)</td><td class="num">20 µs au plus</td></tr>
-        <tr><td>Jeu très rapide avec horloge et time code, RECEPTION et JOUER : compteur Sautes</td><td class="num">0</td></tr>
+        <tr><td>Vitesse du clavier, phase quelconque du start</td><td class="num">5 % plus rapide à 4 % plus lent</td></tr>
+        <tr><td>Idem avec des fronts montants 5 µs en retard (6N138 lent)</td><td class="num">5,5 % plus rapide à 2 % plus lent</td></tr>
         <tr><td>Accord en statut implicite (7 octets collés)</td><td class="num">0 erreur</td></tr>
         <tr><td>Jeu réel : accord plaqué à 4 ms, legato (Note Off 3 ms après la note suivante), staccato</td><td class="num">25 / 25 octets</td></tr>
-        <tr><td>Le même jeu avec l'horloge MIDI à 120 BPM (F8 toutes les 21 ms, jamais de silence)</td><td class="num">toutes les notes, affichage OK</td></tr>
+        <tr><td>Le même jeu avec l'horloge MIDI à 120 BPM (jamais de silence), puis RETURN</td><td class="num">toutes les notes, affichage OK</td></tr>
+        <tr><td>Jeu, pauses, jeu : interruptions jamais actives dans le récepteur, jamais de retour seul au menu</td><td class="num">OK</td></tr>
         <tr><td>Toutes les valeurs d'octet, polarité inversée sur la cassette</td><td class="num">0 erreur</td></tr>
-        <tr><td>Tests automatiques (<span class="mono">tools/test_miditest.py</span>)</td><td class="num">30 / 30</td></tr>
+        <tr><td>Tests automatiques (<span class="mono">tools/test_miditest.py</span>)</td><td class="num">32 / 32</td></tr>
       </tbody>
     </table>
   </div>
@@ -717,15 +714,15 @@ Octets    62  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
 
 <section>
   <span class="eyebrow">Pistes</span>
-  <h2>Après la réception sans perte</h2>
-  <p class="read">Le récepteur 100 % logiciel lit maintenant les octets même pendant le traitement : en simulation, plus aucun message perdu. Il reste à le confirmer sur le vrai CPC, puis à choisir la suite.</p>
+  <h2>Pour ne plus rien perdre</h2>
+  <p class="read">Lire les octets même pendant le traitement (version « 100 % logicielle », commit 4770b1d) ne marchait pas sur le vrai CPC. Le récepteur de la v1 reste la base logicielle ; ses pertes viennent toutes des messages qui arrivent pendant un traitement.</p>
   <div class="tbl"><table>
     <thead><tr><th>Piste</th><th>Ce que ça donne</th><th>Effort</th></tr></thead>
     <tbody>
-      <tr><td>Lire l'octet même pendant le traitement : la ligne regardée toutes les 20 µs au plus</td><td><span class="pill ok">FAIT</span> plus aucun message perdu en simulation, sans matériel ; base du récepteur du synthé</td><td>—</td></tr>
-      <tr><td>Couper l'horloge et le time code sur le clavier maître (menu MIDI « Clock / Sync out »)</td><td>Moins d'octets à lire : seulement si des Sautes apparaissent</td><td>aucun</td></tr>
-      <tr><td>Affichage dessiné par le programme lui-même (sans firmware)</td><td>Affichage instantané et surveillé : plus aucun passage sourd</td><td>moyen</td></tr>
-      <tr><td>Petit microcontrôleur (Arduino Nano, Pi Pico) entre le module et le CPC : vraie liaison série, filtre l'horloge, garde les octets en mémoire, le CPC vient les chercher à son rythme (BUSY + une ligne de la prise imprimante)</td><td>Zéro perte quoi que fasse le CPC : tout le processeur libre pour le synthé</td><td>moyen (matériel simple)</td></tr>
+      <tr><td>Lire l'octet même pendant le traitement : la ligne regardée toutes les 20 µs au plus</td><td><span class="pill bad">ÉCHEC</span> parfait en simulation, ne marche pas sur le vrai CPC</td><td>—</td></tr>
+      <tr><td>Couper l'horloge et le time code sur le clavier maître (menu MIDI « Clock / Sync out »)</td><td>Moins de traitements, donc moins de collisions</td><td>aucun</td></tr>
+      <tr><td>Affichage dessiné par le programme lui-même (sans firmware)</td><td>Affichage rapide : moins de messages perdus à la reprise</td><td>moyen</td></tr>
+      <tr><td><span class="pill ok">PROPOSÉ</span> Petit microcontrôleur (Arduino Nano, Pi Pico) entre le module et le CPC : vraie liaison série, filtre l'horloge et le time code, garde les octets en mémoire, le CPC vient les chercher à son rythme (BUSY + une ligne de la prise imprimante)</td><td>Zéro perte quoi que fasse le CPC : tout le processeur libre pour le synthé, et plus aucune contrainte de temps dans son code</td><td>moyen (matériel simple)</td></tr>
       <tr><td>Carte série sur le port d'extension (ACIA 6850, comme les interfaces MIDI d'époque)</td><td>La solution classique</td><td>gros (matériel)</td></tr>
     </tbody>
   </table></div>
@@ -775,7 +772,9 @@ Octets    62  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
         <label>Après le jeu très rapide : Sautes<input type="number" id="f_skip" min="0" inputmode="numeric"></label>
         <label>JOUER revient seul au menu<select id="p_exit"><option value="">—</option><option>jamais</option><option>parfois</option></select></label>
         <label>Instruments préférés<input type="text" id="p_inst" placeholder="BUZZER, PINCE…"></label>
+        <label>v1.1 comparée à la première version<select id="v_cmp"><option value="">—</option><option>mieux</option><option>pareil</option><option>moins bien</option></select></label>
       </div>
+      <label>Version « 100 % logicielle » (la précédente) : ce qui ne marchait pas<textarea id="v_poll" placeholder="pas de son, fausses notes, Erreurs qui montent, retour au menu…"></textarea></label>
       <label>Remarques (accords, notes rapides, molette, bruit…)<textarea id="notes"></textarea></label>
     </fieldset>
     <div class="actions">
@@ -789,7 +788,7 @@ Octets    62  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
 
 <footer class="foot read">
   <p>Projet <span class="mono">midi-cpc</span> : <span class="mono">src/miditest.asm</span> (RASM), <span class="mono">build/miditest.dsk</span>, <span class="mono">tools/test_miditest.py</span>.</p>
-  <p>Les écrans et les mesures de cette page viennent du vrai binaire exécuté sur le CPC simulé (interruptions du firmware comprises), avec un signal MIDI injecté au microseconde près. Sur le vrai CPC, BUSY a fonctionné avec les versions précédentes ; cette version, qui lit les octets pendant le traitement, reste à essayer.</p>
+  <p>Les écrans et les mesures de cette page viennent du vrai binaire exécuté sur le CPC simulé (interruptions du firmware comprises), avec un signal MIDI injecté au microseconde près. Sur le vrai CPC : la première version (récepteur de la v1) marchait presque parfaitement, la version « 100 % logicielle » non ; la v1.1 reprend le récepteur de la première et reste à essayer.</p>
 </footer>
 
 </div>
@@ -823,6 +822,8 @@ Octets    62  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
       "RECEPTION : entrée " + v("r_inp") + ", messages justes " + v("r_ok") + ", erreurs " + v("r_err"),
       "JOUER : " + v("p_ok") + ", jeu très rapide : " + v("p_fast") + ", instruments : " + v("p_inst"),
       "Après le jeu très rapide : Erreurs " + v("f_err") + ", Sautes " + v("f_skip") + " ; JOUER revient seul au menu : " + v("p_exit"),
+      "v1.1 comparée à la première version : " + v("v_cmp"),
+      "Version 100 % logicielle, ce qui ne marchait pas : " + v("v_poll"),
       "Remarques : " + v("notes")
     ].join("\n");
   }
