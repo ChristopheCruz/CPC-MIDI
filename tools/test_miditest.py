@@ -354,7 +354,7 @@ class FromMenu(unittest.TestCase):
         t0 = cpc.t
         cpc.lines[6] = Line(stream([0x90, 0x3C, 0x64], t0 + 2000) +
                             stream([0xB0, 0x01, 0x20], t0 + 80_000))
-        cpc.space_at = t0 + 1_600_000                   # affichage après 1 s de silence
+        cpc.space_at = t0 + 3_000_000                   # affichage après 1 s sans note
         seen = []
         cpc.on_key_read = lambda c: seen.append(c.screen_text()) if c.t < c.space_at else None
         cpc.run_until("MENU_KEY", 60_000_000)
@@ -415,7 +415,7 @@ class RealPlaying(unittest.TestCase):
         cpc = self.start("3")
         t0 = cpc.t
         cpc.lines[6] = Line(playing(t0 + 2000))
-        cpc.space_at = t0 + 3_500_000
+        cpc.space_at = t0 + 7_000_000                   # affichage par morceaux (8 car. / 29 ms)
         seen = []
         cpc.on_key_read = lambda c: seen.append(c.screen_text()) if c.t < c.space_at else None
         cpc.run_until("MENU_KEY", 200_000_000)
@@ -447,13 +447,14 @@ class RealPlaying(unittest.TestCase):
             cpc.step()
         again = playing(t0 + shows[0] + 20_000)
         cpc.lines[6] = Line(first + again)
-        cpc.space_at = t0 + shows[0] + 3_000_000
+        cpc.space_at = t0 + shows[0] + 7_000_000
         cpc.run_until("MENU_KEY", 300_000_000)
         got = cpc.var("RX_COUNT", 2)
         self.assertGreaterEqual(got, 2 * PLAYING_BYTES - 3, (got, cpc.var("RX_ERRS", 2)))
 
     def test_jouer_replay_after_rest(self):
-        """Reprise juste après l'affichage de JOUER (1 s de silence)."""
+        """Reprise pendant l'affichage de JOUER (1 s sans note) : au plus le
+        premier message de la reprise (3 octets) est perdu."""
         cpc = self.start("4")
         t0 = cpc.t
         first = playing(t0 + 2000)
@@ -463,10 +464,88 @@ class RealPlaying(unittest.TestCase):
         start = len(cpc.ay_writes)
         cpc.run_until("MENU_KEY", 300_000_000)
         got = cpc.var("RX_COUNT", 2)
-        self.assertGreaterEqual(got, 2 * PLAYING_BYTES - 1, (got, cpc.var("RX_ERRS", 2)))
+        self.assertGreaterEqual(got, 2 * PLAYING_BYTES - 3, (got, cpc.var("RX_ERRS", 2)))
         vols = [v for _, r, v in cpc.ay_writes[start:] if r == 8]
         self.assertEqual(vols[:len(PLAYING_VOLUMES)], PLAYING_VOLUMES)
         self.assertEqual(vols[-1], 0)
+
+
+def keyboard(seed, dur_s, gap_ms, clock=True, mtc=False):
+    """Jeu aléatoire d'un clavier en statut implicite (Note Off = vélocité 0),
+    avec horloge F8 (120 BPM) et/ou time code F1 xx (100 / s) intercalés
+    entre les messages.  -> (octets horodatés, messages de canal attendus)"""
+    import random
+    rnd = random.Random(seed)
+    ev, t, held = [], 20_000, []
+    while t < dur_s * 1e6:
+        n = rnd.randint(48, 84)
+        ev.append((t, 1, (n, rnd.randint(40, 127))))
+        ev.append((t + rnd.randint(int(gap_ms * 600), int(gap_ms * 2500)), 1, (n, 0)))
+        t += rnd.randint(int(gap_ms * 600), int(gap_ms * 1400))
+    k = 0.0
+    while clock and k < dur_s * 1e6 + 300_000:
+        ev.append((k, 0, "F8"))
+        k += 20833.3
+    k, q = 3000.0, 0
+    while mtc and k < dur_s * 1e6 + 300_000:
+        ev.append((k, 0, ("F1", (q % 8) << 4 | rnd.randint(0, 15))))
+        k, q = k + 10_000, q + 1
+    ev.sort(key=lambda e: (e[0], e[1]))
+    out, expect, t_free, rs_ok = [], [], 0.0, False
+    for te, _, what in ev:
+        start = max(te, t_free)
+        if what == "F8":
+            data = [0xF8]
+        elif what[0] == "F1":
+            data, rs_ok = [0xF1, what[1]], False
+        else:
+            data = ([0x90] if not rs_ok else []) + list(what)
+            rs_ok = True
+            expect.append((0x90, what[0], what[1]))
+        out += [(start + i * 320, b) for i, b in enumerate(data)]
+        t_free = start + len(data) * 320
+    return out, expect, t_free
+
+
+class RealKeyboard(unittest.TestCase):
+    """Jeu rapide + horloge : jamais de faux message.  Un octet décodé à
+    moitié donnait un faux statut qui faisait perdre toutes les notes
+    suivantes (statut implicite)."""
+
+    def run_keyboard(self, **kw):
+        import difflib
+        events, expect, end = keyboard(1, 2, **kw)
+        cpc = MidiCPC()
+        cpc.to_menu()
+        cpc.chars = [ord("4")]
+        cpc.step()
+        cpc.run_until("RX_IDLE")
+        t0 = cpc.t
+        cpc.lines[6] = Line([(t0 + 5000 + t, b) for t, b in events])
+        cpc.space_at = t0 + 5000 + end + 1_500_000
+        got, h = [], cpc.addr("PLAY_MSG")
+        rs, d1, d2 = cpc.addr("MP_RS"), cpc.addr("MP_D1"), cpc.addr("MP_D2")
+        step = cpc.step
+
+        def spy():
+            if cpc.m.pc == h and cpc.mem[rs] & 0xF0 in (0x80, 0x90):
+                got.append((cpc.mem[rs], cpc.mem[d1], cpc.mem[d2]))
+            step()
+        cpc.step = spy
+        cpc.run_until("MENU_KEY", 2_000_000_000)
+        sm = difflib.SequenceMatcher(a=expect, b=got, autojunk=False)
+        ok = sum(m.size for m in sm.get_matching_blocks())
+        return len(expect), len(expect) - ok, len(got) - ok
+
+    def test_fast_with_clock(self):
+        n, missed, wrong = self.run_keyboard(gap_ms=60, clock=True)
+        self.assertEqual(wrong, 0)
+        self.assertLessEqual(missed, n // 10, (n, missed))
+
+    def test_fast_with_time_code(self):
+        n, missed, wrong = self.run_keyboard(gap_ms=60, clock=False, mtc=True)
+        self.assertEqual(wrong, 0)
+        self.assertLessEqual(missed, n // 10, (n, missed))
 
 
 class Chiptune(unittest.TestCase):
@@ -510,8 +589,8 @@ class Chiptune(unittest.TestCase):
         cpc.step()
         cpc.run_until("RX_IDLE")
         t0 = cpc.t
-        cpc.lines[6] = Line(with_clock(playing(t0 + 2000), t0 + 500, t0 + 4_000_000))
-        cpc.space_at = t0 + 4_000_000
+        cpc.lines[6] = Line(with_clock(playing(t0 + 2000), t0 + 500, t0 + 9_000_000))
+        cpc.space_at = t0 + 9_000_000
         seen = []
         cpc.on_key_read = lambda c: seen.append(c.screen_text()) if c.t < c.space_at else None
         cpc.run_until("MENU_KEY", 400_000_000)

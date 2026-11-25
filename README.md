@@ -39,6 +39,14 @@ note (horloge F8 et time code F1 ignorés) et passe par une file dessinée par
 morceaux, entre deux octets d'horloge.  Après 7 ms de silence, le décodage se
 réaligne sur un début de message.
 
+Jamais un demi-octet : pendant chaque traitement, la ligne est regardée
+(macro `CHK`) et un octet qui commence est laissé passer en entier (compteur
+Sautes) ; un octet décodé à moitié donnerait un faux statut qui, en statut
+implicite, ferait perdre toutes les notes suivantes.  L'horloge F8 ne réveille
+pas le traitement ; les messages système (F1 time code, SysEx) gardent le statut.
+Simulateur, jeu rapide + horloge : 0 faux message, 4 à 10 % de messages manqués
+(notes à moins d'1 ms d'une autre) : prochaine étape, décoder pendant le traitement.
+
 Récepteur : le start est vu 0 à 12 µs après le front, la lecture du bit 0
 tombe au milieu du bit en moyenne, les bits suivants sont lus toutes les
 32 µs, puis on attend le retour au repos (bit de stop) avant de guetter le

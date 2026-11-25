@@ -575,7 +575,7 @@ T = trace du signal    C = nouvelle capture    ESPACE = menu</pre></div>
           <tr><td>Premier message manquant après une reprise</td><td>Rejoué pendant l'affichage : l'affichage s'arrête, au plus ce message est perdu</td></tr>
           <tr><td>Erreurs même note par note</td><td>Signal déformé : revenir à CAPTURE</td></tr>
           <tr><td>FE ou F8 qui montent tout seuls</td><td>Détection active (300 ms) ou horloge MIDI du clavier : comptées, jamais prises pour du jeu</td></tr>
-          <tr><td>Sautes qui monte</td><td>Octets arrivés pendant un affichage : laissés passer en entier plutôt que décodés à moitié (presque toujours de l'horloge)</td></tr>
+          <tr><td>Sautes qui monte</td><td>Octets arrivés pendant un traitement ou un affichage : laissés passer en entier plutôt que décodés à moitié (souvent de l'horloge)</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -640,13 +640,15 @@ Affichage apres 1 s sans note (horloge et time code ignores).
 
 Octets    64  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
     <div class="tbl"><table>
-      <thead><tr><th>Récepteur sourd après…</th><th class="num">Durée (simulateur)</th><th>Conséquence</th></tr></thead>
+      <thead><tr><th>Jeu au clavier (simulateur, statut implicite)</th><th class="num">Messages manqués</th><th class="num">Faux messages</th></tr></thead>
       <tbody>
-        <tr><td>une Note On</td><td class="num">0,7 à 0,9 ms</td><td rowspan="2">Un message qui arrive dans cette fenêtre est perdu : rare, sauf en jeu très rapide (trilles serrées)</td></tr>
-        <tr><td>une Note Off</td><td class="num">0,3 à 0,4 ms</td></tr>
-        <tr><td>un changement d'instrument</td><td class="num">1,9 ms</td><td>Une fois, au changement</td></tr>
+        <tr><td>normal (une note toutes les 120 ms) + horloge MIDI</td><td class="num">4 %</td><td class="num">0</td></tr>
+        <tr><td>rapide (60 ms) + horloge</td><td class="num">6 %</td><td class="num">0</td></tr>
+        <tr><td>très rapide (25 ms) + horloge</td><td class="num">9 %</td><td class="num">0</td></tr>
+        <tr><td>très rapide + time code F1</td><td class="num">10 %</td><td class="num">0</td></tr>
       </tbody>
     </table></div>
+    <p class="read">Une note qui arrive moins d'1 ms après une autre, pendant que celle-ci est traitée, est laissée passer (compteur Sautes) : c'est la limite de cette version. L'étape suivante est un récepteur qui décode l'octet même pendant le traitement.</p>
   </article>
 </section>
 
@@ -654,6 +656,7 @@ Octets    64  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
   <span class="eyebrow">Sous le capot</span>
   <h2>Comment un octet est lu</h2>
   <p class="read">Au repos, le programme lit l'entrée toutes les 8, 8 puis 12 µs. Dès qu'il voit le bit de start, il attend 42 µs et lit le bit 0, puis un bit toutes les 32 µs. Comme le start est vu 0 à 12 µs après le front, chaque lecture tombe dans une fenêtre de 12 µs centrée sur le milieu du bit. Après le bit 7, il attend que la ligne revienne au repos (bit de stop) avant de guetter le start suivant : les octets collés d'un accord ne décalent rien. Pendant qu'on joue, le programme ne fait que décoder (quelques dizaines de µs par message) : l'affichage, lent, attend 1 s sans note (l'horloge F8 et le time code F1 ne comptent pas) ; il passe par une file dessinée par morceaux entre deux octets d'horloge, et laisse passer en entier un octet qui arrive pendant qu'il dessine. Après 7 ms de silence, le décodage se réaligne sur le début d'un message.</p>
+  <p class="read"><b>Jamais un demi-octet.</b> Si un octet commence pendant que le programme traite une note, il ne doit pas être décodé à partir de son milieu : il donnerait un faux statut (par exemple A7 au lieu de 90) et, comme le clavier n'envoie le statut qu'une fois (statut implicite), toutes les notes suivantes seraient perdues. C'est ce qui rendait le jeu si difficile. Désormais, pendant chaque traitement, la ligne est regardée toutes les 46 µs au plus (le plus souvent moins de 30 µs) : un octet qui commence est laissé passer en entier, et un affichage se termine toujours par 0,4 ms de repos vérifié. L'horloge F8 ne réveille plus le traitement, et les messages système (time code F1, SysEx) ne font plus oublier le statut.</p>
   <div class="diagram">
     <svg viewBox="0 0 760 170" role="img" aria-label="Octet 90 hexadécimal sur la ligne MIDI : start, 8 bits poids faible en premier, stop, avec les fenêtres de lecture au milieu de chaque bit">
       <g stroke="var(--line)" stroke-width="1">
@@ -698,7 +701,7 @@ Octets    64  Erreurs     0  FE     0  F8    57  Sautes     0</pre></div>
         <tr><td>Jeu réel : accord plaqué à 4 ms, legato (Note Off 3 ms après la note suivante), staccato</td><td class="num">25 / 25 octets</td></tr>
         <tr><td>Le même jeu avec l'horloge MIDI à 120 BPM (F8 toutes les 21 ms, jamais de silence)</td><td class="num">toutes les notes, affichage OK</td></tr>
         <tr><td>Toutes les valeurs d'octet, polarité inversée sur la cassette</td><td class="num">0 erreur</td></tr>
-        <tr><td>Tests automatiques (<span class="mono">tools/test_miditest.py</span>)</td><td class="num">25 / 25</td></tr>
+        <tr><td>Tests automatiques (<span class="mono">tools/test_miditest.py</span>)</td><td class="num">27 / 27</td></tr>
       </tbody>
     </table>
   </div>

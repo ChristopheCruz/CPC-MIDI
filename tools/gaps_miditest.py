@@ -1,0 +1,105 @@
+"""Plus longs intervalles entre deux lectures de la ligne MIDI pendant le jeu.
+
+Un bit de start dure 32 µs : partout où le programme travaille en recevant
+(hors firmware, suivi de 0,4 ms de repos vérifié), deux lectures de la
+ligne ne doivent pas être plus espacées, sinon un octet peut commencer sans
+être vu.  Ce script fait jouer un clavier simulé (jeu rapide, horloge et
+time code) dans JOUER puis RECEPTION et liste les plus longs intervalles,
+avec le CHK (dans l'ordre du source) ou la routine de chaque extrémité.
+
+    python tools/gaps_miditest.py          (après build.sh ; pip install z80)
+"""
+import bisect
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import test_miditest as T  # noqa: E402
+
+
+class Gap(T.MidiCPC):
+    def __init__(self):
+        super().__init__()
+        self.reads, self.fw_times, self.track = [], [], False
+
+    def _in(self, port):
+        if self.track and (port >> 8) & 0xFF == 0xF5:
+            self.reads.append((self.t, self.m.pc))
+        return super()._in(port)
+
+    def _firmware(self, name):
+        if self.track:
+            self.fw_times.append(self.t)
+        return super()._firmware(name)
+
+
+def chk_lines():
+    """N° de CHK -> 'routine:ligne' dans src/miditest.asm."""
+    out, n, lab, inmac = {}, 0, "", False
+    src = open(os.path.join(HERE, "..", "src", "miditest.asm"), encoding="utf-8").read()
+    for i, line in enumerate(src.split("\n"), 1):
+        if re.match(r"\s+macro CHK", line):
+            inmac = True
+            continue
+        if inmac:
+            inmac = "mend" not in line
+            continue
+        m = re.match(r"^([A-Za-z_]\w*):", line)
+        if m:
+            lab = m.group(1)
+        if re.match(r"^(\w+:)?\s+CHK\b", line):
+            out[n] = "%s:%d" % (lab, i)
+            n += 1
+    return out
+
+
+def measure(key, label):
+    events, _, end = T.keyboard(2, 2, gap_ms=25, clock=True, mtc=True)
+    cpc = Gap()
+    cpc.to_menu()
+    cpc.chars = [ord(key)]
+    cpc.step()
+    cpc.run_until("RX_IDLE")
+    t0 = cpc.t
+    cpc.lines[6] = T.Line([(t0 + 5000 + t, b) for t, b in events])
+    cpc.space_at = t0 + 5000 + end + 1_500_000
+    cpc.track = True
+    cpc.run_until("MENU_KEY", 2_000_000_000)
+    inv = {v: k for k, v in cpc.sym.items()}
+    addrs = sorted(inv)
+    lines = chk_lines()
+
+    def where(pc):
+        name = inv[addrs[bisect.bisect_right(addrs, pc) - 1]]
+        if name.startswith("CHK_SITE"):
+            return "CHK %s" % lines.get(int(name[8:]), "?")
+        return name
+
+    gaps = []
+    for (t1, p1), (t2, p2) in zip(cpc.reads, cpc.reads[1:]):
+        if t2 > cpc.space_at:
+            break
+        i = bisect.bisect_right(cpc.fw_times, t1)
+        if i < len(cpc.fw_times) and cpc.fw_times[i] < t2:
+            continue                       # firmware : suivi d'un instant sûr
+        a, b = where(p1), where(p2)
+        if "LINE_ACTIVE" in (a, b) or a.startswith("RX_") or b.startswith("RX_"):
+            continue                       # attente de repos, ou récepteur
+        gaps.append((t2 - t1, a, b))
+    gaps.sort(reverse=True)
+    print("%s : plus longs intervalles entre deux lectures (µs)" % label)
+    seen = set()
+    for g in gaps:
+        if (g[1], g[2]) in seen:
+            continue
+        seen.add((g[1], g[2]))
+        print("   %4d  %s -> %s" % g)
+        if len(seen) >= 15:
+            break
+
+
+if __name__ == "__main__":
+    measure("4", "JOUER")
+    measure("3", "RECEPTION")
