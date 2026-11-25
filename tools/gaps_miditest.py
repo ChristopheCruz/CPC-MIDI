@@ -40,7 +40,7 @@ def chk_lines():
     out, n, lab, inmac = {}, 0, "", False
     src = open(os.path.join(HERE, "..", "src", "miditest.asm"), encoding="utf-8").read()
     for i, line in enumerate(src.split("\n"), 1):
-        if re.match(r"\s+macro CHK", line):
+        if re.match(r"\s+macro \w+", line):
             inmac = True
             continue
         if inmac:
@@ -49,7 +49,7 @@ def chk_lines():
         m = re.match(r"^([A-Za-z_]\w*):", line)
         if m:
             lab = m.group(1)
-        if re.match(r"^(\w+:)?\s+CHK\b", line):
+        if re.match(r"^(\w+:)?\s+(POLL|LSTART|LPAIRM|LPAIRI|LEND)\b", line):
             out[n] = "%s:%d" % (lab, i)
             n += 1
     return out
@@ -77,7 +77,7 @@ def measure(key, label, inst=None, top=15):
     def where(pc):
         name = inv[addrs[bisect.bisect_right(addrs, pc) - 1]]
         if name.startswith("CHK_SITE"):
-            return "CHK %s" % lines.get(int(name[8:]), "?")
+            return "POLL %s" % lines.get(int(name[8:]), "?")
         return name
 
     gaps = []
@@ -88,15 +88,26 @@ def measure(key, label, inst=None, top=15):
         if i < len(cpc.fw_times) and cpc.fw_times[i] < t2:
             continue                       # firmware : suivi d'un instant sûr
         a, b = where(p1), where(p2)
-        if "LINE_ACTIVE" in (a, b):
-            continue                       # attente de repos vérifié (instant sûr)
-        if a.startswith("RX_") and b.startswith("RX_"):
-            continue                       # dans le récepteur lui-même
+        # Seules comptent les lectures qui peuvent décoder un octet : un POLL,
+        # la 1re lecture du traitement, la reprise dans le récepteur.  (Les
+        # autres sont dans un passage sourd suivi de 0,36 ms de repos vérifié,
+        # ou dans la lecture d'un octet.)
+        if not (b.startswith("POLL") or b in ("HANDLER", "RX_CALL")):
+            continue
         gaps.append((t2 - t1, a, b))
     gaps.sort(reverse=True)
+    normal = max([g[0] for g in gaps if g[1] != "RIN_OUT"] or [0])
+    after = max([g[0] for g in gaps if g[1] == "RIN_OUT"] or [0])
+    verdict = "OK" if normal <= 20 and after <= 23 else "TROP LONG"
+    print("%s : au plus %d µs (après rx_in : %d µs ; limites 20 et 23) %s"
+          % (label, normal, after, verdict))
+    if top == 0:
+        return normal, after
     print("%s : plus longs intervalles entre deux lectures (µs)" % label)
     seen = set()
-    for g in gaps:
+    for g in sorted(gaps, key=lambda g: -(g[0] - (3 if g[1] == "RIN_OUT" else 0))):
+        if g[0] <= (23 if g[1] == "RIN_OUT" else 20):
+            break                          # le reste est dans les limites
         if (g[1], g[2]) in seen:
             continue
         seen.add((g[1], g[2]))
@@ -110,7 +121,7 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--instruments"]:
         names = "CARRE OCTAVE CHORUS BUZZER TRIANGLE SYNC PINCE BRUIT".split()
         for i, n in enumerate(names):
-            measure("4", "JOUER %d %s" % (i + 1, n), inst=i, top=2)
+            measure("4", "JOUER %d %s" % (i + 1, n), inst=i, top=6)
     else:
         measure("4", "JOUER")
         measure("3", "RECEPTION")

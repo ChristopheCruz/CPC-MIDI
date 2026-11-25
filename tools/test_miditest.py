@@ -64,7 +64,7 @@ class MidiCPC(cpcsim.CPC):
         self.space_len = 150_000
         self._blank80()
         a = self.addr
-        self.strict = [(a("RX_RUN"), a("KEY_CHECK")), (a("CAPTURE"), a("ANALYSE_ALL"))]
+        self.strict = [(a("RX_RUN"), a("RX_COUNTERS")), (a("CAPTURE"), a("ANALYSE_ALL"))]
         self.next_irq = self.IRQ_US
         self.irq_pending = False
         self.n_isr = 0
@@ -103,7 +103,7 @@ class MidiCPC(cpcsim.CPC):
         un appel au firmware de l'affichage (dans flush_step, avant son DI :
         comme sur le vrai CPC, où elle tomberait dans l'appel ; l'affichage
         se termine par 0,4 ms de repos vérifié)."""
-        lo, hi = self.addr("FLUSH_STEP"), self.addr("SKIP_BURST")
+        lo, hi = self.addr("FS_GO"), self.addr("FS_BUSY")
         return [(t, hex(pc)) for t, pc in self.isr_log
                 if t_from < t < t_to and not lo <= pc < hi]
 
@@ -219,8 +219,8 @@ class Receiver(unittest.TestCase):
         if invert:                              # repos à 0 dès rx_setup
             cpc.lines[bit] = Line(invert=True)
         cpc.call("RX_SETUP")
-        h = cpc.addr("KEY_CHECK")
-        cpc.poke(cpc.addr("RX_HANDLER"), [h & 0xFF, h >> 8])
+        h = cpc.addr("REC_KEYS")                # traitement minimal : ESPACE
+        cpc.poke(cpc.addr("RX_HJP") + 1, [h & 0xFF, h >> 8])
         t0 = cpc.t + 2000 + phase
         cpc.lines[bit] = Line(stream(data, t0, bit_us, gap_us), bit_us, rise, invert)
         cpc.space_at = t0 + len(data) * (10 * bit_us + gap_us) + 5000
@@ -269,8 +269,8 @@ class Receiver(unittest.TestCase):
         cpc = MidiCPC()
         cpc.poke(cpc.addr("INP_MASK"), [0x40])
         cpc.call("RX_SETUP")
-        h = cpc.addr("KEY_CHECK")
-        cpc.poke(cpc.addr("RX_HANDLER"), [h & 0xFF, h >> 8])
+        h = cpc.addr("REC_KEYS")                # traitement minimal : ESPACE
+        cpc.poke(cpc.addr("RX_HJP") + 1, [h & 0xFF, h >> 8])
         t0 = cpc.t + 2000
         line = Line()
         line.times, line.levels = [t0, t0 + 400, t0 + 1500], [0, 1, 0]   # trop long
@@ -633,7 +633,7 @@ class Interrupts(unittest.TestCase):
     def test_display_happened(self):
         """(Le test n'a de sens que si l'affichage a bien eu lieu pendant les pauses.)"""
         cpc, t0, end = self.session("4", [1_600_000] * 2)
-        lo, hi = cpc.addr("FLUSH_STEP"), cpc.addr("SKIP_BURST")
+        lo, hi = cpc.addr("FS_GO"), cpc.addr("FS_BUSY")
         self.assertTrue([t for t, pc in cpc.isr_log if t0 < t < end and lo <= pc < hi])
 
 
