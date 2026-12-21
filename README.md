@@ -16,6 +16,33 @@ module MIDI IN à optocoupleur 6N138 (broches VCC GND RX TX) et une réception
 
 Les deux entrées peuvent être reliées en même temps : MIDITEST les compare.
 
+### Avec un Pro Micro entre le module et le CPC
+
+Relié directement, le CPC perd les messages qui arrivent pendant qu'il en traite
+un autre.  Un Pro Micro (ATmega32U4, version 5 V / 16 MHz) les reçoit à sa place,
+jette l'horloge et le time code, et les lui envoie un par un, au rythme du
+récepteur de MIDITEST v1.1, qui reste tel quel.
+
+| De | Vers |
+|---|---|
+| Pro Micro VCC, GND | module VCC, GND |
+| module RX | Pro Micro RXI (broche 0) |
+| Pro Micro GND | masse de la prise imprimante (19 à 26) |
+| Pro Micro TXO (broche 1), par 470 Ω | prise imprimante broche 11 (BUSY), à la place du fil direct |
+| prise imprimante broche 1 (STROBE), par 470 Ω | Pro Micro broche 2 (facultatif, pour plus tard) |
+
+- Programme : `promicro/promicro.ino`, carte « Arduino Leonardo » dans l'IDE Arduino.
+- Schéma, montage pas à pas et pannes : `docs/montage-pro-micro.html`.
+- Sans clavier, le Pro Micro joue do mi sol toutes les 4 s dans le test 4 (JOUER).
+- Alimenter le Pro Micro avant de lancer un test : MIDITEST mesure le niveau de
+  repos de la ligne à ce moment-là.
+- Le compteur Sautes peut monter : ce sont les octets de réveil, pas des notes.
+- Limite connue : dans les 0,2 s qui suivent un changement de programme, environ une
+  note sur 30 peut manquer (MIDITEST déplace son repère à l'écran).
+
+Vérifié en simulation seulement : 5 912 messages en 132 parties (jeu très rapide avec
+horloge et time code, reprise pendant l'affichage), aucun perdu, aucun faux.
+
 ## MIDITEST
 
 `build/miditest.dsk`, puis sur le CPC : `RUN"MIDITEST`
@@ -79,7 +106,7 @@ C'est la limite de ce récepteur : un message qui arrive pendant le traitement d
 précédent est perdu.  Le time code du clavier fait renvoyer le statut toutes les
 10 ms, ce qui limite les dégâts.  Ne plus rien perdre demande soit de lire la ligne
 pendant le traitement (essayé : ne marche pas sur le vrai CPC), soit un
-microcontrôleur qui reçoit le MIDI et le garde en mémoire.
+microcontrôleur qui reçoit le MIDI et le garde en mémoire (le Pro Micro, plus haut).
 
 Tolérance du récepteur : clavier jusqu'à 5 % plus rapide ou 4 % plus lent (norme
 MIDI : ±1 %) ; avec des fronts montants en retard de 5 µs (6N138 lent), de 5,5 %
@@ -90,6 +117,7 @@ plus rapide à 2 % plus lent.
 ```
 RASM=/chemin/rasm PYTHON=python3 ./build.sh     (ou build.bat, RASM=tools\rasm.exe)
 python tools/test_miditest.py                   (pip install z80)
+python tools/test_promicro.py                   (g++ et z80)
 ```
 
 `tools/test_miditest.py` (32 tests) fait tourner le vrai binaire sur un CPC
@@ -98,6 +126,11 @@ du firmware) et lui présente un signal MIDI au microseconde près : phases,
 vitesses, fronts lents, polarité inversée, accords en statut implicite, jeu
 rapide avec horloge ou time code, capture, écrans des tests.
 
+`tools/test_promicro.py` (17 tests) compile le croquis du Pro Micro pour le PC avec
+une horloge simulée (`tools/promicro_hote.cpp`) : filtrage, rythme d'envoi, puis la
+chaîne complète jusqu'à MIDITEST sur le CPC simulé.
+
 - `src/miditest.asm` : le programme (RASM)
+- `promicro/promicro.ino` : le programme du Pro Micro (Arduino)
 - `src/periods.asm` : périodes de l'AY par note MIDI (`tools/gen_periods.py`)
 - `tools/amsdsk.py`, `tools/cpcdisk.py`, `tools/cpcsim.py` : repris de SEQ-16

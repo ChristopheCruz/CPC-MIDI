@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Montage MIDI Pro Micro</title>
+<meta name="claude:search" content="Schéma de câblage d'un Arduino Pro Micro placé entre un module MIDI 6N138 et la prise imprimante d'un Amstrad CPC 6128. On y trouve la liste des fils, le brochage de la prise, le montage étape par étape avec ce qu'on doit entendre, les pannes courantes et le programme Arduino à copier. Grand dessin des cartes avec les fils en couleur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* même famille que docs/banc-essai.html ; une couleur par fil, la même partout */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f5f7, #070b12); --surface: light-dark(#ffffff, #0e1520);
+  --fg: light-dark(#16202b, #dbe6ee); --muted: light-dark(#586675, #8fa1b1);
+  --line: light-dark(#d5dce3, #223041); --accent: light-dark(#0b7d93, #39d0e0);
+  --v5: light-dark(#c62828, #ff7468); --rx: light-dark(#1462c4, #6fb0ff); --tx: light-dark(#bf5200, #ffa04a);
+  --ok: light-dark(#1f7a46, #4cc683);
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+html { scroll-padding-top: 16px }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--body); overflow-x: clip;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)) }
+main { max-width: 1040px; margin: 0 auto; display: grid; gap: 52px }
+section, header { display: grid; gap: 18px }
+header { padding-top: 36px }
+h1, h2, h3 { font-family: var(--display); line-height: 1.12; margin: 0; text-wrap: balance }
+h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700 }
+h2 { font-size: 1.6rem; font-weight: 600 }
+h3 { font-size: 1.12rem; font-weight: 600 }
+p { margin: 0; max-width: 68ch }
+a { color: var(--accent) }
+code { font: .92em var(--mono); overflow-wrap: anywhere }
+.lede { font-size: 1.12rem; color: var(--muted) }
+.etat { font-weight: 500; color: var(--tx) }
+nav { display: flex; gap: 18px; overflow-x: auto; padding-block: 4px }
+nav a { flex: none; font-weight: 500 }
+figure { margin: 0; display: grid; gap: 10px }
+figcaption { color: var(--muted); font-size: .95rem; max-width: 72ch }
+.dessin { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px }
+.dessin svg { display: block; width: 100%; min-width: 690px; height: auto }
+
+/* schémas */
+svg text { font: 500 13px var(--mono); fill: var(--fg) }
+svg .n { font: 600 16px var(--display) }
+svg .f { font-weight: 600 }
+svg .d { fill: var(--muted); font-weight: 400 }
+svg .b { fill: #f2f6f9 }
+svg .s { font-size: 10.5px }
+svg text.off { opacity: .5 }
+svg .tv5 { fill: var(--v5) } svg .trx { fill: var(--rx) } svg .ttx { fill: var(--tx) } svg .tst { fill: var(--muted) }
+svg .fond { paint-order: stroke; stroke: var(--surface); stroke-width: 5px }
+.pcb { fill: #1b2a41; stroke: #4b5f78; stroke-width: 1.5 }
+.coque { fill: #3a4048; stroke: #161a1f; stroke-width: 1.5 }
+.prise { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5 }
+.pin { fill: #e8c34a; stroke: #6d5715; stroke-width: 1.5 }
+.pin.off { fill: #9aa7b3; stroke: #56636f }
+.gaine { fill: none; stroke: #6b7a88; stroke-width: 8; stroke-linecap: round }
+.nappe { fill: none; stroke: #8fa1b1; stroke-width: 44; stroke-dasharray: none }
+.halo { fill: none; stroke: var(--surface); stroke-width: 8 }
+.fil { fill: none; stroke-width: 3.6; stroke-linejoin: round; stroke-linecap: round }
+.v5 { stroke: var(--v5) } .gnd { stroke: var(--fg) } .rx { stroke: var(--rx) } .tx { stroke: var(--tx) }
+.st { stroke: var(--muted); stroke-dasharray: 7 7 }
+.c0 { fill: var(--surface); stroke: var(--line); stroke-width: 1.5 }
+.ctx { fill: var(--tx) } .cgnd { fill: var(--fg) } .cst { fill: var(--surface); stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 5 4 }
+.acc, .ax { fill: none; stroke: var(--fg); stroke-width: 1.5 } .gr { stroke: var(--line) }
+.be { fill: var(--rx) } .bx { fill: var(--tx) } .bj, .br { fill: var(--muted); opacity: .45 }
+
+/* fils, étapes, pannes */
+table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line) }
+th, td { text-align: start; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line) }
+th { font-weight: 600; color: var(--muted); font-size: .92rem }
+tbody tr:last-child td { border-bottom: 0 }
+.fil-l { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; white-space: nowrap }
+.fil-l i { width: 26px; border-top: 5px solid; border-radius: 3px }
+.fil-l .v5 { color: var(--v5) } .fil-l .rx { color: var(--rx) } .fil-l .tx { color: var(--tx) }
+.fil-l .st { color: var(--muted); border-top-style: dashed }
+.attention { background: light-dark(#fff1e2, #2b1b0c); border: 1px solid var(--tx); border-radius: 8px; padding: 14px 18px }
+.attention p { max-width: 80ch }
+ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px }
+ol { margin: 0; padding: 0; list-style: none; counter-reset: e; display: grid; gap: 14px }
+ol li { counter-increment: e; display: grid; grid-template-columns: 44px 1fr; gap: 4px 14px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px }
+ol li::before { content: counter(e); font: 700 1.9rem/1 var(--display); color: var(--accent); grid-row: span 3 }
+ol .vu { color: var(--ok); font-weight: 500 }
+.chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px }
+.chiffres div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px }
+.chiffres b { display: block; font: 700 1.9rem/1.15 var(--display); color: var(--accent) }
+.code-tete { display: flex; flex-wrap: wrap; gap: 12px; align-items: center }
+button { font: 600 1rem var(--body); min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--accent); color: var(--bg); cursor: pointer }
+button:focus-visible, a:focus-visible, pre:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+pre { margin: 0; overflow: auto; max-height: 460px; background: #0b121c; color: #dbe6ee; border-radius: 8px; padding: 16px 18px; font: 400 13px/1.5 var(--mono) }
+footer { color: var(--muted); font-size: .95rem }
+@media (max-width: 640px) {
+  .stack thead { display: none } .stack tr { display: grid; padding: 10px 0; border-bottom: 1px solid var(--line) }
+  .stack tbody tr:last-child { border: 0 } .stack td { border: 0; padding: 3px 14px }
+  .stack td[data-l]::before { content: attr(data-l) " "; display: inline-block; width: 3.2em; color: var(--muted) }
+  ol li { grid-template-columns: 32px 1fr; padding: 14px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Montage MIDI Pro Micro</h1>
+  <p class="lede">Le Pro Micro se place entre le module MIDI et la prise imprimante du CPC 6128. Il jette l’horloge et le time code du clavier, puis donne les notes au CPC une par une, au rythme où il peut les traiter.</p>
+  <p class="etat">Câblage et programme vérifiés en simulation, pas encore sur le vrai matériel.</p>
+  <nav aria-label="Dans cette page"><a href="#fils">Les fils</a><a href="#prise">La prise du CPC</a><a href="#etapes">Monter</a><a href="#pannes">Pannes</a><a href="#principe">Principe</a><a href="#programme">Programme</a></nav>
+  <figure>
+    <div class="dessin" tabindex="0" aria-label="Schéma de câblage, défilable">
+<svg viewBox="0 0 760 494" role="img" aria-label="Câblage : le module MIDI reçoit son 5 V et sa masse du Pro Micro, son RX va sur RXI ; TXO du Pro Micro va par 470 ohms sur la broche 11 (BUSY) de la prise imprimante du CPC ; les masses sont communes ; STROBE, broche 1, ira plus tard sur la broche 2">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text x="24" y="30" class="n">Clavier maître</text>
+<rect x="24" y="42" width="196" height="74" rx="7" class="coque"/>
+<rect x="32" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="45" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="58" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="71" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="84" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="97" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="110" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="123" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="136" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="149" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="162" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="175" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="188" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="201" y="66" width="11.5" height="43" rx="1.5" fill="#f4f6f8"/>
+<rect x="40" y="66" width="8" height="25" rx="1" fill="#14181f"/>
+<rect x="53" y="66" width="8" height="25" rx="1" fill="#14181f"/>
+<rect x="79" y="66" width="8" height="25" rx="1" fill="#14181f"/>
+<rect x="92" y="66" width="8" height="25" rx="1" fill="#14181f"/>
+<rect x="105" y="66" width="8" height="25" rx="1" fill="#14181f"/>
+<rect x="131" y="66" width="8" height="25" rx="1" fill="#14181f"/>
+<rect x="144" y="66" width="8" height="25" rx="1" fill="#14181f"/>
+<rect x="170" y="66" width="8" height="25" rx="1" fill="#14181f"/>
+<rect x="183" y="66" width="8" height="25" rx="1" fill="#14181f"/>
+<rect x="196" y="66" width="8" height="25" rx="1" fill="#14181f"/>
+<circle cx="38" cy="54" r="4" fill="#8fa1b1"/><circle cx="52" cy="54" r="4" fill="#8fa1b1"/>
+<path d="M84 116V262" class="gaine"/>
+<text x="98" y="146">câble MIDI</text><text x="98" y="162" class="d">OUT vers IN</text>
+<text x="98" y="206" class="n">Module MIDI 6N138</text>
+<rect x="24" y="218" width="190" height="184" rx="6" class="pcb"/>
+<circle cx="84" cy="304" r="43" fill="#0c1017" stroke="#8fa1b1" stroke-width="3"/>
+<circle cx="58" cy="304" r="4" fill="#d7dee5"/>
+<circle cx="65" cy="285" r="4" fill="#d7dee5"/>
+<circle cx="84" cy="277" r="4" fill="#d7dee5"/>
+<circle cx="103" cy="285" r="4" fill="#d7dee5"/>
+<circle cx="110" cy="304" r="4" fill="#d7dee5"/>
+<rect x="78" y="340" width="12" height="8" fill="#8fa1b1"/>
+<text x="84" y="378" text-anchor="middle" class="b">MIDI IN</text>
+<rect x="136" y="236" width="42" height="28" rx="2" fill="#0c1017" stroke="#5b6b7b"/><text x="157" y="254" text-anchor="middle" class="b s">6N138</text>
+<circle cx="214" cy="288" r="5.5" class="pin"/>
+<text x="202" y="292.5" text-anchor="end" class="b">VCC</text>
+<circle cx="214" cy="314" r="5.5" class="pin"/>
+<text x="202" y="318.5" text-anchor="end" class="b">GND</text>
+<circle cx="214" cy="340" r="5.5" class="pin"/>
+<text x="202" y="344.5" text-anchor="end" class="b">RX</text>
+<circle cx="214" cy="366" r="5.5" class="pin off"/>
+<text x="202" y="370.5" text-anchor="end" class="b off">TX</text>
+<text x="391" y="30" text-anchor="middle" class="n">Pro Micro 5 V</text>
+<rect x="330" y="56" width="122" height="336" rx="6" class="pcb"/>
+<rect x="370" y="380" width="42" height="28" rx="3" fill="#c3ccd4" stroke="#6b7a88"/>
+<rect x="368" y="176" width="46" height="46" rx="2" transform="rotate(45 391 199)" fill="#0c1017" stroke="#5b6b7b"/><text x="391" y="203" text-anchor="middle" class="b s">32U4</text>
+<circle cx="330" cy="80" r="5.5" class="pin off"/>
+<text x="343" y="84.5" text-anchor="start" class="b off">10</text>
+<circle cx="452" cy="80" r="5.5" class="pin off"/>
+<text x="439" y="84.5" text-anchor="end" class="b off">9</text>
+<circle cx="330" cy="106" r="5.5" class="pin off"/>
+<text x="343" y="110.5" text-anchor="start" class="b off">16</text>
+<circle cx="452" cy="106" r="5.5" class="pin off"/>
+<text x="439" y="110.5" text-anchor="end" class="b off">8</text>
+<circle cx="330" cy="132" r="5.5" class="pin off"/>
+<text x="343" y="136.5" text-anchor="start" class="b off">14</text>
+<circle cx="452" cy="132" r="5.5" class="pin off"/>
+<text x="439" y="136.5" text-anchor="end" class="b off">7</text>
+<circle cx="330" cy="158" r="5.5" class="pin off"/>
+<text x="343" y="162.5" text-anchor="start" class="b off">15</text>
+<circle cx="452" cy="158" r="5.5" class="pin off"/>
+<text x="439" y="162.5" text-anchor="end" class="b off">6</text>
+<circle cx="330" cy="184" r="5.5" class="pin off"/>
+<text x="343" y="188.5" text-anchor="start" class="b off">A0</text>
+<circle cx="452" cy="184" r="5.5" class="pin off"/>
+<text x="439" y="188.5" text-anchor="end" class="b off">5</text>
+<circle cx="330" cy="210" r="5.5" class="pin off"/>
+<text x="343" y="214.5" text-anchor="start" class="b off">A1</text>
+<circle cx="452" cy="210" r="5.5" class="pin off"/>
+<text x="439" y="214.5" text-anchor="end" class="b off">4</text>
+<circle cx="330" cy="236" r="5.5" class="pin off"/>
+<text x="343" y="240.5" text-anchor="start" class="b off">A2</text>
+<circle cx="452" cy="236" r="5.5" class="pin off"/>
+<text x="439" y="240.5" text-anchor="end" class="b off">3</text>
+<circle cx="330" cy="262" r="5.5" class="pin off"/>
+<text x="343" y="266.5" text-anchor="start" class="b off">A3</text>
+<circle cx="452" cy="262" r="5.5" class="pin"/>
+<text x="439" y="266.5" text-anchor="end" class="b">2</text>
+<circle cx="330" cy="288" r="5.5" class="pin"/>
+<text x="343" y="292.5" text-anchor="start" class="b">VCC</text>
+<circle cx="452" cy="288" r="5.5" class="pin"/>
+<text x="439" y="292.5" text-anchor="end" class="b">GND</text>
+<circle cx="330" cy="314" r="5.5" class="pin off"/>
+<text x="343" y="318.5" text-anchor="start" class="b off">RST</text>
+<circle cx="452" cy="314" r="5.5" class="pin off"/>
+<text x="439" y="318.5" text-anchor="end" class="b off">GND</text>
+<circle cx="330" cy="340" r="5.5" class="pin"/>
+<text x="343" y="344.5" text-anchor="start" class="b">GND</text>
+<circle cx="452" cy="340" r="5.5" class="pin"/>
+<text x="439" y="344.5" text-anchor="end" class="b">RXI</text>
+<circle cx="330" cy="366" r="5.5" class="pin off"/>
+<text x="343" y="370.5" text-anchor="start" class="b off">RAW</text>
+<circle cx="452" cy="366" r="5.5" class="pin"/>
+<text x="439" y="370.5" text-anchor="end" class="b">TXO</text>
+<path d="M391 408V438" class="gaine"/>
+<rect x="326" y="438" width="130" height="42" rx="8" class="coque"/><text x="391" y="464" text-anchor="middle" class="b">chargeur USB</text>
+<text x="736" y="30" text-anchor="end" class="n">CPC 6128</text>
+<rect x="560" y="42" width="176" height="84" rx="6" class="coque"/>
+<rect x="700" y="52" width="28" height="9" rx="1.5" fill="#0c1017"/><rect x="722" y="66" width="5" height="4" fill="#ff5a4d"/>
+<rect x="567.0" y="52.0" width="8.6" height="10" rx="1.5" fill="#d8433b"/>
+<rect x="577.1" y="52.0" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="587.2" y="52.0" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="597.3" y="52.0" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="607.4" y="52.0" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="617.5" y="52.0" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="627.6" y="52.0" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="637.7" y="52.0" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="647.8" y="52.0" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="657.9" y="52.0" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="668.0" y="52.0" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="678.1" y="52.0" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="688.2" y="52.0" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="567.0" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="577.1" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="587.2" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="597.3" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="607.4" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="617.5" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="627.6" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="637.7" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="647.8" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="657.9" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="668.0" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="678.1" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="688.2" y="64.4" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="567.0" y="76.8" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="577.1" y="76.8" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="587.2" y="76.8" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="597.3" y="76.8" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="607.4" y="76.8" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="617.5" y="76.8" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="627.6" y="76.8" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="637.7" y="76.8" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="647.8" y="76.8" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="657.9" y="76.8" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="668.0" y="76.8" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="678.1" y="76.8" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="688.2" y="76.8" width="8.6" height="10" rx="1.5" fill="#3f7fd6"/>
+<rect x="567.0" y="89.2" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="577.1" y="89.2" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="587.2" y="89.2" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="597.3" y="89.2" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="607.4" y="89.2" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="617.5" y="89.2" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="627.6" y="89.2" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="637.7" y="89.2" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="647.8" y="89.2" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="657.9" y="89.2" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="668.0" y="89.2" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="678.1" y="89.2" width="8.6" height="10" rx="1.5" fill="#8b98a5"/>
+<rect x="688.2" y="89.2" width="8.6" height="10" rx="1.5" fill="#2f9e57"/>
+<rect x="604" y="102" width="62" height="9" rx="1.5" fill="#8b98a5"/>
+<rect x="703.0" y="78.0" width="8" height="8.6" rx="1.5" fill="#8b98a5"/>
+<rect x="712.6" y="78.0" width="8" height="8.6" rx="1.5" fill="#8b98a5"/>
+<rect x="722.2" y="78.0" width="8" height="8.6" rx="1.5" fill="#8b98a5"/>
+<rect x="703.0" y="89.0" width="8" height="8.6" rx="1.5" fill="#8b98a5"/>
+<rect x="712.6" y="89.0" width="8" height="8.6" rx="1.5" fill="#8b98a5"/>
+<rect x="722.2" y="89.0" width="8" height="8.6" rx="1.5" fill="#8b98a5"/>
+<rect x="703.0" y="100.0" width="8" height="8.6" rx="1.5" fill="#8b98a5"/>
+<rect x="712.6" y="100.0" width="8" height="8.6" rx="1.5" fill="#8b98a5"/>
+<rect x="722.2" y="100.0" width="8" height="8.6" rx="1.5" fill="#8b98a5"/>
+<rect x="703.0" y="111.0" width="8" height="8.6" rx="1.5" fill="#8b98a5"/>
+<rect x="712.6" y="111.0" width="8" height="8.6" rx="1.5" fill="#8b98a5"/>
+<rect x="722.2" y="111.0" width="8" height="8.6" rx="1.5" fill="#8b98a5"/>
+<path d="M668 126V218" class="nappe"/>
+<rect x="600" y="218" width="136" height="184" rx="6" class="prise"/>
+<circle cx="600" cy="262" r="5.5" class="pin off"/>
+<text x="613" y="266.5" class="off">1<tspan dx="7">STROBE</tspan></text>
+<circle cx="600" cy="288" r="5.5" class="pin"/>
+<text x="613" y="292.5" class="f">19 à 26<tspan dx="7">masse</tspan></text>
+<circle cx="600" cy="366" r="5.5" class="pin"/>
+<text x="613" y="370.5" class="f">11<tspan dx="7">BUSY</tspan></text>
+<text x="668" y="322" text-anchor="middle" class="d">prise imprimante</text><text x="668" y="338" text-anchor="middle" class="d">(34 contacts)</text>
+<path d="M330 288H214" class="halo"/><path d="M330 288H214" class="fil v5" marker-end="url(#fl)"/>
+<path d="M330 340H290Q276 340 276 327Q276 314 262 314H214" class="halo"/><path d="M330 340H290Q276 340 276 327Q276 314 262 314H214" class="fil gnd"/>
+<path d="M214 340H236Q250 340 250 346.5Q250 353 264 353H466Q476 353 476 346.5Q476 340 466 340H452" class="halo"/><path d="M214 340H236Q250 340 250 346.5Q250 353 264 353H466Q476 353 476 346.5Q476 340 466 340H452" class="fil rx" marker-end="url(#fl)"/>
+<path d="M452 288H600" class="halo"/><path d="M452 288H600" class="fil gnd"/>
+<path d="M452 366H600" class="halo"/><path d="M452 366H600" class="fil tx" marker-end="url(#fl)"/>
+<path d="M600 262H452" class="halo"/><path d="M600 262H452" class="fil st" marker-end="url(#fl)"/>
+<text x="272" y="280" text-anchor="middle" class="tv5">5 V</text>
+<text x="272" y="374" text-anchor="middle" class="trx">notes du</text><text x="272" y="390" text-anchor="middle" class="trx">clavier</text>
+<rect x="500" y="253" width="54" height="18" rx="7" fill="#e3cfa6" stroke="#7d6a43"/>
+<rect x="511" y="253" width="5.5" height="18" fill="#f2c400"/>
+<rect x="522" y="253" width="5.5" height="18" fill="#7a3fa0"/>
+<rect x="533" y="253" width="5.5" height="18" fill="#7b3f14"/>
+<text x="527" y="245" text-anchor="middle" class="tst">470 Ω</text>
+<rect x="500" y="357" width="54" height="18" rx="7" fill="#e3cfa6" stroke="#7d6a43"/>
+<rect x="511" y="357" width="5.5" height="18" fill="#f2c400"/>
+<rect x="522" y="357" width="5.5" height="18" fill="#7a3fa0"/>
+<rect x="533" y="357" width="5.5" height="18" fill="#7b3f14"/>
+<text x="527" y="349" text-anchor="middle" class="ttx">470 Ω</text>
+<text x="527" y="393" text-anchor="middle" class="ttx">notes triées</text>
+<text x="527" y="222" text-anchor="middle" class="d">pour plus tard</text>
+</svg>
+    </div>
+    <figcaption>Cartes vues de dessus, prise USB du Pro Micro vers le bas (TXO et RAW sont les plus proches d’elle). Fiez-vous aux noms imprimés : l’ordre des broches du module change d’un modèle à l’autre.</figcaption>
+  </figure>
+  <div class="attention"><p><b>À retirer d’abord :</b> l’ancien fil direct entre RX du module et la broche 11, et l’ancienne alimentation du module. Le Pro Micro les remplace.</p></div>
+</header>
+
+<section id="fils">
+  <h2>Les six fils</h2>
+  <table class="stack">
+    <thead><tr><th>Fil</th><th>De</th><th>Vers</th><th>À savoir</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fil-l"><i class="v5"></i>5 V</span></td><td data-l="De">Pro Micro <b>VCC</b></td><td data-l="Vers">Module <b>VCC</b></td><td>Si le module a un cavalier 3,3 V / 5 V : 5 V.</td></tr>
+      <tr><td><span class="fil-l"><i class="gnd"></i>Masse</span></td><td data-l="De">Pro Micro <b>GND</b></td><td data-l="Vers">Module <b>GND</b></td><td>Les GND du Pro Micro sont tous reliés entre eux.</td></tr>
+      <tr><td><span class="fil-l"><i class="rx"></i>Notes reçues</span></td><td data-l="De">Module <b>RX</b></td><td data-l="Vers">Pro Micro <b>RXI</b> (broche 0)</td><td>RX sur RX, sans croiser. Souvent imprimé « RX1 » sur les copies.</td></tr>
+      <tr><td><span class="fil-l"><i class="gnd"></i>Masse</span></td><td data-l="De">Pro Micro <b>GND</b></td><td data-l="Vers">CPC, une broche de <b>19 à 26</b></td><td>Indispensable : sans elle, rien ne passe.</td></tr>
+      <tr><td><span class="fil-l"><i class="tx"></i>Notes triées</span></td><td data-l="De">Pro Micro <b>TXO</b> (broche 1)</td><td data-l="Vers">CPC <b>11</b> (BUSY), par 470 Ω</td><td>Souvent imprimé « TX0 » sur les copies.</td></tr>
+      <tr><td><span class="fil-l"><i class="st"></i>Plus tard</span></td><td data-l="De">CPC <b>1</b> (STROBE), par 470 Ω</td><td data-l="Vers">Pro Micro <b>2</b></td><td>Facultatif : servira au synthé, quand le CPC viendra chercher les notes.</td></tr>
+    </tbody>
+  </table>
+  <h3>Ce qu’il faut</h3>
+  <ul>
+    <li>Un Pro Micro <b>5 V / 16 MHz</b> (puce ATmega32U4), son câble USB, qui doit aussi transmettre les données, et un chargeur USB.</li>
+    <li>Le module MIDI 6N138 et la prise imprimante déjà câblée.</li>
+    <li>Une résistance de <b>470 Ω</b> (jaune, violet, marron), deux avec le fil STROBE. Elles protègent les entrées quand un appareil est allumé et l’autre éteint.</li>
+    <li>Un multimètre.</li>
+  </ul>
+</section>
+
+<section id="prise">
+  <h2>Trouver la 11 et la masse sur le CPC</h2>
+  <figure>
+    <div class="dessin" tabindex="0" aria-label="Prise imprimante, défilable">
+<svg viewBox="0 0 760 214" role="img" aria-label="Prise imprimante, 34 contacts sur deux rangées : 1 à 17, et 19 à 35 en face ; broche 1 STROBE, broche 11 BUSY, broches 19 à 26 masse">
+<rect x="20" y="52" width="720" height="108" rx="5" class="prise"/>
+<rect x="33" y="62" width="30" height="38" rx="2.5" class="cst"/><text x="48" y="43" text-anchor="middle" class="f">1</text>
+<rect x="33" y="112" width="30" height="38" rx="2.5" class="cgnd"/><text x="48" y="180" text-anchor="middle" class="f">19</text>
+<rect x="74" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="89" y="43" text-anchor="middle" class="d">2</text>
+<rect x="74" y="112" width="30" height="38" rx="2.5" class="cgnd"/><text x="89" y="180" text-anchor="middle" class="f">20</text>
+<rect x="115" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="130" y="43" text-anchor="middle" class="d">3</text>
+<rect x="115" y="112" width="30" height="38" rx="2.5" class="cgnd"/><text x="130" y="180" text-anchor="middle" class="f">21</text>
+<rect x="156" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="171" y="43" text-anchor="middle" class="d">4</text>
+<rect x="156" y="112" width="30" height="38" rx="2.5" class="cgnd"/><text x="171" y="180" text-anchor="middle" class="f">22</text>
+<rect x="197" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="212" y="43" text-anchor="middle" class="d">5</text>
+<rect x="197" y="112" width="30" height="38" rx="2.5" class="cgnd"/><text x="212" y="180" text-anchor="middle" class="f">23</text>
+<rect x="238" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="253" y="43" text-anchor="middle" class="d">6</text>
+<rect x="238" y="112" width="30" height="38" rx="2.5" class="cgnd"/><text x="253" y="180" text-anchor="middle" class="f">24</text>
+<rect x="279" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="294" y="43" text-anchor="middle" class="d">7</text>
+<rect x="279" y="112" width="30" height="38" rx="2.5" class="cgnd"/><text x="294" y="180" text-anchor="middle" class="f">25</text>
+<rect x="320" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="335" y="43" text-anchor="middle" class="d">8</text>
+<rect x="320" y="112" width="30" height="38" rx="2.5" class="cgnd"/><text x="335" y="180" text-anchor="middle" class="f">26</text>
+<rect x="361" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="376" y="43" text-anchor="middle" class="d">9</text>
+<rect x="361" y="112" width="30" height="38" rx="2.5" class="c0"/><text x="376" y="180" text-anchor="middle" class="d">27</text>
+<rect x="402" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="417" y="43" text-anchor="middle" class="d">10</text>
+<rect x="402" y="112" width="30" height="38" rx="2.5" class="c0"/><text x="417" y="180" text-anchor="middle" class="d">28</text>
+<rect x="443" y="62" width="30" height="38" rx="2.5" class="ctx"/><text x="458" y="43" text-anchor="middle" class="f">11</text>
+<rect x="443" y="112" width="30" height="38" rx="2.5" class="c0"/><text x="458" y="180" text-anchor="middle" class="d">29</text>
+<rect x="484" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="499" y="43" text-anchor="middle" class="d">12</text>
+<rect x="484" y="112" width="30" height="38" rx="2.5" class="c0"/><text x="499" y="180" text-anchor="middle" class="d">30</text>
+<rect x="525" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="540" y="43" text-anchor="middle" class="d">13</text>
+<rect x="525" y="112" width="30" height="38" rx="2.5" class="c0"/><text x="540" y="180" text-anchor="middle" class="d">31</text>
+<rect x="566" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="581" y="43" text-anchor="middle" class="d">14</text>
+<rect x="566" y="112" width="30" height="38" rx="2.5" class="c0"/><text x="581" y="180" text-anchor="middle" class="d">32</text>
+<rect x="607" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="622" y="43" text-anchor="middle" class="d">15</text>
+<rect x="607" y="112" width="30" height="38" rx="2.5" class="c0"/><text x="622" y="180" text-anchor="middle" class="d">33</text>
+<rect x="648" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="663" y="43" text-anchor="middle" class="d">16</text>
+<rect x="648" y="112" width="30" height="38" rx="2.5" class="c0"/><text x="663" y="180" text-anchor="middle" class="d">34</text>
+<rect x="689" y="62" width="30" height="38" rx="2.5" class="c0"/><text x="704" y="43" text-anchor="middle" class="d">17</text>
+<rect x="689" y="112" width="30" height="38" rx="2.5" class="c0"/><text x="704" y="180" text-anchor="middle" class="d">35</text>
+<text x="48" y="18" text-anchor="middle" class="tst f">STROBE</text><text x="458" y="18" text-anchor="middle" class="ttx f">BUSY</text>
+<path d="M33 190V197H350V190" class="acc"/><text x="191" y="211" text-anchor="middle" class="f">masse : une seule suffit</text>
+</svg>
+    </div>
+    <figcaption>Numérotation Centronics, sans 18 ni 36 : chaque broche fait face à celle qui porte son numéro plus 18. Les sources ne disent pas quelle rangée est en haut : repérez la broche 1 sur la carte ou le câble avant de souder.</figcaption>
+  </figure>
+</section>
+
+<section id="etapes">
+  <h2>Monter et vérifier, dans l’ordre</h2>
+  <ol>
+    <li><h3>Programmez le Pro Micro, seul sur le PC</h3><p>Ouvrez <code>promicro/promicro.ino</code> dans l’IDE Arduino, ou collez le programme donné en bas de page. Choisissez la carte « Arduino Leonardo », le port, puis Téléverser.</p><p class="vu">Dans le moniteur série, tapez <code>c</code> : une ligne de compteurs s’affiche.</p></li>
+    <li><h3>Mesurez VCC</h3><p>Pro Micro alimenté par l’USB, multimètre entre VCC et GND.</p><p class="vu">Environ 5 V. À 3,3 V, ne le reliez pas au CPC : cette version n’en supporte pas les signaux.</p></li>
+    <li><h3>Reliez le Pro Micro au CPC</h3><p>Tout éteint. Retirez d’abord l’ancien fil direct entre RX du module et la broche 11, puis posez la masse et TXO → 470 Ω → 11.</p><p class="vu">Au multimètre : pas de contact entre la 11 et ses voisines, ni entre la 11 et la masse.</p></li>
+    <li><h3>Écoutez le Pro Micro sans clavier</h3><p>Alimentez le Pro Micro, puis allumez le CPC : <code>RUN"MIDITEST</code>, test 4 (JOUER).</p><p class="vu">Do, mi, sol toutes les 4 secondes, et le voyant TX du Pro Micro clignote à chaque note.</p></li>
+    <li><h3>Reliez le module MIDI</h3><p>Tout éteint. Posez VCC, GND et RX → RXI, puis le câble MIDI entre la sortie OUT du clavier et l’entrée IN du module. TX du module reste libre.</p><p class="vu">Pro Micro rallumé : environ 5 V entre VCC et GND du module.</p></li>
+    <li><h3>Jouez</h3><p>Rallumez dans le même ordre (Pro Micro, puis CPC) et relancez JOUER.</p><p class="vu">Do mi sol s’arrête dès que le clavier parle, le voyant RX clignote à chaque note, et le CPC joue.</p></li>
+  </ol>
+</section>
+
+<section id="pannes">
+  <h2>Si quelque chose ne va pas</h2>
+  <table class="stack">
+    <thead><tr><th>Ce qui se passe</th><th>Où regarder</th></tr></thead>
+    <tbody>
+      <tr><td><b>Pas de do mi sol, le voyant TX clignote</b></td><td>La masse ou la broche 11. Le test 1 (SONDE) doit compter des fronts sur BUSY toutes les 4 secondes.</td></tr>
+      <tr><td><b>Pas de do mi sol, le voyant TX reste éteint</b></td><td>Programme non téléversé, ou Pro Micro non alimenté.</td></tr>
+      <tr><td><b>Do mi sol continue quand on joue</b></td><td>Rien n’arrive du module : RX va bien sur RXI (et pas sur TXO) ? VCC du module à 5 V ? Câble MIDI sur la sortie OUT du clavier ?</td></tr>
+      <tr><td><b>Les voyants clignotent, le CPC reste muet ou joue faux</b></td><td>Le Pro Micro n’était pas alimenté au lancement du test : MIDITEST mesure le repos de la ligne à ce moment-là. Revenez au menu et relancez JOUER.</td></tr>
+      <tr><td><b>« Erreurs » monte</b></td><td>Masse absente ou mauvais contact sur la 11.</td></tr>
+      <tr><td><b>« Sautes » monte</b></td><td>Normal : ce sont les octets de réveil du Pro Micro, pas des notes.</td></tr>
+      <tr><td><b>L’IDE ne voit pas la carte</b></td><td>Câble USB prévu seulement pour la charge ? Sinon, reliez RST à GND deux fois de suite : la carte attend un programme pendant 8 secondes.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="principe">
+  <h2>Comment le Pro Micro évite les notes ratées</h2>
+  <p>Pendant qu’il traite un message, le CPC n’écoute pas la ligne : ce qui arrive à ce moment-là est perdu. Le Pro Micro, lui, écoute toujours. Il garde les notes en mémoire, attend 2 ms entre deux envois, et réveille le CPC d’un octet sans effet après un silence.</p>
+  <figure>
+    <div class="dessin" tabindex="0" aria-label="Frise chronologique, défilable">
+<svg viewBox="0 0 760 246" role="img" aria-label="Frise de 22 millisecondes : le clavier envoie deux notes, un relâchement, l’horloge et le time code ; le Pro Micro n’envoie au CPC que les notes, séparées par 2 ms de pause">
+<path d="M92.0 34V206" class="gr"/><text x="92.0" y="224" text-anchor="middle" class="d">0</text>
+<path d="M149.2 34V206" class="gr"/><text x="149.2" y="224" text-anchor="middle" class="d">2</text>
+<path d="M206.4 34V206" class="gr"/><text x="206.4" y="224" text-anchor="middle" class="d">4</text>
+<path d="M263.6 34V206" class="gr"/><text x="263.6" y="224" text-anchor="middle" class="d">6</text>
+<path d="M320.8 34V206" class="gr"/><text x="320.8" y="224" text-anchor="middle" class="d">8</text>
+<path d="M378.0 34V206" class="gr"/><text x="378.0" y="224" text-anchor="middle" class="d">10</text>
+<path d="M435.2 34V206" class="gr"/><text x="435.2" y="224" text-anchor="middle" class="d">12</text>
+<path d="M492.4 34V206" class="gr"/><text x="492.4" y="224" text-anchor="middle" class="d">14</text>
+<path d="M549.6 34V206" class="gr"/><text x="549.6" y="224" text-anchor="middle" class="d">16</text>
+<path d="M606.8 34V206" class="gr"/><text x="606.8" y="224" text-anchor="middle" class="d">18</text>
+<path d="M664.0 34V206" class="gr"/><text x="664.0" y="224" text-anchor="middle" class="d">20</text>
+<path d="M721.2 34V206" class="gr"/><text x="721.2" y="224" text-anchor="middle" class="d">22</text>
+<text x="748" y="242" text-anchor="end" class="d">millisecondes</text>
+<text x="10" y="76" class="f">Clavier</text><text x="10" y="92" class="d">reçu</text><text x="10" y="164" class="f">CPC</text><text x="10" y="180" class="d">envoyé</text>
+<path d="M92 92H744" class="ax"/>
+<rect x="92.7" y="60" width="16.9" height="32" rx="2" class="bj"/>
+<rect x="178.5" y="60" width="26.1" height="32" rx="2" class="be"/>
+<rect x="206.0" y="60" width="16.9" height="32" rx="2" class="be"/>
+<rect x="292.9" y="60" width="7.8" height="32" rx="2" class="bj"/>
+<rect x="378.7" y="60" width="16.9" height="32" rx="2" class="bj"/>
+<rect x="578.9" y="60" width="16.9" height="32" rx="2" class="be"/>
+<rect x="664.7" y="60" width="16.9" height="32" rx="2" class="bj"/>
+<path d="M92 180H744" class="ax"/>
+<rect x="206.5" y="148" width="7.8" height="32" rx="2" class="br"/>
+<rect x="274.0" y="148" width="26.1" height="32" rx="2" class="bx"/>
+<rect x="359.8" y="148" width="26.1" height="32" rx="2" class="bx"/>
+<rect x="597.5" y="148" width="7.8" height="32" rx="2" class="br"/>
+<rect x="664.4" y="148" width="26.1" height="32" rx="2" class="bx"/>
+<text x="200.7" y="52" text-anchor="middle" class="trx f">do + mi</text><text x="586.8" y="52" text-anchor="middle" class="trx f">do relâché</text><text x="296.5" y="52" text-anchor="middle" class="d">horloge</text><text x="398.0" y="52" text-anchor="middle" class="d">time code</text>
+<text x="207.8" y="140" text-anchor="middle" class="d">réveil</text><text x="287.9" y="140" text-anchor="middle" class="ttx f">do</text><text x="373.7" y="140" text-anchor="middle" class="ttx f">mi</text><text x="599.7" y="140" text-anchor="middle" class="d">réveil</text><text x="678.3" y="140" text-anchor="middle" class="ttx f">do relâché</text>
+<path d="M300.8 188V194H359.1V188" class="acc"/><text x="330.0" y="206" text-anchor="middle" class="f fond">2 ms</text>
+</svg>
+    </div>
+    <figcaption>22 ms de jeu, instants calculés avec le vrai programme. En gris, ce que le CPC ne voit pas ou ignore.</figcaption>
+  </figure>
+  <div class="chiffres">
+    <div><b>0 sur 5 912</b>message perdu en simulation, en jeu très rapide et en rejouant pendant l’affichage. Sans Pro Micro : 5 à 15 %.</div>
+    <div><b>3 ms</b>de retard sur une note seule, 9 ms sur la première après une seconde de silence.</div>
+    <div><b>3 ms par note</b>dans un accord : dix notes plaquées ensemble partent en 30 ms.</div>
+  </div>
+  <p><b>Limite connue :</b> dans les 0,2 s qui suivent un changement de programme, une note sur trente environ peut manquer, le temps que MIDITEST déplace son repère à l’écran.</p>
+</section>
+
+<section id="programme">
+  <h2>Le programme du Pro Micro</h2>
+  <p>IDE Arduino, carte « Arduino Leonardo », aucune bibliothèque à installer. Dans le moniteur série, <code>t</code> rejoue do mi sol et <code>c</code> donne les compteurs ; chaque note reçue s’y affiche.</p>
+  <div class="code-tete"><button type="button" id="copier">Copier le programme</button><span id="etat" role="status"></span></div>
+  <pre id="code" tabindex="0">Chargement du programme…</pre>
+</section>
+
+<footer><p>Projet midi-cpc : <code>promicro/promicro.ino</code>, <code>docs/montage-pro-micro.html</code>. Le programme du CPC et ses quatre tests sont décrits dans le <a href="https://claude.ai/artifact/8B1SB9WQ72iEGsgijNs92Y">banc d’essai MIDITEST</a>. Brochages : <a href="https://learn.sparkfun.com/tutorials/pro-micro--fio-v3-hookup-guide/hardware-overview-pro-micro">guide SparkFun du Pro Micro</a>, <a href="https://www.cpcwiki.eu/index.php/Printer_Port">CPCWiki, prise imprimante</a>.</p></footer>
+</main>
+<script>
+{
+  const code = document.getElementById('code'), etat = document.getElementById('etat');
+  let texte = '';
+  fetch('promicro.txt').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
+    texte = t; code.textContent = t;
+  }).catch(() => { code.textContent = 'Le programme est dans le dépôt : promicro/promicro.ino'; });
+  document.getElementById('copier').addEventListener('click', () => {
+    if (!texte) { etat.textContent = 'Programme pas encore chargé.'; return; }
+    const choisir = () => {
+      getSelection().selectAllChildren(code);
+      etat.textContent = 'Programme sélectionné : copiez-le avec Ctrl+C.';
+    };
+    if (!navigator.clipboard) return choisir();
+    navigator.clipboard.writeText(texte).then(() => { etat.textContent = 'Programme copié.'; }, choisir);
+  });
+}
+</script>
+</body>
+</html>
