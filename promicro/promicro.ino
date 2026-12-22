@@ -1,5 +1,6 @@
 /* ============================================================================
-   MIDI CPC - le Pro Micro entre le module MIDI (6N138) et le CPC
+   CPC-MIDI v1.1 - le Pro Micro entre le module MIDI (6N138) et le CPC
+   https://github.com/ChristopheCruz/CPC-MIDI (licence MIT)
 
    Il reçoit le MIDI du clavier avec une vraie liaison série, jette l'horloge
    et le time code, et renvoie les autres messages au CPC un par un, complets

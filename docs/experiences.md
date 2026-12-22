@@ -1,0 +1,108 @@
+# Carnet des expériences
+
+Six essais, du 24 novembre au 22 décembre 2026, pour jouer sur un Amstrad CPC 6128 avec un clavier MIDI. Le dernier marche, et c'est celui du tutoriel (`docs/index.html`). Les autres sont gardés ici : chaque étape a son tag, avec le code et la disquette de l'époque.
+
+| | Essai | Sur le vrai CPC | Code | Disquette |
+|---|---|---|---|---|
+| 1 | Le module directement sur le CPC | 🔴 rate souvent des notes | [`exp-1`](https://github.com/ChristopheCruz/CPC-MIDI/tree/exp-1) | [`.dsk`](https://github.com/ChristopheCruz/CPC-MIDI/raw/exp-1/build/miditest.dsk) |
+| 2 | Décoder d'abord, afficher ensuite | 🟠 presque parfait | [`exp-2`](https://github.com/ChristopheCruz/CPC-MIDI/tree/exp-2) | [`.dsk`](https://github.com/ChristopheCruz/CPC-MIDI/raw/exp-2/build/miditest.dsk) |
+| 3 | Huit sons chiptune | 🔴 beaucoup d'erreurs | [`exp-3`](https://github.com/ChristopheCruz/CPC-MIDI/tree/exp-3) | [`.dsk`](https://github.com/ChristopheCruz/CPC-MIDI/raw/exp-3/build/miditest.dsk) |
+| 4 | Lire les octets même pendant le traitement | 🔴 ne marche pas | [`exp-4`](https://github.com/ChristopheCruz/CPC-MIDI/tree/exp-4) | [`.dsk`](https://github.com/ChristopheCruz/CPC-MIDI/raw/exp-4/build/miditest.dsk) |
+| 5 | MIDITEST v1.1, retour à ce qui marchait | 🟠 limité en jeu rapide (simulation) | [`exp-5`](https://github.com/ChristopheCruz/CPC-MIDI/tree/exp-5) | [`.dsk`](https://github.com/ChristopheCruz/CPC-MIDI/raw/exp-5/build/miditest.dsk) |
+| 6 | Un Pro Micro entre le module et le CPC | 🟢 **ça marche** | [`v1.1`](https://github.com/ChristopheCruz/CPC-MIDI/tree/v1.1) | [release](https://github.com/ChristopheCruz/CPC-MIDI/releases/latest) |
+
+## 1. Le module directement sur le CPC
+
+*24 novembre · tag `exp-1`*
+
+**L'idée.** Le CPC n'a pas de liaison série. MIDITEST lit donc le signal bit par bit, à 31 250 bauds : un bit dure 32 µs, soit 32 NOP. Le module 6N138 peut entrer par la prise cassette (DATA IN, port B du PPI, bit 7) ou par la ligne BUSY de la prise imprimante (bit 6).
+
+**Le résultat.** Des notes sortent, mais beaucoup de Note On et de Note Off manquent. La prise cassette marche mal, BUSY bien.
+
+**La cause.** Afficher un message par le firmware prend 10 à 60 ms, et le CPC n'écoute pas pendant ce temps.
+
+**Ce qu'on a appris.** BUSY est la bonne entrée. Il ne faut jamais afficher pendant qu'on joue.
+
+## 2. Décoder d'abord, afficher ensuite
+
+*25 novembre · tag `exp-2`*
+
+**L'idée.** Pendant qu'on joue, le programme ne fait que décoder et jouer. L'écran attend 1 seconde de silence.
+
+**Le résultat.** Plus de notes ratées, sauf en jeu très rapide. Ce récepteur est resté la base de tout ce qui marche ensuite.
+
+**Ce qu'on a appris.** Le temps passé à autre chose qu'écouter est le vrai ennemi.
+
+## 3. Huit sons chiptune
+
+*25 novembre · tag `exp-3`, puis deux corrections ([456d0c3](https://github.com/ChristopheCruz/CPC-MIDI/commit/456d0c3), [a5a7836](https://github.com/ChristopheCruz/CPC-MIDI/commit/a5a7836))*
+
+**L'idée.** Huit instruments, choisis aux flèches ou par changement de programme. Comme le clavier envoie son horloge en permanence, il n'y a jamais de vrai silence : l'écran se dessine par morceaux entre deux tops d'horloge.
+
+**Le résultat.** Beaucoup d'erreurs, un jeu difficile, et un programme qui revient tout seul au menu.
+
+**Les causes.** Il y en avait deux :
+
+- **Des octets lus à moitié.** Un octet qui arrive pendant un traitement est lu à partir de son milieu, et donne un faux statut (E5 au lieu de 90, par exemple). Un clavier qui n'envoie son statut qu'une fois (statut implicite) perd alors toutes les notes suivantes.
+- **Des interruptions réveillées.** Chaque appel au firmware réactive les interruptions (« LOW JUMP », SOFT968, chapitre 11). L'interruption du temps casse la lecture des bits, et son balayage du clavier fait croire à un appui sur ESPACE.
+
+**Ce qu'on a appris.** Couper les interruptions après chaque appel au firmware. Laisser passer en entier un octet qu'on n'a pas vu commencer, plutôt que d'en lire la moitié.
+
+## 4. Lire les octets même pendant le traitement
+
+*25 novembre · tag `exp-4`*
+
+**L'idée.** Ne plus rien perdre, tout en logiciel. Le code du traitement est parsemé de lectures de la ligne, toutes les 20 µs au plus, et décode sur place tout octet qui commence.
+
+**Le résultat.** Parfait sur le CPC simulé : 0 message perdu. **Sur le vrai CPC, ça ne marche pas.** La cause n'a pas été trouvée.
+
+**Ce qu'on a appris.** Une simulation parfaite ne prouve rien. Il faut repartir de ce qui marche sur la vraie machine, et changer peu de choses à la fois.
+
+## 5. MIDITEST v1.1, retour à ce qui marchait
+
+*25 novembre · tag `exp-5`*
+
+**L'idée.** Reprendre le récepteur de l'étape 2 sans y toucher, avec les huit sons et des garde-fous : un octet commencé pendant un traitement passe en entier (compteur Sautes), et un faux statut ne fait plus perdre la suite.
+
+**Le résultat, en simulation** (8 parties de 2 secondes de jeu aléatoire par cas) :
+
+| Jeu | Étape 2 | v1.1 |
+|---|---|---|
+| une note toutes les 60 ms + time code | 5,5 % perdus, 0 faux | 8 % perdus, 0 faux |
+| une note toutes les 25 ms + time code | 5 % perdus, 5 faux | 5,3 % perdus, 0 faux |
+| une note toutes les 60 ms + horloge | 27,5 % perdus, 48 faux | 12 % perdus, 0 faux |
+| une note toutes les 25 ms + horloge | 62 % perdus, 202 faux | 15 % perdus, 0 faux |
+
+Le clavier simulé est plus sévère que le vrai : l'étape 2 marchait mieux que ça sur le CPC.
+
+**Ce qu'on a appris.** Plus aucune fausse note, mais un message qui arrive pendant le traitement du précédent reste perdu. Il faut un composant qui écoute en permanence.
+
+## 6. Un Pro Micro entre le module et le CPC
+
+*22 décembre · tag `v1.1`, [release](https://github.com/ChristopheCruz/CPC-MIDI/releases/latest)*
+
+**L'idée.** Le Pro Micro reçoit le MIDI avec une vraie liaison série, jette l'horloge, garde les notes en mémoire et les envoie une par une sur BUSY. MIDITEST v1.1 ne change pas.
+
+**Le bon rythme.** Il a été mesuré sur le CPC simulé :
+
+| Après le dernier octet | Ce que fait le CPC | Ce que fait le Pro Micro |
+|---|---|---|
+| de 0 à 2 ms | il attend 0,45 ms, puis traite le message | il se tait |
+| de 2 à 6 ms | il écoute | il peut envoyer |
+| au-delà de 6 ms | il lit peut-être son clavier | un octet de réveil, 2 ms de pause, puis la note |
+| au-delà de 0,9 s | il dessine peut-être son écran | douze octets de réveil, 5 ms de pause, puis la note |
+
+L'octet de réveil est un statut Note Off sans données (80) : il n'a aucun effet, et la ligne reste à 0 pendant 80 % de sa durée, assez pour interrompre l'affichage.
+
+**Le résultat.** Ça marche. Compteurs du Pro Micro après l'essai : **7 294 messages reçus du clavier, aucun perdu**, et 19 595 tops d'horloge jetés. En simulation, 5 912 messages arrivent tous jusqu'à MIDITEST, y compris quand on rejoue pendant l'affichage.
+
+**La surprise.** Les compteurs l'ont montré : le clavier de l'essai n'envoie pas de time code, seulement une horloge à 120 BPM.
+
+**La limite connue.** Pendant les 0,2 s qui suivent un changement de programme, une note sur trente environ peut manquer : MIDITEST déplace son repère à l'écran.
+
+## Les outils de mesure
+
+- **`tools/cpcsim.py`** : un CPC simulé (Z80, PPI, AY, durées des instructions en NOP, interruptions du firmware), repris de [SEQ-16](https://github.com/ChristopheCruz/CPC-SEQ-16).
+- **`tools/test_miditest.py`** : MIDITEST face à un signal MIDI au microseconde près.
+- **`tools/promicro_hote.cpp`, `tools/test_promicro.py`** : le firmware du Pro Micro compilé pour le PC, puis toute la chaîne jusqu'à MIDITEST.
+- **`docs/archives/banc-essai.html`** : le guide des étapes 1 à 5, avec les branchements directs sur la cassette et sur BUSY.

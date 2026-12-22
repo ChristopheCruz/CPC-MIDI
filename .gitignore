@@ -1,2 +1,6 @@
+tools/rasm.exe
 __pycache__/
+*.pyc
 *.tmp
+.claude/
+dist/

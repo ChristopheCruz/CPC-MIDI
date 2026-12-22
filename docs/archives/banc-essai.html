@@ -143,6 +143,7 @@ button.ghost { background: transparent; color: var(--accent); }
 <header class="top">
   <span class="eyebrow">MIDI CPC · étape 0</span>
   <h1>Banc d'essai MIDITEST</h1>
+  <p class="lede"><b>Page d'archive.</b> Elle décrit les branchements directs des essais 1 à 5. Le montage actuel, avec un Pro Micro, est dans le <a href="../index.html">tutoriel</a>.</p>
   <p class="lede">Quatre tests pour vérifier qu'un module MIDI IN à 6N138 parle au CPC 6128, par la prise cassette ou par la ligne BUSY de la prise imprimante, avant d'écrire le vrai pilote.</p>
   <div class="specs">
     <span class="spec">31 250 bauds · <b>1 bit = 32 µs = 32 NOP</b></span>
@@ -722,7 +723,7 @@ Octets    58  Erreurs     0  FE     0  F8    53  Sautes     0</pre></div>
       <tr><td>Lire l'octet même pendant le traitement : la ligne regardée toutes les 20 µs au plus</td><td><span class="pill bad">ÉCHEC</span> parfait en simulation, ne marche pas sur le vrai CPC</td><td>—</td></tr>
       <tr><td>Couper l'horloge et le time code sur le clavier maître (menu MIDI « Clock / Sync out »)</td><td>Moins de traitements, donc moins de collisions</td><td>aucun</td></tr>
       <tr><td>Affichage dessiné par le programme lui-même (sans firmware)</td><td>Affichage rapide : moins de messages perdus à la reprise</td><td>moyen</td></tr>
-      <tr><td><span class="pill ok">FAIT</span> Un Pro Micro entre le module et le CPC : vraie liaison série, jette l'horloge, garde les notes en mémoire et les donne au rythme du CPC (<span class="mono">docs/montage-pro-micro.html</span>). Essayé sur le vrai CPC le 22 décembre 2026 : ça marche</td><td>Zéro perte quoi que fasse le CPC : tout le processeur libre pour le synthé, et plus aucune contrainte de temps dans son code</td><td>moyen (matériel simple)</td></tr>
+      <tr><td><span class="pill ok">FAIT</span> Un Pro Micro entre le module et le CPC : vraie liaison série, jette l'horloge, garde les notes en mémoire et les donne au rythme du CPC (<a href="../index.html">tutoriel</a>). Essayé sur le vrai CPC le 22 décembre 2026 : ça marche</td><td>Zéro perte quoi que fasse le CPC : tout le processeur libre pour le synthé, et plus aucune contrainte de temps dans son code</td><td>moyen (matériel simple)</td></tr>
       <tr><td>Carte série sur le port d'extension (ACIA 6850, comme les interfaces MIDI d'époque)</td><td>La solution classique</td><td>gros (matériel)</td></tr>
     </tbody>
   </table></div>
