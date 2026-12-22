@@ -611,7 +611,7 @@ class Interrupts(unittest.TestCase):
 
 
 class RealKeyboard(unittest.TestCase):
-    """Jeu aléatoire avec horloge ou time code (le cas du clavier réel).
+    """Jeu aléatoire avec horloge (le cas du clavier réel) ou time code.
 
     Limite connue du récepteur de la v1 : un message qui commence pendant un
     traitement (0,1 à 0,6 ms après chaque message, horloge, time code) est

@@ -40,8 +40,10 @@ récepteur de MIDITEST v1.1, qui reste tel quel.
 - Limite connue : dans les 0,2 s qui suivent un changement de programme, environ une
   note sur 30 peut manquer (MIDITEST déplace son repère à l'écran).
 
-Vérifié en simulation seulement : 5 912 messages en 132 parties (jeu très rapide avec
-horloge et time code, reprise pendant l'affichage), aucun perdu, aucun faux.
+Essayé sur le vrai CPC le 22 décembre 2026 : ça marche (7 294 messages reçus du
+clavier, aucun perdu par le Pro Micro).  En simulation : 5 912 messages en 132 parties
+(jeu très rapide avec horloge et time code, reprise pendant l'affichage), aucun perdu
+jusqu'à MIDITEST, aucun faux.
 
 ## MIDITEST
 
@@ -59,8 +61,8 @@ horloge et time code, reprise pendant l'affichage), aucun perdu, aucun faux.
 
 `E` choisit l'entrée des tests 2 à 4 : **BUSY par défaut** (sur le montage réel, la prise
 cassette marche mal, le port imprimante bien).  Dans RECEPTION et JOUER, l'écran se
-met à jour après 1 s de silence, ou tout de suite avec `RETURN` (ou `ENTER`) : le
-time code du clavier ne laisse jamais de silence.  `ESPACE` revient au menu.
+met à jour après 1 s de silence, ou tout de suite avec `RETURN` (ou `ENTER`) : relié
+directement, un clavier qui envoie son horloge ne laisse jamais de silence.  `ESPACE` revient au menu.
 
 MIDITEST reste l'outil de mise au point du montage.
 
@@ -103,8 +105,9 @@ aléatoire par cas, statut implicite :
 | une note toutes les 25 ms + horloge seule | 62 % manqués, 202 faux | 15 % manqués, 0 faux |
 
 C'est la limite de ce récepteur : un message qui arrive pendant le traitement du
-précédent est perdu.  Le time code du clavier fait renvoyer le statut toutes les
-10 ms, ce qui limite les dégâts.  Ne plus rien perdre demande soit de lire la ligne
+précédent est perdu.  Un clavier qui envoie du time code renvoie son statut toutes les
+10 ms, ce qui limite les dégâts ; celui du montage n'envoie que l'horloge (120 BPM,
+mesuré par le Pro Micro).  Ne plus rien perdre demande soit de lire la ligne
 pendant le traitement (essayé : ne marche pas sur le vrai CPC), soit un
 microcontrôleur qui reçoit le MIDI et le garde en mémoire (le Pro Micro, plus haut).
 

@@ -15,8 +15,8 @@
 ; direct), 4 JOUER (une voix de l'AY, 8 sons chiptune).
 ;
 ; v1.1 : le récepteur de la v1 (validée sur le vrai CPC), inchangé, avec les
-; sons de JOUER, RETURN / ENTER pour afficher sans attendre un silence (le
-; time code du clavier n'en laisse jamais), et les interruptions recoupées
+; sons de JOUER, RETURN / ENTER pour afficher sans attendre un silence
+; (l'horloge du clavier n'en laisse jamais), et les interruptions recoupées
 ; après chaque affichage (le firmware les réactive).
 ;
 ; Lancement sur le CPC :  RUN"MIDITEST
@@ -931,7 +931,7 @@ rk_read:
         jr nz,kq_quit
         and KB_SHOW
         ret z
-        call show_now           ; (sans surveiller la ligne : le time code
+        call show_now           ; (sans surveiller la ligne : l'horloge
         call show_log           ;   l'interromprait sans cesse)
         call rx_counters
         xor a
@@ -1457,8 +1457,8 @@ pl_display:
         jp pr_a3
 
 ; --- affichage demandé (RETURN, instrument) ---------------------------------
-; Dessiné en entier, sans surveiller la ligne : le time code du clavier
-; (un message toutes les 10 ms) l'interromprait sans cesse.  Les octets qui
+; Dessiné en entier, sans surveiller la ligne : l'horloge du clavier (un
+; octet toutes les 21 ms) l'interromprait sans cesse.  Les octets qui
 ; arrivent pendant ce temps sont perdus.
 show_now:
         xor a

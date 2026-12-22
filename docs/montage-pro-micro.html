@@ -38,7 +38,7 @@ p { margin: 0; max-width: 68ch }
 a { color: var(--accent) }
 code { font: .92em var(--mono); overflow-wrap: anywhere }
 .lede { font-size: 1.12rem; color: var(--muted) }
-.etat { font-weight: 500; color: var(--tx) }
+.etat { font-weight: 500; color: var(--ok) }
 nav { display: flex; gap: 18px; overflow-x: auto; padding-block: 4px }
 nav a { flex: none; font-weight: 500 }
 figure { margin: 0; display: grid; gap: 10px }
@@ -110,7 +110,7 @@ footer { color: var(--muted); font-size: .95rem }
 <header>
   <h1>Montage MIDI Pro Micro</h1>
   <p class="lede">Le Pro Micro se place entre le module MIDI et la prise imprimante du CPC 6128. Il jette l’horloge et le time code du clavier, puis donne les notes au CPC une par une, au rythme où il peut les traiter.</p>
-  <p class="etat">Câblage et programme vérifiés en simulation, pas encore sur le vrai matériel.</p>
+  <p class="etat">Essayé sur le vrai CPC 6128 le 22 décembre 2026 : ça marche.</p>
   <nav aria-label="Dans cette page"><a href="#fils">Les fils</a><a href="#prise">La prise du CPC</a><a href="#etapes">Monter</a><a href="#pannes">Pannes</a><a href="#principe">Principe</a><a href="#programme">Programme</a></nav>
   <figure>
     <div class="dessin" tabindex="0" aria-label="Schéma de câblage, défilable">
@@ -462,6 +462,7 @@ footer { color: var(--muted); font-size: .95rem }
     <figcaption>22 ms de jeu, instants calculés avec le vrai programme. En gris, ce que le CPC ne voit pas ou ignore.</figcaption>
   </figure>
   <div class="chiffres">
+    <div><b>7 294</b>messages reçus du clavier pendant l’essai réel, aucun perdu par le Pro Micro.</div>
     <div><b>0 sur 5 912</b>message perdu en simulation, en jeu très rapide et en rejouant pendant l’affichage. Sans Pro Micro : 5 à 15 %.</div>
     <div><b>3 ms</b>de retard sur une note seule, 9 ms sur la première après une seconde de silence.</div>
     <div><b>3 ms par note</b>dans un accord : dix notes plaquées ensemble partent en 30 ms.</div>

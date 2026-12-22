@@ -561,7 +561,7 @@ T = trace du signal    C = nouvelle capture    ESPACE = menu</pre></div>
     <div class="test-head"><span class="key">3</span><h3>RECEPTION : les octets en direct</h3></div>
     <div class="cols">
       <div class="stack">
-        <p>Le vrai récepteur, celui du futur pilote : il décode chaque octet au vol (interruptions coupées) et affiche les messages après 1 s de silence, ou tout de suite avec <span class="mono">RETURN</span> (ou <span class="mono">ENTER</span>) : le time code du clavier ne laisse jamais de silence. Les messages FE (détection active) et F8 (horloge) sont comptés à part.</p>
+        <p>Le vrai récepteur, celui du futur pilote : il décode chaque octet au vol (interruptions coupées) et affiche les messages après 1 s de silence, ou tout de suite avec <span class="mono">RETURN</span> (ou <span class="mono">ENTER</span>) : l'horloge du clavier ne laisse jamais de silence. Les messages FE (détection active) et F8 (horloge) sont comptés à part.</p>
         <ol>
           <li>Jouer note par note, puis la molette de hauteur et la modulation ; s'arrêter et appuyer sur <span class="mono">RETURN</span>.</li>
           <li>Changer de programme sur le clavier.</li>
@@ -645,13 +645,13 @@ Octets    58  Erreurs     0  FE     0  F8    53  Sautes     0</pre></div>
     <div class="tbl"><table>
       <thead><tr><th>Jeu aléatoire au clavier (simulateur, statut implicite, 8 parties de 2 s)</th><th class="num">v1 : manqués</th><th class="num">v1 : faux</th><th class="num">v1.1 : manqués</th><th class="num">v1.1 : faux</th></tr></thead>
       <tbody>
-        <tr><td>une note toutes les 60 ms + time code (votre clavier)</td><td class="num">5,5 %</td><td class="num">0</td><td class="num">8 %</td><td class="num">0</td></tr>
+        <tr><td>une note toutes les 60 ms + time code</td><td class="num">5,5 %</td><td class="num">0</td><td class="num">8 %</td><td class="num">0</td></tr>
         <tr><td>une note toutes les 25 ms + time code</td><td class="num">5 %</td><td class="num">5</td><td class="num">5,3 %</td><td class="num">0</td></tr>
         <tr><td>une note toutes les 60 ms + horloge seule</td><td class="num">27,5 %</td><td class="num">48</td><td class="num">12 %</td><td class="num">0</td></tr>
         <tr><td>une note toutes les 25 ms + horloge seule</td><td class="num">62 %</td><td class="num">202</td><td class="num">15 %</td><td class="num">0</td></tr>
       </tbody>
     </table></div>
-    <p class="read">Une note qui arrive pendant que la précédente est traitée (0,3 à 0,6 ms après chaque message) est perdue : c'est la limite de ce récepteur. La v1 la lisait à partir de son milieu, ce qui donnait parfois un faux statut ; le time code de votre clavier fait renvoyer le statut toutes les 10 ms, d'où un jeu « presque parfait ». Sans time code, toutes les notes suivantes pouvaient être perdues ou fausses. La v1.1 laisse passer ce message en entier (compteur Sautes) : jamais de note fausse.</p>
+    <p class="read">Une note qui arrive pendant que la précédente est traitée (0,3 à 0,6 ms après chaque message) est perdue : c'est la limite de ce récepteur. La v1 la lisait à partir de son milieu, ce qui donnait parfois un faux statut : toutes les notes suivantes pouvaient alors être perdues ou fausses, jusqu'au prochain statut envoyé par le clavier. Le time code en fait renvoyer un toutes les 10 ms, mais votre clavier n'envoie que l'horloge (120 BPM). La v1.1 laisse passer ce message en entier (compteur Sautes) : jamais de note fausse.</p>
   </article>
 </section>
 
@@ -722,7 +722,7 @@ Octets    58  Erreurs     0  FE     0  F8    53  Sautes     0</pre></div>
       <tr><td>Lire l'octet même pendant le traitement : la ligne regardée toutes les 20 µs au plus</td><td><span class="pill bad">ÉCHEC</span> parfait en simulation, ne marche pas sur le vrai CPC</td><td>—</td></tr>
       <tr><td>Couper l'horloge et le time code sur le clavier maître (menu MIDI « Clock / Sync out »)</td><td>Moins de traitements, donc moins de collisions</td><td>aucun</td></tr>
       <tr><td>Affichage dessiné par le programme lui-même (sans firmware)</td><td>Affichage rapide : moins de messages perdus à la reprise</td><td>moyen</td></tr>
-      <tr><td><span class="pill ok">PROPOSÉ</span> Petit microcontrôleur (Arduino Nano, Pi Pico) entre le module et le CPC : vraie liaison série, filtre l'horloge et le time code, garde les octets en mémoire, le CPC vient les chercher à son rythme (BUSY + une ligne de la prise imprimante)</td><td>Zéro perte quoi que fasse le CPC : tout le processeur libre pour le synthé, et plus aucune contrainte de temps dans son code</td><td>moyen (matériel simple)</td></tr>
+      <tr><td><span class="pill ok">FAIT</span> Un Pro Micro entre le module et le CPC : vraie liaison série, jette l'horloge, garde les notes en mémoire et les donne au rythme du CPC (<span class="mono">docs/montage-pro-micro.html</span>). Essayé sur le vrai CPC le 22 décembre 2026 : ça marche</td><td>Zéro perte quoi que fasse le CPC : tout le processeur libre pour le synthé, et plus aucune contrainte de temps dans son code</td><td>moyen (matériel simple)</td></tr>
       <tr><td>Carte série sur le port d'extension (ACIA 6850, comme les interfaces MIDI d'époque)</td><td>La solution classique</td><td>gros (matériel)</td></tr>
     </tbody>
   </table></div>
