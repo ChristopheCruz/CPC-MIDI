@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPC-MIDI · un teclado MIDI en el Amstrad CPC 6128</title>
+<meta name="description" content="Toca un Amstrad CPC 6128 con un teclado MIDI: un módulo 6N138, un Arduino Pro Micro y unos cables en el puerto de impresora. 24 sonidos chiptune para escuchar, esquemas, tutorial completo, disco y firmware libres.">
+<meta name="theme-color" content="#000080">
+<link rel="canonical" href="https://christophecruz.github.io/CPC-MIDI/es/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://christophecruz.github.io/CPC-MIDI/es/">
+<meta property="og:site_name" content="CPC-MIDI">
+<meta property="og:title" content="CPC-MIDI · un teclado MIDI en el Amstrad CPC 6128">
+<meta property="og:description" content="Toca un Amstrad CPC 6128 con un teclado MIDI: un módulo 6N138, un Arduino Pro Micro y unos cables en el puerto de impresora. 24 sonidos chiptune para escuchar, esquemas, tutorial completo, disco y firmware libres.">
+<meta property="og:image" content="https://christophecruz.github.io/CPC-MIDI/assets/img/og-cpc-midi.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="La imagen de CPC-MIDI: un sol con forma de conector MIDI sale sobre un teclado de piano">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://christophecruz.github.io/CPC-MIDI/">
+<link rel="alternate" hreflang="fr" href="https://christophecruz.github.io/CPC-MIDI/fr/">
+<link rel="alternate" hreflang="es" href="https://christophecruz.github.io/CPC-MIDI/es/">
+<link rel="alternate" hreflang="x-default" href="https://christophecruz.github.io/CPC-MIDI/">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/PressStart2P-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+<script>document.documentElement.className+=" js";</script>
+<script src="../assets/site.js" defer></script>
+<script src="../assets/audio/notes.js" defer></script>
+<script src="../assets/sons.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="site-header">
+<div class="wrap">
+<a class="logo" href="../es/index.html" aria-label="CPC-MIDI, página de inicio">CPC<span>-</span>MIDI</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menú</button>
+<nav aria-label="Principal" class="nav-wrap">
+<ul class="nav" id="nav"><li><a href="#sounds">Escuchar</a></li><li><a href="#how">Cómo funciona</a></li><li><a href="#wiring">Cableado</a></li><li><a href="#screens">Pantallas</a></li><li><a href="#download">Descargar</a></li><li><a href="../es/tutorial.html">Tutorial</a></li><li><a href="#attempts">Intentos</a></li><li><a href="#dev">Desarrollo</a></li></ul>
+</nav>
+<ul class="langs" aria-label="Idioma"><li><a href="../index.html" hreflang="en" lang="en" title="English" aria-label="English">EN</a></li><li><a href="../fr/index.html" hreflang="fr" lang="fr" title="Français" aria-label="Français">FR</a></li><li><span aria-current="true" title="Español">ES</span></li></ul>
+</div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="hero" aria-labelledby="top-title">
+<div class="wrap hero-grid">
+<div>
+<p class="tag">MIDI PARA AMSTRAD CPC 6128</p>
+<h1 id="top-title">CPC-MIDI</h1>
+<p class="lead">Toca tu Amstrad CPC 6128 con un teclado MIDI.</p>
+<p>Un módulo MIDI, un Arduino Pro Micro y unos cables en el puerto de impresora. El CPC toca tus notas en su chip de sonido, con 24 sonidos chiptune y rueda de tono.</p>
+<div class="actions">
+<a class="btn" href="../es/tutorial.html">Constrúyelo<small>tutorial paso a paso</small></a>
+<a class="btn ghost" href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk">Descargar<small>miditest.dsk · v1.2</small></a>
+</div>
+<p class="ready" aria-label='Escribe RUN"MIDITEST y pulsa RETURN'>Ready<br>RUN"MIDITEST<br><span class="cursor" aria-hidden="true"></span></p>
+</div>
+<figure class="crt-fig"><div class="crt"><img src="../assets/img/cpc-midi.png" width="1280" height="800" alt="La imagen de inicio de CPC-MIDI: un sol con forma de conector MIDI sale sobre un teclado de piano" fetchpriority="high" decoding="async"></div></figure>
+</div>
+</section>
+
+<section id="video" aria-labelledby="video-h">
+<div class="wrap">
+<h2 id="video-h">El CPC toca a Grieg</h2>
+<p>«En la gruta del rey de la montaña», una nota a la vez y un sonido por frase, con percusión en los huecos.</p>
+<figure class="crt-fig video"><div class="crt crt-video"><video controls preload="none" playsinline width="1344" height="864" poster="../assets/img/jouer.png" aria-label="Vídeo: MIDITEST toca a Grieg"><source src="../assets/video/cpc-midi.mp4" type="video/mp4"><a href="../assets/video/cpc-midi.mp4">Descargar el vídeo (MP4)</a></video></div><figcaption>Grabado en un CPC simulado que ejecuta el programa real: la imagen viene de su memoria de vídeo, el sonido de los valores enviados al chip.</figcaption></figure>
+</div>
+</section>
+
+<section id="sounds" aria-labelledby="sounds-h">
+<div class="wrap">
+<h2 id="sounds-h">Escucha los 24 sonidos</h2>
+<p>Haz clic en un sonido: MIDITEST toca con él y el piano muestra las teclas. En el CPC, los sonidos se eligen con las flechas o con los programas 1 a 24 de tu teclado.</p>
+<div class="crt juke" id="juke" data-tout="Escuchar todo" data-stop="Parar"><div class="juke-ecran">
+<ol class="juke-liste">
+<li><a class="son" href="../assets/audio/01.mp3" data-n="1" data-quoi="una voz, volumen según la fuerza con la que tocas" data-air="Beethoven, Himno a la alegría"><b>1</b> Cuadrada</a></li>
+<li><a class="son" href="../assets/audio/02.mp3" data-n="2" data-quoi="dos voces, la segunda una octava más arriba" data-air="Rossini, Guillermo Tell"><b>2</b> Octava</a></li>
+<li><a class="son" href="../assets/audio/03.mp3" data-n="3" data-quoi="dos voces un poco desafinadas" data-air="Greensleeves"><b>3</b> Chorus</a></li>
+<li><a class="son" href="../assets/audio/04.mp3" data-n="4" data-quoi="envolvente en diente de sierra, a la altura de la nota" data-air="un bajo, escrito para esta página"><b>4</b> Buzzer</a></li>
+<li><a class="son" href="../assets/audio/05.mp3" data-n="5" data-quoi="envolvente triangular" data-air="Frère Jacques"><b>5</b> Triángulo</a></li>
+<li><a class="son" href="../assets/audio/06.mp3" data-n="6" data-quoi="cuadrada y diente de sierra a la misma altura" data-air="Bach, Tocata y fuga en re menor"><b>6</b> Sync</a></li>
+<li><a class="son" href="../assets/audio/07.mp3" data-n="7" data-quoi="cuadrada que se apaga en 0,8 s" data-air="Bach, primer preludio de El clave bien temperado"><b>7</b> Punteado</a></li>
+<li><a class="son" href="../assets/audio/08.mp3" data-n="8" data-quoi="ruido que se apaga en 0,2 s" data-air="un ritmo, escrito para esta página"><b>8</b> Ruido</a></li>
+<li><a class="son" href="../assets/audio/09.mp3" data-n="9" data-quoi="cuadrada que empieza a temblar a los 0,2 s" data-air="Chaikovski, El lago de los cisnes; la rueda trae la última nota"><b>9</b> Vibrato</a></li>
+<li><a class="son" href="../assets/audio/10.mp3" data-n="10" data-quoi="la nota, y dos repeticiones cada vez más suaves" data-air="Satie, Gymnopédie n.º 1"><b>10</b> Eco</a></li>
+<li><a class="son" href="../assets/audio/11.mp3" data-n="11" data-quoi="cuadrada, y diente de sierra una octava más abajo" data-air="una línea funk, escrita para esta página"><b>11</b> Bajo</a></li>
+<li><a class="son" href="../assets/audio/12.mp3" data-n="12" data-quoi="la nota, su octava y la quinta de encima" data-air="Amazing Grace"><b>12</b> Órgano</a></li>
+<li><a class="son" href="../assets/audio/13.mp3" data-n="13" data-quoi="tres voces desafinadas, volumen que sube y baja con suavidad" data-air="Dvořák, Sinfonía del Nuevo Mundo"><b>13</b> Cuerdas</a></li>
+<li><a class="son" href="../assets/audio/14.mp3" data-n="14" data-quoi="tres parciales que se apagan, primero los agudos" data-air="el carillón de Westminster"><b>14</b> Campana</a></li>
+<li><a class="son" href="../assets/audio/15.mp3" data-n="15" data-quoi="nota, quinta y octava" data-air="Beethoven, Quinta sinfonía"><b>15</b> Quinta</a></li>
+<li><a class="son" href="../assets/audio/16.mp3" data-n="16" data-quoi="un acorde mayor por tecla" data-air="una serie de acordes, escrita para esta página"><b>16</b> Mayor</a></li>
+<li><a class="son" href="../assets/audio/17.mp3" data-n="17" data-quoi="un acorde menor por tecla" data-air="Chopin, Marcha fúnebre"><b>17</b> Menor</a></li>
+<li><a class="son" href="../assets/audio/18.mp3" data-n="18" data-quoi="un acorde mayor desgranado, 46 notas por segundo" data-air="una serie de acordes, escrita para esta página"><b>18</b> Arpegio</a></li>
+<li><a class="son" href="../assets/audio/19.mp3" data-n="19" data-quoi="el mismo en menor" data-air="una serie de acordes, escrita para esta página"><b>19</b> Arp. menor</a></li>
+<li><a class="son" href="../assets/audio/20.mp3" data-n="20" data-quoi="la nota salta sin parar una octava" data-air="un bajo de baile, escrito para esta página"><b>20</b> Arp. octava</a></li>
+<li><a class="son" href="../assets/audio/21.mp3" data-n="21" data-quoi="empieza dos octavas más arriba y baja" data-air="una batalla espacial"><b>21</b> Láser</a></li>
+<li><a class="son" href="../assets/audio/22.mp3" data-n="22" data-quoi="dos notas, la segunda una cuarta más arriba" data-air="un puñado de monedas"><b>22</b> Moneda</a></li>
+<li><a class="son" href="../assets/audio/23.mp3" data-n="23" data-quoi="sube y baja sin fin" data-air="dos notas mantenidas"><b>23</b> Sirena</a></li>
+<li><a class="son" href="../assets/audio/24.mp3" data-n="24" data-quoi="una percusión por tecla, la misma en cada octava" data-air="un ritmo, escrito para esta página"><b>24</b> Batería</a></li>
+</ol>
+<p class="juke-info" id="juke-info" role="status">Elige un sonido.</p>
+<div class="juke-piano" id="juke-piano" aria-hidden="true"></div>
+</div></div>
+<p class="note">Sonidos calculados a partir de lo que MIDITEST envía al chip, en un CPC simulado. Un CPC real puede sonar algo distinto. Melodías de dominio público, o escritas para esta página.</p>
+</div>
+</section>
+
+<section id="how" aria-labelledby="how-h">
+<div class="wrap">
+<h2 id="how-h">El viaje de una nota</h2>
+<ul class="grid">
+<li class="card"><h3>1. El teclado</h3><p>Envía las notas por su salida MIDI OUT, mezcladas con su reloj: 48 pulsos por segundo a 120 BPM.</p></li>
+<li class="card"><h3>2. El módulo</h3><p>Su optoacoplador 6N138 aísla el teclado del resto y devuelve la señal a 0 / 5 V.</p></li>
+<li class="card"><h3>3. El Pro Micro</h3><p>Escucha sin parar nunca, descarta el reloj, guarda las notas y las envía de una en una.</p></li>
+<li class="card"><h3>4. El CPC</h3><p>El programa MIDITEST lee las notas en el puerto de impresora y las toca en el AY-3-8912.</p></li>
+</ul>
+<p class="vu"><strong>Probado en un CPC 6128 real</strong> el 22 de diciembre de 2026: 7.294 mensajes recibidos del teclado, ninguno perdido por el Pro Micro.</p>
+<h3>¿Por qué un Pro Micro?</h3>
+<p>El CPC no tiene puerto serie: MIDITEST lee la señal bit a bit, uno cada 32 microsegundos. Mientras toca una nota deja de escuchar, y lo que llega en ese momento se pierde. El Pro Micro escucha siempre.</p>
+<ul class="grid">
+<li class="card"><span class="chiffre">0 de 36.472</span><p>mensajes perdidos en simulación: tocando muy rápido, con la rueda y cambiando de sonido.</p></li>
+<li class="card"><span class="chiffre">5 al 17 %</span><p>perdidos tocando lo mismo si el módulo va directo al CPC, sin Pro Micro.</p></li>
+<li class="card"><span class="chiffre">3 ms</span><p>de retraso por nota, 9 ms en la primera tras un segundo de silencio.</p></li>
+</ul>
+</div>
+</section>
+
+<section id="wiring" aria-labelledby="wiring-h">
+<div class="wrap">
+<h2 id="wiring-h">El cableado</h2>
+<figure><div class="fig" tabindex="0" role="region" aria-label="Esquema de cableado, desplazable">
+<svg role="img" aria-label="Cableado: el módulo MIDI recibe 5 V y masa del Pro Micro, su RX va a RXI; TXO del Pro Micro va con 470 ohmios al pin 11 (BUSY) del puerto de impresora del CPC; las masas son comunes; STROBE, pin 1, irá más tarde al pin 2" viewBox="0 0 760 492">
+<defs><marker id="fl-cablage" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0H2V1H4V2H6V3H8V5H6V6H4V7H2V8H0z" fill="context-stroke"/></marker></defs>
+<text x="24" y="28" class="n">TECLADO MIDI</text>
+<rect x="24" y="42" width="196" height="74" class="coque"/>
+<rect x="31" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="44" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="57" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="70" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="83" y="64" width="12" height="46" fill="#00ffff"/>
+<rect x="96" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="109" y="64" width="12" height="46" fill="#ffff00"/>
+<rect x="122" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="135" y="64" width="12" height="46" fill="#ff8080"/>
+<rect x="148" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="161" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="174" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="187" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="200" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="39" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="52" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="78" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="91" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="104" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="130" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="143" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="169" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="182" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="195" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="32" y="49" width="8" height="8" fill="#ff8080"/><rect x="46" y="49" width="8" height="8" fill="#ffff00"/>
+<path d="M84 116V262" class="gaine"/>
+<text x="98" y="150">cable MIDI</text><text x="98" y="168" class="d">OUT a IN</text>
+<text x="98" y="206" class="n">MÓDULO 6N138</text>
+<rect x="24" y="218" width="190" height="184" class="pcb"/>
+<circle cx="84" cy="304" r="43" class="puce rond"/>
+<rect x="54" y="300" width="8" height="8" fill="#ffff00"/>
+<rect x="61" y="281" width="8" height="8" fill="#ffff00"/>
+<rect x="80" y="273" width="8" height="8" fill="#ffff00"/>
+<rect x="99" y="281" width="8" height="8" fill="#ffff00"/>
+<rect x="106" y="300" width="8" height="8" fill="#ffff00"/>
+<rect x="78" y="340" width="12" height="8" fill="#6a6ae8"/>
+<text x="84" y="378" text-anchor="middle">MIDI IN</text>
+<rect x="132" y="234" width="48" height="30" class="puce"/><text x="156" y="254" text-anchor="middle" class="s">6N138</text>
+<rect x="208" y="282" width="12" height="12" class="pin"/>
+<text x="201" y="293" text-anchor="end">VCC</text>
+<rect x="208" y="308" width="12" height="12" class="pin"/>
+<text x="201" y="319" text-anchor="end">GND</text>
+<rect x="208" y="334" width="12" height="12" class="pin"/>
+<text x="201" y="345" text-anchor="end">RX</text>
+<rect x="208" y="360" width="12" height="12" class="pin off"/>
+<text x="201" y="371" text-anchor="end" class="off">TX</text>
+<text x="391" y="28" text-anchor="middle" class="n">PRO MICRO 5 V</text>
+<rect x="330" y="56" width="122" height="336" class="pcb"/>
+<rect x="370" y="380" width="42" height="28" fill="#c8c8dc" stroke="#8a8a9a" stroke-width="2"/>
+<rect x="363" y="172" width="56" height="54" class="puce"/><text x="391" y="204" text-anchor="middle">32U4</text>
+<rect x="324" y="74" width="12" height="12" class="pin off"/>
+<text x="343" y="85" text-anchor="start" class="off">10</text>
+<rect x="446" y="74" width="12" height="12" class="pin off"/>
+<text x="439" y="85" text-anchor="end" class="off">9</text>
+<rect x="324" y="100" width="12" height="12" class="pin off"/>
+<text x="343" y="111" text-anchor="start" class="off">16</text>
+<rect x="446" y="100" width="12" height="12" class="pin off"/>
+<text x="439" y="111" text-anchor="end" class="off">8</text>
+<rect x="324" y="126" width="12" height="12" class="pin off"/>
+<text x="343" y="137" text-anchor="start" class="off">14</text>
+<rect x="446" y="126" width="12" height="12" class="pin off"/>
+<text x="439" y="137" text-anchor="end" class="off">7</text>
+<rect x="324" y="152" width="12" height="12" class="pin off"/>
+<text x="343" y="163" text-anchor="start" class="off">15</text>
+<rect x="446" y="152" width="12" height="12" class="pin off"/>
+<text x="439" y="163" text-anchor="end" class="off">6</text>
+<rect x="324" y="178" width="12" height="12" class="pin off"/>
+<text x="343" y="189" text-anchor="start" class="off">A0</text>
+<rect x="446" y="178" width="12" height="12" class="pin off"/>
+<text x="439" y="189" text-anchor="end" class="off">5</text>
+<rect x="324" y="204" width="12" height="12" class="pin off"/>
+<text x="343" y="215" text-anchor="start" class="off">A1</text>
+<rect x="446" y="204" width="12" height="12" class="pin off"/>
+<text x="439" y="215" text-anchor="end" class="off">4</text>
+<rect x="324" y="230" width="12" height="12" class="pin off"/>
+<text x="343" y="241" text-anchor="start" class="off">A2</text>
+<rect x="446" y="230" width="12" height="12" class="pin off"/>
+<text x="439" y="241" text-anchor="end" class="off">3</text>
+<rect x="324" y="256" width="12" height="12" class="pin off"/>
+<text x="343" y="267" text-anchor="start" class="off">A3</text>
+<rect x="446" y="256" width="12" height="12" class="pin"/>
+<text x="439" y="267" text-anchor="end">2</text>
+<rect x="324" y="282" width="12" height="12" class="pin"/>
+<text x="343" y="293" text-anchor="start">VCC</text>
+<rect x="446" y="282" width="12" height="12" class="pin"/>
+<text x="439" y="293" text-anchor="end">GND</text>
+<rect x="324" y="308" width="12" height="12" class="pin off"/>
+<text x="343" y="319" text-anchor="start" class="off">RST</text>
+<rect x="446" y="308" width="12" height="12" class="pin off"/>
+<text x="439" y="319" text-anchor="end" class="off">GND</text>
+<rect x="324" y="334" width="12" height="12" class="pin"/>
+<text x="343" y="345" text-anchor="start">GND</text>
+<rect x="446" y="334" width="12" height="12" class="pin"/>
+<text x="439" y="345" text-anchor="end">RXI</text>
+<rect x="324" y="360" width="12" height="12" class="pin off"/>
+<text x="343" y="371" text-anchor="start" class="off">RAW</text>
+<rect x="446" y="360" width="12" height="12" class="pin"/>
+<text x="439" y="371" text-anchor="end">TXO</text>
+<path d="M391 408V436" class="gaine"/>
+<rect x="322" y="436" width="138" height="40" class="coque"/><text x="391" y="461" text-anchor="middle">cargador USB</text>
+<text x="736" y="28" text-anchor="end" class="n">CPC 6128</text>
+<rect x="548" y="42" width="188" height="86" class="coque"/>
+<rect x="554" y="47" width="176" height="6" fill="#1c1c26"/><rect x="556" y="48" width="34" height="4" fill="#ececff"/><rect x="592" y="48" width="6" height="4" fill="#ff4040"/><rect x="599" y="48" width="6" height="4" fill="#40ff80"/><rect x="606" y="48" width="6" height="4" fill="#4080ff"/>
+<rect x="556" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="566" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="556" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="566" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="556" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="566" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="556" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="566" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="586" y="108" width="62" height="10" fill="#8a8a9e"/>
+<rect x="680" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="714" y="58" width="16" height="62" fill="#1c1c26"/><rect x="719" y="62" width="4" height="44" fill="#00002c"/><rect x="725" y="110" width="4" height="6" fill="#ff4040"/>
+<path d="M668 128V218" stroke="#8a8a9a" stroke-width="40"/>
+<path d="M654 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<path d="M661 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<path d="M668 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<path d="M675 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<path d="M682 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<rect x="600" y="218" width="136" height="184" class="puce"/>
+<rect x="594" y="256" width="12" height="12" class="pin off"/>
+<text x="613" y="267" class="off">1 STROBE</text>
+<rect x="594" y="282" width="12" height="12" class="pin"/>
+<text x="613" y="293">19-26 masa</text>
+<rect x="594" y="360" width="12" height="12" class="pin"/>
+<text x="613" y="371">11 BUSY</text>
+<text x="668" y="324" text-anchor="middle" class="d">puerto impresora</text><text x="668" y="342" text-anchor="middle" class="d">34 contactos</text>
+<path d="M324 288H221" class="halo"/>
+<path d="M324 288H221" class="fil v5" marker-end="url(#fl-cablage)"/>
+<path d="M324 340H276V314H221" class="halo"/>
+<path d="M324 340H276V314H221" class="fil gnd"/>
+<path d="M220 340H250V353H476V340H459" class="halo"/>
+<path d="M331 353H451" class="halo p"/>
+<path d="M220 340H250V353H476V340H459" class="fil rx" marker-end="url(#fl-cablage)"/>
+<path d="M458 288H594" class="halo"/>
+<path d="M458 288H594" class="fil gnd"/>
+<path d="M458 366H593" class="halo"/>
+<path d="M458 366H593" class="fil tx" marker-end="url(#fl-cablage)"/>
+<path d="M594 262H459" class="halo"/>
+<path d="M594 262H459" class="fil st" marker-end="url(#fl-cablage)"/>
+<text x="272" y="278" text-anchor="middle" class="tv5">5 V</text>
+<text x="272" y="376" text-anchor="middle" class="trx">notas del</text><text x="272" y="393" text-anchor="middle" class="trx">teclado</text>
+<rect x="500" y="253" width="54" height="18" fill="#e8d2a0"/>
+<rect x="510" y="253" width="6" height="18" fill="#e0b800"/>
+<rect x="521" y="253" width="6" height="18" fill="#8020c0"/>
+<rect x="532" y="253" width="6" height="18" fill="#7b3f14"/>
+<text x="527" y="247" text-anchor="middle" class="tst">470 Ω</text>
+<rect x="500" y="357" width="54" height="18" fill="#e8d2a0"/>
+<rect x="510" y="357" width="6" height="18" fill="#e0b800"/>
+<rect x="521" y="357" width="6" height="18" fill="#8020c0"/>
+<rect x="532" y="357" width="6" height="18" fill="#7b3f14"/>
+<text x="527" y="351" text-anchor="middle" class="ttx">470 Ω</text>
+<text x="527" y="394" text-anchor="middle" class="ttx">notas limpias</text>
+<text x="527" y="226" text-anchor="middle" class="d">para más tarde</text>
+</svg>
+</div><figcaption>Placas vistas desde arriba, con el USB del Pro Micro abajo: TXO y RAW son los más cercanos. Fíate de los nombres impresos, el orden de los pines del módulo cambia de un modelo a otro.</figcaption></figure>
+<ul>
+<li>Un módulo MIDI <strong>6N138</strong>, un <strong>Pro Micro de 5 V / 16 MHz</strong>, una resistencia de 470 Ω y un conector para el puerto de impresora del CPC.</li>
+<li>El CPC ni se abre ni se modifica.</li>
+<li>El cable STROBE es opcional: servirá para el futuro sintetizador.</li>
+</ul>
+<div class="actions"><a class="btn" href="../es/tutorial.html">Seguir el tutorial<small>piezas, cableado, pruebas, averías</small></a></div>
+</div>
+</section>
+
+<section id="screens" aria-labelledby="screens-h">
+<div class="wrap">
+<h2 id="screens-h">Las pantallas de MIDITEST</h2>
+<p>Cuatro pruebas, de la señal en bruto hasta tocar. Las pantallas del programa están en francés.</p>
+<div class="gallery">
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/menu.png" width="1344" height="864" alt="El menú de MIDITEST v1.2: la imagen del proyecto y las cuatro pruebas" loading="lazy" decoding="async"></div><figcaption><strong>El menú</strong><kbd>1</kbd> a <kbd>4</kbd> inician una prueba, <kbd>E</kbd> cambia la entrada: BUSY o casete.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/jouer.png" width="1344" height="864" alt="La prueba JOUER: la lista de los 24 sonidos, la última nota, la rueda de tono, un teclado de piano y las teclas pulsadas" loading="lazy" decoding="async"></div><figcaption><strong>4 · JOUER (tocar)</strong>24 sonidos, la rueda de tono y las teclas que mantienes.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/sonde.png" width="1344" height="864" alt="La prueba SONDE: 84 flancos en BUSY, ninguno en el casete" loading="lazy" decoding="async"></div><figcaption><strong>1 · SONDE (sonda)</strong>¿Llega la señal? Se cuentan los cambios 0 / 1 en las dos entradas.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/capture.png" width="1344" height="864" alt="La prueba CAPTURE: 12 bytes decodificados en BUSY, impulsos de 32 microsegundos, veredicto OK" loading="lazy" decoding="async"></div><figcaption><strong>2 · CAPTURE (captura)</strong>¿Está limpia? 205 ms grabados, decodificados y con veredicto.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/trace.png" width="1344" height="864" alt="El trazado de la señal: un acorde de ocho notas en la línea BUSY" loading="lazy" decoding="async"></div><figcaption><strong>2 · CAPTURE, tecla T</strong>La señal, dibujada bit a bit: aquí un acorde de ocho notas.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/reception.png" width="1344" height="864" alt="La prueba RECEPTION: notas, modulación, rueda de tono y programa en texto claro" loading="lazy" decoding="async"></div><figcaption><strong>3 · RECEPTION (recepción)</strong>¿Qué dice el teclado? Cada mensaje MIDI en texto claro.</figcaption></figure>
+</div>
+</div>
+</section>
+
+<section id="download" aria-labelledby="download-h">
+<div class="wrap">
+<h2 id="download-h">Descargar</h2>
+<div class="table-wrap fichiers"><table>
+<thead><tr><th scope="col">Archivo</th><th scope="col">Para qué sirve</th></tr></thead>
+<tbody>
+<tr><td data-label="Archivo" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk">miditest.dsk</a></strong></td><td data-label="Para qué sirve" class="wrapok">El disco del CPC: MIDITEST v1.2 y su imagen de inicio. Para un Gotek, un disco real o un emulador.</td></tr>
+<tr><td data-label="Archivo" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.zip">promicro-v1.1.zip</a></strong></td><td data-label="Para qué sirve" class="wrapok">El programa del Pro Micro, para abrirlo en el IDE de Arduino.</td></tr>
+<tr><td data-label="Archivo" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.hex">promicro-v1.1.hex</a></strong></td><td data-label="Para qué sirve" class="wrapok">El mismo, ya compilado, para arduino-cli.</td></tr>
+</tbody></table></div>
+<p>Las notas de versión y los archivos anteriores están en la página de <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases">releases</a>. El firmware no ha cambiado desde la v1.1.</p>
+</div>
+</section>
+
+<section id="attempts" aria-labelledby="attempts-h">
+<div class="wrap">
+<h2 id="attempts-h">Seis intentos para lograrlo</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Fecha</th><th scope="col">Intento</th><th scope="col">Resultado</th><th scope="col">Lo aprendido</th></tr></thead>
+<tbody>
+<tr><td data-label="Fecha" class="wrapok"><strong>24 nov.</strong></td><td data-label="Intento" class="wrapok">El módulo directamente en el CPC, por la toma de casete o BUSY; todo decodificado por software</td><td data-label="Resultado" class="wrapok"><span class="verdict non">Pierde notas</span></td><td data-label="Lo aprendido" class="wrapok"><a href="#cassette">El casete</a> no funciona, BUSY sí. Mostrar un mensaje deja sordo al CPC de 10 a 60 ms.</td></tr>
+<tr><td data-label="Fecha" class="wrapok"><strong>25 nov.</strong></td><td data-label="Intento" class="wrapok">Solo decodificar y tocar, dibujar tras 1 s de silencio</td><td data-label="Resultado" class="wrapok"><span class="verdict moyen">Casi perfecto</span></td><td data-label="Lo aprendido" class="wrapok">Ya solo falla al tocar muy rápido.</td></tr>
+<tr><td data-label="Fecha" class="wrapok"><strong>25 nov.</strong></td><td data-label="Intento" class="wrapok">8 sonidos chiptune, dibujando mientras se toca</td><td data-label="Resultado" class="wrapok"><span class="verdict non">Errores</span></td><td data-label="Lo aprendido" class="wrapok">Un byte leído a medias da un estado falso; y cada texto del firmware reactiva las interrupciones.</td></tr>
+<tr><td data-label="Fecha" class="wrapok"><strong>25 nov.</strong></td><td data-label="Intento" class="wrapok">Leer los bytes incluso durante el proceso, todo por software</td><td data-label="Resultado" class="wrapok"><span class="verdict non">Fallo</span></td><td data-label="Lo aprendido" class="wrapok">Perfecto en simulación, no en el CPC real: la simulación no basta.</td></tr>
+<tr><td data-label="Fecha" class="wrapok"><strong>25 nov.</strong></td><td data-label="Intento" class="wrapok">MIDITEST v1.1: de vuelta al receptor que funcionaba, con los sonidos</td><td data-label="Resultado" class="wrapok"><span class="verdict moyen">Limitado</span></td><td data-label="Lo aprendido" class="wrapok">Conectado directamente, pierde del 5 al 15 % de los mensajes al tocar denso (simulación).</td></tr>
+<tr><td data-label="Fecha" class="wrapok"><strong>22 dic.</strong></td><td data-label="Intento" class="wrapok">Un Pro Micro entre el módulo y el CPC</td><td data-label="Resultado" class="wrapok"><span class="verdict oui">Funciona</span></td><td data-label="Lo aprendido" class="wrapok">7.294 mensajes recibidos del teclado, ninguno perdido por el Pro Micro.</td></tr>
+</tbody></table></div>
+<p>Los detalles, con el código y el disco de cada etapa: <a href="https://github.com/ChristopheCruz/CPC-MIDI/blob/main/docs/experiences.md">el cuaderno de experimentos</a> (en francés).</p>
+<h3 id="cassette">El montaje por casete, como recuerdo</h3>
+<div class="callout non"><p><strong>Este montaje no funciona.</strong> Se conserva entre las pruebas: no lo construyas para tocar.</p></div>
+<figure><div class="fig" tabindex="0" role="region" aria-label="Esquema del montaje por casete, desplazable">
+<svg role="img" aria-label="Montaje por casete, que no funciona: el RX del módulo va con 4,7 kilohmios al pin 4 (DATA IN) de la toma TAPE del CPC, la masa al pin 2" viewBox="0 0 760 470">
+<defs><marker id="fl-cassette" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0H2V1H4V2H6V3H8V5H6V6H4V7H2V8H0z" fill="context-stroke"/></marker></defs>
+<text x="24" y="28" class="n">TECLADO MIDI</text>
+<rect x="24" y="42" width="196" height="74" class="coque"/>
+<rect x="31" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="44" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="57" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="70" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="83" y="64" width="12" height="46" fill="#00ffff"/>
+<rect x="96" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="109" y="64" width="12" height="46" fill="#ffff00"/>
+<rect x="122" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="135" y="64" width="12" height="46" fill="#ff8080"/>
+<rect x="148" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="161" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="174" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="187" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="200" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="39" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="52" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="78" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="91" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="104" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="130" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="143" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="169" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="182" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="195" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="32" y="49" width="8" height="8" fill="#ff8080"/><rect x="46" y="49" width="8" height="8" fill="#ffff00"/>
+<path d="M84 116V262" class="gaine"/>
+<text x="98" y="150">cable MIDI</text><text x="98" y="168" class="d">OUT a IN</text>
+<text x="98" y="206" class="n">MÓDULO 6N138</text>
+<rect x="24" y="218" width="190" height="184" class="pcb"/>
+<circle cx="84" cy="304" r="43" class="puce rond"/>
+<rect x="54" y="300" width="8" height="8" fill="#ffff00"/>
+<rect x="61" y="281" width="8" height="8" fill="#ffff00"/>
+<rect x="80" y="273" width="8" height="8" fill="#ffff00"/>
+<rect x="99" y="281" width="8" height="8" fill="#ffff00"/>
+<rect x="106" y="300" width="8" height="8" fill="#ffff00"/>
+<rect x="78" y="340" width="12" height="8" fill="#6a6ae8"/>
+<text x="84" y="378" text-anchor="middle">MIDI IN</text>
+<rect x="132" y="234" width="48" height="30" class="puce"/><text x="156" y="254" text-anchor="middle" class="s">6N138</text>
+<rect x="208" y="282" width="12" height="12" class="pin"/>
+<text x="201" y="293" text-anchor="end">VCC</text>
+<rect x="208" y="308" width="12" height="12" class="pin"/>
+<text x="201" y="319" text-anchor="end">GND</text>
+<rect x="208" y="334" width="12" height="12" class="pin"/>
+<text x="201" y="345" text-anchor="end">RX</text>
+<rect x="208" y="360" width="12" height="12" class="pin off"/>
+<text x="201" y="371" text-anchor="end" class="off">TX</text>
+<text x="736" y="28" text-anchor="end" class="n">CPC 6128</text>
+<rect x="548" y="42" width="188" height="86" class="coque"/>
+<rect x="554" y="47" width="176" height="6" fill="#1c1c26"/><rect x="556" y="48" width="34" height="4" fill="#ececff"/><rect x="592" y="48" width="6" height="4" fill="#ff4040"/><rect x="599" y="48" width="6" height="4" fill="#40ff80"/><rect x="606" y="48" width="6" height="4" fill="#4080ff"/>
+<rect x="556" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="566" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="556" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="566" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="556" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="566" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="556" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="566" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="586" y="108" width="62" height="10" fill="#8a8a9e"/>
+<rect x="680" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="714" y="58" width="16" height="62" fill="#1c1c26"/><rect x="719" y="62" width="4" height="44" fill="#00002c"/><rect x="725" y="110" width="4" height="6" fill="#ff4040"/>
+<path d="M668 128V218" class="gaine"/>
+<rect x="600" y="218" width="136" height="184" class="puce"/>
+<circle cx="668" cy="252" r="25" class="puce rond"/>
+<rect x="649" y="249" width="6" height="6" fill="#9a9af0"/>
+<rect x="655" y="238" width="6" height="6" fill="#9a9af0"/>
+<rect x="665" y="233" width="6" height="6" fill="#9a9af0"/>
+<rect x="675" y="238" width="6" height="6" fill="#9a9af0"/>
+<rect x="681" y="249" width="6" height="6" fill="#9a9af0"/>
+<rect x="664" y="272" width="8" height="5" fill="#6a6ae8"/>
+<rect x="594" y="308" width="12" height="12" class="pin"/>
+<text x="613" y="319">2 masa</text>
+<rect x="594" y="334" width="12" height="12" class="pin"/>
+<text x="613" y="345">4 DATA IN</text>
+<text x="668" y="372" text-anchor="middle" class="d">toma TAPE</text>
+<text x="668" y="390" text-anchor="middle" class="d">(casete)</text>
+<rect x="314" y="84" width="150" height="44" class="coque"/>
+<text x="389" y="111" text-anchor="middle">cargador USB</text>
+<path d="M352 128V288H221" class="halo"/>
+<path d="M352 128V288H221" class="fil v5" marker-end="url(#fl-cassette)"/>
+<text x="290" y="278" text-anchor="middle" class="tv5">5 V</text>
+<path d="M426 128V314" class="halo"/>
+<path d="M220 314H594" class="halo"/>
+<path d="M426 128V314" class="fil gnd"/>
+<path d="M220 314H594" class="fil gnd"/>
+<rect x="420" y="308" width="12" height="12" fill="#fff"/>
+<text x="438" y="222">masa</text>
+<path d="M220 340H594" class="halo"/>
+<path d="M220 340H593" class="fil rx" marker-end="url(#fl-cassette)"/>
+<rect x="300" y="331" width="54" height="18" fill="#e8d2a0"/>
+<rect x="310" y="331" width="6" height="18" fill="#e0b800"/>
+<rect x="321" y="331" width="6" height="18" fill="#8020c0"/>
+<rect x="332" y="331" width="6" height="18" fill="#d02020"/>
+<text x="327" y="371" text-anchor="middle" class="trx">4,7 kΩ</text>
+<path d="M466 322h7v7h-7zM494 322h7v7h-7zM473 329h7v7h-7zM487 329h7v7h-7zM480 336h7v7h-7zM480 336h7v7h-7zM487 343h7v7h-7zM473 343h7v7h-7zM494 350h7v7h-7zM466 350h7v7h-7z" fill="#00004e" stroke="#00004e" stroke-width="6"/>
+<path d="M466 322h7v7h-7zM494 322h7v7h-7zM473 329h7v7h-7zM487 329h7v7h-7zM480 336h7v7h-7zM480 336h7v7h-7zM487 343h7v7h-7zM473 343h7v7h-7zM494 350h7v7h-7zM466 350h7v7h-7z" fill="#ff5050"/>
+<rect x="250" y="410" width="306" height="50" fill="#5a0016" stroke="#ff5050" stroke-width="3"/>
+<text x="403" y="431" text-anchor="middle" class="n" style="fill:#ff9a9a">NO FUNCIONA</text>
+<text x="403" y="450" text-anchor="middle">conservado entre las pruebas</text>
+</svg>
+</div><figcaption>El montaje por casete, tal como se probó en noviembre.</figcaption></figure>
+<p>La toma TAPE del CPC está hecha para el sonido de un magnetófono. En el CPC real las notas no pasan bien por ella, mientras que la misma señal sí pasa por BUSY. MIDITEST todavía puede escucharla: <kbd>E</kbd> en el menú elige esta entrada, y las pruebas SONDE y CAPTURE muestran siempre las dos juntas.</p>
+</div>
+</section>
+
+<section id="dev" aria-labelledby="dev-h">
+<div class="wrap">
+<h2 id="dev-h">Para desarrolladores</h2>
+<p>El programa del CPC está escrito en ensamblador Z80 (<a href="https://github.com/EdouardBERGE/rasm">rasm</a>), el del Pro Micro para el IDE de Arduino. Las 77 pruebas se ejecutan en un PC, en un CPC simulado conectado al programa real del Pro Micro.</p>
+<pre>git clone https://github.com/ChristopheCruz/CPC-MIDI
+RASM=/ruta/rasm ./build.sh        # el disco (build.bat en Windows)
+pip install z80
+python tools/test_miditest.py       # MIDITEST en un CPC simulado
+python tools/test_promicro.py       # el firmware y toda la cadena
+python tools/test_loader.py         # la pantalla de inicio</pre>
+<h3>Lo que viene</h3>
+<p>Un <strong>sintetizador chiptune</strong> para el CPC, tocado desde el teclado MIDI. Con el cable STROBE, el CPC vendrá a buscar las notas cuando esté listo y dedicará todo su tiempo al sonido.</p>
+</div>
+</section>
+
+<section id="thanks" aria-labelledby="thanks-h">
+<div class="wrap">
+<h2 id="thanks-h">Agradecimientos</h2>
+<div class="thanks">
+<div><h3>Fuentes</h3>
+<ul>
+<li><a href="https://learn.sparkfun.com/tutorials/pro-micro--fio-v3-hookup-guide/hardware-overview-pro-micro">Guía SparkFun del Pro Micro</a></li>
+<li><a href="https://www.cpcwiki.eu/index.php/Connector:Printer_port">CPCWiki, puerto de impresora</a></li>
+</ul>
+</div>
+<div><h3>Herramientas</h3>
+<ul>
+<li><a href="https://github.com/EdouardBERGE/rasm">rasm</a>, el ensamblador Z80</li>
+<li><a href="https://github.com/ColinPitrat/caprice32">Caprice32</a>, el emulador de las pruebas</li>
+<li>Tipografías Press Start 2P y VT323, licencia OFL</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>Hecho con <span class="heart" aria-label="amor">♥</span> para el CPC · <a href="https://github.com/ChristopheCruz/CPC-MIDI">CPC-MIDI en GitHub</a> · <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest">Última release</a> · mira también <a href="https://seq16.slr-ai.com/es/">SEQ-16</a>, el secuenciador chiptune, y <a href="https://github.com/ChristopheCruz/CPC-DISK">CPC DISK</a>, el editor de discos.</p>
+<p>CPC-MIDI se publica bajo <a href="https://github.com/ChristopheCruz/CPC-MIDI/blob/main/LICENSE">licencia MIT</a>. Amstrad, Schneider, CPC y Arduino son marcas de sus respectivos propietarios. CPC-MIDI es un proyecto independiente.</p>
+</div>
+</footer>
+</body>
+</html>

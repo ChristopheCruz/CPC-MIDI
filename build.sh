@@ -13,5 +13,5 @@ $RASM src/miditest.asm -fq -o build/miditest -s -sq     # (-fq : textes en UTF-8
 test -f build/miditest.dsk
 $RASM src/loader.asm                     # build/loader.bin
 $PYTHON tools/gen_screen.py --disk       # le chargeur et l'écran sur la disquette
-cp promicro/promicro.ino docs/promicro.txt   # affiché par le tutoriel
+$PYTHON tools/gen_site.py                # les pages du site (docs/)
 echo "OK : build/miditest.dsk"

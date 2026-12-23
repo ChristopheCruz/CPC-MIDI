@@ -1,109 +1,140 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tutoriel CPC-MIDI</title>
-<meta name="claude:search" content="Tutoriel complet pour jouer sur un Amstrad CPC 6128 avec un clavier MIDI, grâce à un module 6N138 et un Arduino Pro Micro branchés sur la prise imprimante. On y suit le matériel, la programmation, le câblage, la disquette MIDITEST, les essais, les pannes et l'histoire des expériences. Page bleu nuit, jaune et cyan aux polices pixel, dans le style de l'écran du CPC.">
-<meta name="description" content="Jouer sur un Amstrad CPC 6128 avec un clavier MIDI : module 6N138, Pro Micro sur la prise imprimante, disquette MIDITEST. Tutoriel complet, schémas, firmware et disquette.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPC-MIDI · a MIDI keyboard on the Amstrad CPC 6128</title>
+<meta name="description" content="Play an Amstrad CPC 6128 from a MIDI keyboard: a 6N138 module, an Arduino Pro Micro and a few wires on the printer port. 24 chiptune sounds to hear, diagrams, a full tutorial, free disk image and firmware.">
 <meta name="theme-color" content="#000080">
-<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="canonical" href="https://christophecruz.github.io/CPC-MIDI/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://christophecruz.github.io/CPC-MIDI/">
+<meta property="og:site_name" content="CPC-MIDI">
+<meta property="og:title" content="CPC-MIDI · a MIDI keyboard on the Amstrad CPC 6128">
+<meta property="og:description" content="Play an Amstrad CPC 6128 from a MIDI keyboard: a 6N138 module, an Arduino Pro Micro and a few wires on the printer port. 24 chiptune sounds to hear, diagrams, a full tutorial, free disk image and firmware.">
+<meta property="og:image" content="https://christophecruz.github.io/CPC-MIDI/assets/img/og-cpc-midi.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The CPC-MIDI picture: a sun shaped like a MIDI socket rises over a piano keyboard">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://christophecruz.github.io/CPC-MIDI/">
+<link rel="alternate" hreflang="fr" href="https://christophecruz.github.io/CPC-MIDI/fr/">
+<link rel="alternate" hreflang="es" href="https://christophecruz.github.io/CPC-MIDI/es/">
+<link rel="alternate" hreflang="x-default" href="https://christophecruz.github.io/CPC-MIDI/">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/PressStart2P-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <script>document.documentElement.className+=" js";</script>
 <script src="assets/site.js" defer></script>
+<script src="assets/audio/notes.js" defer></script>
+<script src="assets/sons.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Aller au contenu</a>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="wrap">
-<a class="logo" href="#main" aria-label="CPC-MIDI, haut de page">CPC<span>-</span>MIDI</a>
+<a class="logo" href="index.html" aria-label="CPC-MIDI, home page">CPC<span>-</span>MIDI</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav aria-label="Principale" class="nav-wrap">
-<ul class="nav" id="nav"><li><a href="#materiel">Matériel</a></li><li><a href="#programmer">Programmer</a></li><li><a href="#cabler">Câbler</a></li><li><a href="#disquette">Disquette</a></li><li><a href="#essai">Essayer</a></li><li><a href="#jouer">Jouer</a></li><li><a href="#pannes">Pannes</a></li><li><a href="#principe">Principe</a></li><li><a href="#experiences">Expériences</a></li><li><a href="#programme">Programme</a></li></ul>
+<nav aria-label="Main" class="nav-wrap">
+<ul class="nav" id="nav"><li><a href="#sounds">Listen</a></li><li><a href="#how">How it works</a></li><li><a href="#wiring">Wiring</a></li><li><a href="#screens">Screens</a></li><li><a href="#download">Download</a></li><li><a href="tutorial.html">Tutorial</a></li><li><a href="#attempts">Attempts</a></li><li><a href="#dev">Developers</a></li></ul>
 </nav>
+<ul class="langs" aria-label="Language"><li><span aria-current="true" title="English">EN</span></li><li><a href="fr/index.html" hreflang="fr" lang="fr" title="Français" aria-label="Français">FR</a></li><li><a href="es/index.html" hreflang="es" lang="es" title="Español" aria-label="Español">ES</a></li></ul>
 </div>
 </header>
 <main id="main" tabindex="-1">
 
-<section class="hero" aria-labelledby="titre">
+<section class="hero" aria-labelledby="top-title">
 <div class="wrap hero-grid">
 <div>
-<p class="tag">TUTORIEL · AMSTRAD CPC 6128</p>
-<h1 id="titre">CPC-MIDI</h1>
-<p class="lead">Joue sur ton Amstrad CPC 6128 avec un clavier MIDI.</p>
-<p>Un module MIDI, un Pro Micro, une résistance et quelques fils. Le Pro Micro reçoit les notes, jette l’horloge, et les donne au CPC au rythme où il peut les jouer, avec 24 sons chiptune sur sa puce sonore.</p>
+<p class="tag">MIDI FOR THE AMSTRAD CPC 6128</p>
+<h1 id="top-title">CPC-MIDI</h1>
+<p class="lead">Play your Amstrad CPC 6128 from a MIDI keyboard.</p>
+<p>A MIDI module, an Arduino Pro Micro and a few wires on the printer port. The CPC plays your notes on its sound chip, with 24 chiptune sounds and pitch bend.</p>
 <div class="actions">
-<a class="btn" href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk">La disquette<small>miditest.dsk</small></a>
-<a class="btn ghost" href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.zip">Le firmware<small>promicro-v1.1.zip</small></a>
+<a class="btn" href="tutorial.html">Build it<small>step-by-step tutorial</small></a>
+<a class="btn ghost" href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk">Download<small>miditest.dsk · v1.2</small></a>
 </div>
-<p class="ready" aria-label='Tape RUN"MIDITEST puis RETURN'>Ready<br>RUN"MIDITEST<br><span class="cursor" aria-hidden="true"></span></p>
+<p class="ready" aria-label='Type RUN"MIDITEST then RETURN'>Ready<br>RUN"MIDITEST<br><span class="cursor" aria-hidden="true"></span></p>
 </div>
-<figure class="crt-fig"><div class="crt"><img src="assets/img/cpc-midi.png" width="1280" height="800" alt="Écran de chargement de CPC-MIDI : un soleil en forme de prise MIDI se lève sur un clavier de piano" decoding="async"></div></figure>
-</div>
-</section>
-
-<section id="trajet" aria-labelledby="trajet-h">
-<div class="wrap">
-<h2 id="trajet-h">Le trajet d’une note</h2>
-<ul class="grid">
-<li class="card"><h3>1. Le clavier</h3><p>Il envoie les notes par sa sortie MIDI OUT, mêlées à son horloge&nbsp;: 48 tops par seconde à 120 BPM.</p></li>
-<li class="card"><h3>2. Le module</h3><p>Son optocoupleur 6N138 isole le clavier du reste et remet le signal en 0 / 5 V.</p></li>
-<li class="card"><h3>3. Le Pro Micro</h3><p>Il écoute sans jamais s’arrêter, garde les notes en mémoire et les envoie une par une.</p></li>
-<li class="card"><h3>4. Le CPC</h3><p>Le programme MIDITEST lit les notes sur la prise imprimante et les joue sur l’AY-3-8912.</p></li>
-</ul>
-<p class="vu"><strong>Essayé sur un vrai CPC 6128</strong> le 22 décembre 2026&nbsp;: 7 294 messages reçus du clavier, aucun perdu par le Pro Micro.</p>
+<figure class="crt-fig"><div class="crt"><img src="assets/img/cpc-midi.png" width="1280" height="800" alt="The CPC-MIDI launch picture: a sun shaped like a MIDI socket rises over a piano keyboard" fetchpriority="high" decoding="async"></div></figure>
 </div>
 </section>
 
-<section id="materiel" aria-labelledby="materiel-h">
+<section id="video" aria-labelledby="video-h">
 <div class="wrap">
-<h2 id="materiel-h">Le matériel</h2>
-<div class="table-wrap"><table>
-<thead><tr><th>Pièce</th><th>Ce qu’il faut savoir</th></tr></thead>
-<tbody>
-<tr><td data-label="Pièce" class="wrapok"><strong>Amstrad CPC 6128</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Avec un lecteur Gotek, ou une vraie disquette 3 pouces.</td></tr>
-<tr><td data-label="Pièce" class="wrapok"><strong>Clavier MIDI</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Avec une sortie <strong>MIDI OUT</strong> ronde (DIN 5 broches), et son câble.</td></tr>
-<tr><td data-label="Pièce" class="wrapok"><strong>Module MIDI 6N138</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Broches VCC, GND, RX et TX. S’il a un cavalier 3,3 V / 5 V, mets-le sur 5 V.</td></tr>
-<tr><td data-label="Pièce" class="wrapok"><strong>Pro Micro 5 V / 16 MHz</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Puce ATmega32U4. <strong>Pas la version 3,3 V / 8 MHz</strong> : elle ne supporte pas les 5 V du CPC.</td></tr>
-<tr><td data-label="Pièce" class="wrapok"><strong>Résistance de 470 Ω</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Jaune, violet, marron. Une suffit&nbsp;; deux si tu câbles aussi STROBE. Elle protège les entrées quand un appareil est allumé et l’autre éteint.</td></tr>
-<tr><td data-label="Pièce" class="wrapok"><strong>Fiche pour la prise imprimante</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">34 contacts, qui s’enfiche sur la carte du CPC. Les Schneider allemands ont une prise Centronics.</td></tr>
-<tr><td data-label="Pièce" class="wrapok"><strong>Câble et chargeur USB</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Un câble qui transmet les données, pas seulement la charge&nbsp;: il sert à programmer la carte, puis à l’alimenter.</td></tr>
-<tr><td data-label="Pièce" class="wrapok"><strong>Outils</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Un fer à souder, un multimètre, et un PC pour la première étape.</td></tr>
-</tbody></table></div>
+<h2 id="video-h">The CPC plays Grieg</h2>
+<p>“In the Hall of the Mountain King”, one note at a time and one sound per phrase, with drums in the gaps.</p>
+<figure class="crt-fig video"><div class="crt crt-video"><video controls preload="none" playsinline width="1344" height="864" poster="assets/img/jouer.png" aria-label="Video: MIDITEST plays Grieg"><source src="assets/video/cpc-midi.mp4" type="video/mp4"><a href="assets/video/cpc-midi.mp4">Download the video (MP4)</a></video></div><figcaption>Filmed in a simulated CPC running the real program: the picture comes from its video memory, the sound from the values sent to the chip.</figcaption></figure>
 </div>
 </section>
 
-<section id="programmer" aria-labelledby="programmer-h">
+<section id="sounds" aria-labelledby="sounds-h">
 <div class="wrap">
-<h2 id="programmer-h">Étape 1&nbsp;: programmer le Pro Micro</h2>
-<p>Commence par la carte seule, reliée au PC&nbsp;: tu sauras tout de suite si elle marche.</p>
-<h3>Avec l’IDE Arduino</h3>
-<ol class="steps">
-<li>Installe l’<a href="https://www.arduino.cc/en/software">IDE Arduino</a>. Aucune bibliothèque à ajouter.</li>
-<li>Décompresse <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.zip">promicro-v1.1.zip</a> et ouvre <code>promicro.ino</code>, ou colle <a href="#programme">le programme</a> donné en bas de page.</li>
-<li>Outils, Type de carte&nbsp;: <strong>Arduino Leonardo</strong>. Le Pro Micro a la même puce.</li>
-<li>Outils, Port&nbsp;: celui qui apparaît quand tu branches la carte.</li>
-<li>Clique sur Téléverser.</li>
+<h2 id="sounds-h">Listen to the 24 sounds</h2>
+<p>Click a sound: MIDITEST plays with it, and the piano shows the keys. On the CPC, you pick the sounds with the arrow keys or with programs 1 to 24 on your keyboard.</p>
+<div class="crt juke" id="juke" data-tout="Play them all" data-stop="Stop"><div class="juke-ecran">
+<ol class="juke-liste">
+<li><a class="son" href="assets/audio/01.mp3" data-n="1" data-quoi="one voice, volume follows how hard you play" data-air="Beethoven, Ode to Joy"><b>1</b> Square</a></li>
+<li><a class="son" href="assets/audio/02.mp3" data-n="2" data-quoi="two voices, the second one octave up" data-air="Rossini, William Tell"><b>2</b> Octave</a></li>
+<li><a class="son" href="assets/audio/03.mp3" data-n="3" data-quoi="two slightly detuned voices" data-air="Greensleeves"><b>3</b> Chorus</a></li>
+<li><a class="son" href="assets/audio/04.mp3" data-n="4" data-quoi="sawtooth envelope at the pitch of the note" data-air="a bass line, written for this page"><b>4</b> Buzzer</a></li>
+<li><a class="son" href="assets/audio/05.mp3" data-n="5" data-quoi="triangle envelope" data-air="Frère Jacques"><b>5</b> Triangle</a></li>
+<li><a class="son" href="assets/audio/06.mp3" data-n="6" data-quoi="square and sawtooth at the same pitch" data-air="Bach, Toccata and Fugue in D minor"><b>6</b> Sync</a></li>
+<li><a class="son" href="assets/audio/07.mp3" data-n="7" data-quoi="square that fades in 0.8 s" data-air="Bach, first prelude of The Well-Tempered Clavier"><b>7</b> Pluck</a></li>
+<li><a class="son" href="assets/audio/08.mp3" data-n="8" data-quoi="noise that fades in 0.2 s" data-air="a beat, written for this page"><b>8</b> Noise</a></li>
+<li><a class="son" href="assets/audio/09.mp3" data-n="9" data-quoi="square that starts to quiver after 0.2 s" data-air="Tchaikovsky, Swan Lake; the pitch wheel brings in the last note"><b>9</b> Vibrato</a></li>
+<li><a class="son" href="assets/audio/10.mp3" data-n="10" data-quoi="the note, then two softer and softer repeats" data-air="Satie, Gymnopédie No. 1"><b>10</b> Echo</a></li>
+<li><a class="son" href="assets/audio/11.mp3" data-n="11" data-quoi="square, with a sawtooth one octave below" data-air="a funk line, written for this page"><b>11</b> Bass</a></li>
+<li><a class="son" href="assets/audio/12.mp3" data-n="12" data-quoi="the note, its octave and the fifth above" data-air="Amazing Grace"><b>12</b> Organ</a></li>
+<li><a class="son" href="assets/audio/13.mp3" data-n="13" data-quoi="three detuned voices, volume that rises then falls gently" data-air="Dvořák, New World Symphony"><b>13</b> Strings</a></li>
+<li><a class="son" href="assets/audio/14.mp3" data-n="14" data-quoi="three partials that fade, the high ones first" data-air="the Westminster chimes"><b>14</b> Bell</a></li>
+<li><a class="son" href="assets/audio/15.mp3" data-n="15" data-quoi="note, fifth and octave" data-air="Beethoven, Fifth Symphony"><b>15</b> Fifth</a></li>
+<li><a class="son" href="assets/audio/16.mp3" data-n="16" data-quoi="one major chord per key" data-air="a chord progression, written for this page"><b>16</b> Major</a></li>
+<li><a class="son" href="assets/audio/17.mp3" data-n="17" data-quoi="one minor chord per key" data-air="Chopin, Funeral March"><b>17</b> Minor</a></li>
+<li><a class="son" href="assets/audio/18.mp3" data-n="18" data-quoi="a major chord broken into 46 notes per second" data-air="a chord progression, written for this page"><b>18</b> Arpeggio</a></li>
+<li><a class="son" href="assets/audio/19.mp3" data-n="19" data-quoi="the same in minor" data-air="a chord progression, written for this page"><b>19</b> Minor arp.</a></li>
+<li><a class="son" href="assets/audio/20.mp3" data-n="20" data-quoi="the note keeps jumping one octave" data-air="a dance bass, written for this page"><b>20</b> Octave arp.</a></li>
+<li><a class="son" href="assets/audio/21.mp3" data-n="21" data-quoi="starts two octaves up and slides down" data-air="a space battle"><b>21</b> Laser</a></li>
+<li><a class="son" href="assets/audio/22.mp3" data-n="22" data-quoi="two notes, the second one a fourth up" data-air="a handful of coins"><b>22</b> Coin</a></li>
+<li><a class="son" href="assets/audio/23.mp3" data-n="23" data-quoi="goes up and down forever" data-air="two held notes"><b>23</b> Siren</a></li>
+<li><a class="son" href="assets/audio/24.mp3" data-n="24" data-quoi="one drum per key, the same in every octave" data-air="a beat, written for this page"><b>24</b> Drum kit</a></li>
 </ol>
-<h3>Sans l’IDE</h3>
-<p>Avec <a href="https://arduino.github.io/arduino-cli/">arduino-cli</a> et le fichier <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.hex">promicro-v1.1.hex</a> (remplace <code>COM10</code> par ton port)&nbsp;:</p>
-<pre>arduino-cli core install arduino:avr
-arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
-<p class="note">Sous Linux ou macOS, le port ressemble plutôt à <code>/dev/ttyACM0</code>.</p>
-<div class="vu"><p><strong>À vérifier&nbsp;:</strong> dans le moniteur série de l’IDE, tape <code>c</code>. Une ligne de compteurs s’affiche.</p>
-<p>Puis mesure entre VCC et GND&nbsp;: <strong>environ 5 V</strong>. Si tu lis 3,3 V, ne relie pas cette carte au CPC.</p></div>
+<p class="juke-info" id="juke-info" role="status">Pick a sound.</p>
+<div class="juke-piano" id="juke-piano" aria-hidden="true"></div>
+</div></div>
+<p class="note">Sounds computed from what MIDITEST sends to the chip, in a simulated CPC. A real CPC may sound slightly different. Tunes in the public domain, or written for this page.</p>
 </div>
 </section>
 
-<section id="cabler" aria-labelledby="cabler-h">
+<section id="how" aria-labelledby="how-h">
 <div class="wrap">
-<h2 id="cabler-h">Étape 2&nbsp;: câbler</h2>
-<div class="callout"><p><strong>Tout doit être éteint</strong>, le CPC aussi. Si le module MIDI était relié directement au CPC, retire d’abord ce fil&nbsp;: la broche 11 ne doit recevoir que le Pro Micro.</p></div>
-<figure><div class="fig" tabindex="0" aria-label="Schéma de câblage, défilable">
-<svg viewBox="0 0 760 492" role="img" aria-label="Câblage : le module MIDI reçoit son 5 V et sa masse du Pro Micro, son RX va sur RXI ; TXO du Pro Micro va par 470 ohms sur la broche 11 (BUSY) de la prise imprimante du CPC ; les masses sont communes ; STROBE, broche 1, ira plus tard sur la broche 2">
-<defs><marker id="fl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0H2V1H4V2H6V3H8V5H6V6H4V7H2V8H0z" fill="context-stroke"/></marker></defs>
-<text x="24" y="28" class="n">CLAVIER MIDI</text>
+<h2 id="how-h">The journey of a note</h2>
+<ul class="grid">
+<li class="card"><h3>1. The keyboard</h3><p>It sends the notes through its MIDI OUT, mixed with its clock: 48 ticks per second at 120 BPM.</p></li>
+<li class="card"><h3>2. The module</h3><p>Its 6N138 optocoupler isolates the keyboard from the rest and turns the signal back into 0 / 5 V.</p></li>
+<li class="card"><h3>3. The Pro Micro</h3><p>It listens without ever stopping, drops the clock, stores the notes and sends them one at a time.</p></li>
+<li class="card"><h3>4. The CPC</h3><p>The MIDITEST program reads the notes from the printer port and plays them on the AY-3-8912.</p></li>
+</ul>
+<p class="vu"><strong>Tried on a real CPC 6128</strong> on 22 December 2026: 7,294 messages received from the keyboard, none lost by the Pro Micro.</p>
+<h3>Why a Pro Micro?</h3>
+<p>The CPC has no serial port: MIDITEST reads the signal bit by bit, one every 32 microseconds. While it plays a note it stops listening, and whatever arrives then is lost. The Pro Micro always listens.</p>
+<ul class="grid">
+<li class="card"><span class="chiffre">0 out of 36,472</span><p>messages lost in simulation: very fast playing, pitch wheel, sound changes.</p></li>
+<li class="card"><span class="chiffre">5 to 17%</span><p>lost with the same playing when the module goes straight to the CPC, without the Pro Micro.</p></li>
+<li class="card"><span class="chiffre">3 ms</span><p>of delay per note, 9 ms on the first one after a second of silence.</p></li>
+</ul>
+</div>
+</section>
+
+<section id="wiring" aria-labelledby="wiring-h">
+<div class="wrap">
+<h2 id="wiring-h">The wiring</h2>
+<figure><div class="fig" tabindex="0" role="region" aria-label="Wiring diagram, scrollable">
+<svg role="img" aria-label="Wiring: the MIDI module takes 5 V and ground from the Pro Micro, its RX goes to RXI; the Pro Micro&#x27;s TXO goes through 470 ohms to pin 11 (BUSY) of the CPC printer port; grounds are common; STROBE, pin 1, will later go to pin 2" viewBox="0 0 760 492">
+<defs><marker id="fl-cablage" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0H2V1H4V2H6V3H8V5H6V6H4V7H2V8H0z" fill="context-stroke"/></marker></defs>
+<text x="24" y="28" class="n">MIDI KEYBOARD</text>
 <rect x="24" y="42" width="196" height="74" class="coque"/>
 <rect x="31" y="64" width="12" height="46" fill="#f4f4ff"/>
 <rect x="44" y="64" width="12" height="46" fill="#f4f4ff"/>
@@ -131,8 +162,8 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <rect x="195" y="64" width="8" height="27" fill="#00002c"/>
 <rect x="32" y="49" width="8" height="8" fill="#ff8080"/><rect x="46" y="49" width="8" height="8" fill="#ffff00"/>
 <path d="M84 116V262" class="gaine"/>
-<text x="98" y="150">câble MIDI</text><text x="98" y="168" class="d">OUT vers IN</text>
-<text x="98" y="206" class="n">MODULE 6N138</text>
+<text x="98" y="150">MIDI cable</text><text x="98" y="168" class="d">OUT to IN</text>
+<text x="98" y="206" class="n">6N138 MODULE</text>
 <rect x="24" y="218" width="190" height="184" class="pcb"/>
 <circle cx="84" cy="304" r="43" class="puce rond"/>
 <rect x="54" y="300" width="8" height="8" fill="#ffff00"/>
@@ -151,7 +182,7 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <text x="201" y="345" text-anchor="end">RX</text>
 <rect x="208" y="360" width="12" height="12" class="pin off"/>
 <text x="201" y="371" text-anchor="end" class="off">TX</text>
-<text x="391" y="28" text-anchor="middle" class="n">PRO MICRO 5 V</text>
+<text x="391" y="28" text-anchor="middle" class="n">PRO MICRO 5 V</text>
 <rect x="330" y="56" width="122" height="336" class="pcb"/>
 <rect x="370" y="380" width="42" height="28" fill="#c8c8dc" stroke="#8a8a9a" stroke-width="2"/>
 <rect x="363" y="172" width="56" height="54" class="puce"/><text x="391" y="204" text-anchor="middle">32U4</text>
@@ -204,7 +235,7 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <rect x="446" y="360" width="12" height="12" class="pin"/>
 <text x="439" y="371" text-anchor="end">TXO</text>
 <path d="M391 408V436" class="gaine"/>
-<rect x="322" y="436" width="138" height="40" class="coque"/><text x="391" y="461" text-anchor="middle">chargeur USB</text>
+<rect x="322" y="436" width="138" height="40" class="coque"/><text x="391" y="461" text-anchor="middle">USB charger</text>
 <text x="736" y="28" text-anchor="end" class="n">CPC 6128</text>
 <rect x="548" y="42" width="188" height="86" class="coque"/>
 <rect x="554" y="47" width="176" height="6" fill="#1c1c26"/><rect x="556" y="48" width="34" height="4" fill="#ececff"/><rect x="592" y="48" width="6" height="4" fill="#ff4040"/><rect x="599" y="48" width="6" height="4" fill="#40ff80"/><rect x="606" y="48" width="6" height="4" fill="#4080ff"/>
@@ -283,352 +314,298 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <rect x="594" y="256" width="12" height="12" class="pin off"/>
 <text x="613" y="267" class="off">1 STROBE</text>
 <rect x="594" y="282" width="12" height="12" class="pin"/>
-<text x="613" y="293">19-26 masse</text>
+<text x="613" y="293">19-26 ground</text>
 <rect x="594" y="360" width="12" height="12" class="pin"/>
 <text x="613" y="371">11 BUSY</text>
-<text x="668" y="324" text-anchor="middle" class="d">prise imprimante</text><text x="668" y="342" text-anchor="middle" class="d">34 contacts</text>
+<text x="668" y="324" text-anchor="middle" class="d">printer port</text><text x="668" y="342" text-anchor="middle" class="d">34 contacts</text>
 <path d="M324 288H221" class="halo"/>
-<path d="M324 288H221" class="fil v5" marker-end="url(#fl)"/>
+<path d="M324 288H221" class="fil v5" marker-end="url(#fl-cablage)"/>
 <path d="M324 340H276V314H221" class="halo"/>
 <path d="M324 340H276V314H221" class="fil gnd"/>
 <path d="M220 340H250V353H476V340H459" class="halo"/>
 <path d="M331 353H451" class="halo p"/>
-<path d="M220 340H250V353H476V340H459" class="fil rx" marker-end="url(#fl)"/>
+<path d="M220 340H250V353H476V340H459" class="fil rx" marker-end="url(#fl-cablage)"/>
 <path d="M458 288H594" class="halo"/>
 <path d="M458 288H594" class="fil gnd"/>
 <path d="M458 366H593" class="halo"/>
-<path d="M458 366H593" class="fil tx" marker-end="url(#fl)"/>
+<path d="M458 366H593" class="fil tx" marker-end="url(#fl-cablage)"/>
 <path d="M594 262H459" class="halo"/>
-<path d="M594 262H459" class="fil st" marker-end="url(#fl)"/>
-<text x="272" y="278" text-anchor="middle" class="tv5">5 V</text>
-<text x="272" y="376" text-anchor="middle" class="trx">notes du</text><text x="272" y="393" text-anchor="middle" class="trx">clavier</text>
+<path d="M594 262H459" class="fil st" marker-end="url(#fl-cablage)"/>
+<text x="272" y="278" text-anchor="middle" class="tv5">5 V</text>
+<text x="272" y="376" text-anchor="middle" class="trx">keyboard</text><text x="272" y="393" text-anchor="middle" class="trx">notes</text>
 <rect x="500" y="253" width="54" height="18" fill="#e8d2a0"/>
 <rect x="510" y="253" width="6" height="18" fill="#e0b800"/>
 <rect x="521" y="253" width="6" height="18" fill="#8020c0"/>
 <rect x="532" y="253" width="6" height="18" fill="#7b3f14"/>
-<text x="527" y="247" text-anchor="middle" class="tst">470 Ω</text>
+<text x="527" y="247" text-anchor="middle" class="tst">470 Ω</text>
 <rect x="500" y="357" width="54" height="18" fill="#e8d2a0"/>
 <rect x="510" y="357" width="6" height="18" fill="#e0b800"/>
 <rect x="521" y="357" width="6" height="18" fill="#8020c0"/>
 <rect x="532" y="357" width="6" height="18" fill="#7b3f14"/>
-<text x="527" y="351" text-anchor="middle" class="ttx">470 Ω</text>
-<text x="527" y="394" text-anchor="middle" class="ttx">notes triées</text>
-<text x="527" y="226" text-anchor="middle" class="d">pour plus tard</text>
+<text x="527" y="351" text-anchor="middle" class="ttx">470 Ω</text>
+<text x="527" y="394" text-anchor="middle" class="ttx">clean notes</text>
+<text x="527" y="226" text-anchor="middle" class="d">for later</text>
 </svg>
-</div><figcaption>Cartes vues de dessus, prise USB du Pro Micro vers le bas&nbsp;: TXO et RAW sont les plus proches d’elle. Fie-toi aux noms imprimés, l’ordre des broches du module change d’un modèle à l’autre.</figcaption></figure>
-<div class="table-wrap"><table>
-<thead><tr><th>Fil</th><th>De</th><th>Vers</th><th>À savoir</th></tr></thead>
-<tbody>
-<tr><td data-label="Fil" class="wrapok"><i class="trait v5"></i><strong>5 V</strong></td><td data-label="De" class="wrapok">Pro Micro <strong>VCC</strong></td><td data-label="Vers" class="wrapok">Module <strong>VCC</strong></td><td data-label="À savoir" class="wrapok">Le module n’a besoin d’aucune autre alimentation.</td></tr>
-<tr><td data-label="Fil" class="wrapok"><i class="trait gnd"></i><strong>Masse</strong></td><td data-label="De" class="wrapok">Pro Micro <strong>GND</strong></td><td data-label="Vers" class="wrapok">Module <strong>GND</strong></td><td data-label="À savoir" class="wrapok">Les GND du Pro Micro sont reliés entre eux&nbsp;: prends le plus pratique.</td></tr>
-<tr><td data-label="Fil" class="wrapok"><i class="trait rx"></i><strong>Notes reçues</strong></td><td data-label="De" class="wrapok">Module <strong>RX</strong></td><td data-label="Vers" class="wrapok">Pro Micro <strong>RXI</strong> (broche 0)</td><td data-label="À savoir" class="wrapok">RX sur RX, sans croiser. Souvent imprimé «&nbsp;RX1&nbsp;» sur les copies.</td></tr>
-<tr><td data-label="Fil" class="wrapok"><i class="trait gnd"></i><strong>Masse</strong></td><td data-label="De" class="wrapok">Pro Micro <strong>GND</strong></td><td data-label="Vers" class="wrapok">CPC, une broche de <strong>19 à 26</strong></td><td data-label="À savoir" class="wrapok">Indispensable&nbsp;: sans elle, rien ne passe.</td></tr>
-<tr><td data-label="Fil" class="wrapok"><i class="trait tx"></i><strong>Notes triées</strong></td><td data-label="De" class="wrapok">Pro Micro <strong>TXO</strong> (broche 1)</td><td data-label="Vers" class="wrapok">CPC <strong>11</strong> (BUSY), par 470 Ω</td><td data-label="À savoir" class="wrapok">Souvent imprimé «&nbsp;TX0&nbsp;» sur les copies.</td></tr>
-<tr><td data-label="Fil" class="wrapok"><i class="trait st"></i><strong>Plus tard</strong></td><td data-label="De" class="wrapok">CPC <strong>1</strong> (STROBE), par 470 Ω</td><td data-label="Vers" class="wrapok">Pro Micro <strong>2</strong></td><td data-label="À savoir" class="wrapok">Facultatif&nbsp;: servira au futur synthé, quand le CPC viendra chercher les notes.</td></tr>
-</tbody></table></div>
+</div><figcaption>Boards seen from above, the Pro Micro’s USB socket at the bottom: TXO and RAW are the closest to it. Trust the printed names, the pin order of the module changes from one model to another.</figcaption></figure>
+<ul>
+<li>A <strong>6N138</strong> MIDI module, a <strong>5 V / 16 MHz Pro Micro</strong>, one 470 Ω resistor and a connector for the CPC printer port.</li>
+<li>The CPC is neither opened nor modified.</li>
+<li>The STROBE wire is optional: it is meant for the synth to come.</li>
+</ul>
+<div class="actions"><a class="btn" href="tutorial.html">Follow the tutorial<small>parts, wiring, checks, fixes</small></a></div>
+</div>
+</section>
 
-<h3>Trouver la 11 et la masse sur le CPC</h3>
-<figure><div class="fig" tabindex="0" aria-label="Prise imprimante, défilable">
-<svg viewBox="0 0 760 216" role="img" aria-label="Prise imprimante, 34 contacts sur deux rangées : 1 à 17, et 19 à 35 en face ; broche 1 STROBE, broche 11 BUSY, broches 19 à 26 masse">
-<rect x="20" y="52" width="720" height="108" class="puce"/>
-<rect x="33" y="62" width="30" height="38" class="cst"/><text x="48" y="45" text-anchor="middle" class="tst">1</text>
-<rect x="33" y="112" width="30" height="38" class="cgnd"/><text x="48" y="178" text-anchor="middle">19</text>
-<rect x="74" y="62" width="30" height="38" class="c0"/><text x="89" y="45" text-anchor="middle" class="off">2</text>
-<rect x="74" y="112" width="30" height="38" class="cgnd"/><text x="89" y="178" text-anchor="middle">20</text>
-<rect x="115" y="62" width="30" height="38" class="c0"/><text x="130" y="45" text-anchor="middle" class="off">3</text>
-<rect x="115" y="112" width="30" height="38" class="cgnd"/><text x="130" y="178" text-anchor="middle">21</text>
-<rect x="156" y="62" width="30" height="38" class="c0"/><text x="171" y="45" text-anchor="middle" class="off">4</text>
-<rect x="156" y="112" width="30" height="38" class="cgnd"/><text x="171" y="178" text-anchor="middle">22</text>
-<rect x="197" y="62" width="30" height="38" class="c0"/><text x="212" y="45" text-anchor="middle" class="off">5</text>
-<rect x="197" y="112" width="30" height="38" class="cgnd"/><text x="212" y="178" text-anchor="middle">23</text>
-<rect x="238" y="62" width="30" height="38" class="c0"/><text x="253" y="45" text-anchor="middle" class="off">6</text>
-<rect x="238" y="112" width="30" height="38" class="cgnd"/><text x="253" y="178" text-anchor="middle">24</text>
-<rect x="279" y="62" width="30" height="38" class="c0"/><text x="294" y="45" text-anchor="middle" class="off">7</text>
-<rect x="279" y="112" width="30" height="38" class="cgnd"/><text x="294" y="178" text-anchor="middle">25</text>
-<rect x="320" y="62" width="30" height="38" class="c0"/><text x="335" y="45" text-anchor="middle" class="off">8</text>
-<rect x="320" y="112" width="30" height="38" class="cgnd"/><text x="335" y="178" text-anchor="middle">26</text>
-<rect x="361" y="62" width="30" height="38" class="c0"/><text x="376" y="45" text-anchor="middle" class="off">9</text>
-<rect x="361" y="112" width="30" height="38" class="c0"/><text x="376" y="178" text-anchor="middle" class="off">27</text>
-<rect x="402" y="62" width="30" height="38" class="c0"/><text x="417" y="45" text-anchor="middle" class="off">10</text>
-<rect x="402" y="112" width="30" height="38" class="c0"/><text x="417" y="178" text-anchor="middle" class="off">28</text>
-<rect x="443" y="62" width="30" height="38" class="ctx"/><text x="458" y="45" text-anchor="middle" class="ttx">11</text>
-<rect x="443" y="112" width="30" height="38" class="c0"/><text x="458" y="178" text-anchor="middle" class="off">29</text>
-<rect x="484" y="62" width="30" height="38" class="c0"/><text x="499" y="45" text-anchor="middle" class="off">12</text>
-<rect x="484" y="112" width="30" height="38" class="c0"/><text x="499" y="178" text-anchor="middle" class="off">30</text>
-<rect x="525" y="62" width="30" height="38" class="c0"/><text x="540" y="45" text-anchor="middle" class="off">13</text>
-<rect x="525" y="112" width="30" height="38" class="c0"/><text x="540" y="178" text-anchor="middle" class="off">31</text>
-<rect x="566" y="62" width="30" height="38" class="c0"/><text x="581" y="45" text-anchor="middle" class="off">14</text>
-<rect x="566" y="112" width="30" height="38" class="c0"/><text x="581" y="178" text-anchor="middle" class="off">32</text>
-<rect x="607" y="62" width="30" height="38" class="c0"/><text x="622" y="45" text-anchor="middle" class="off">15</text>
-<rect x="607" y="112" width="30" height="38" class="c0"/><text x="622" y="178" text-anchor="middle" class="off">33</text>
-<rect x="648" y="62" width="30" height="38" class="c0"/><text x="663" y="45" text-anchor="middle" class="off">16</text>
-<rect x="648" y="112" width="30" height="38" class="c0"/><text x="663" y="178" text-anchor="middle" class="off">34</text>
-<rect x="689" y="62" width="30" height="38" class="c0"/><text x="704" y="45" text-anchor="middle" class="off">17</text>
-<rect x="689" y="112" width="30" height="38" class="c0"/><text x="704" y="178" text-anchor="middle" class="off">35</text>
-<text x="48" y="18" text-anchor="middle" class="tst">STROBE</text><text x="458" y="18" text-anchor="middle" class="ttx">BUSY</text>
-<path d="M33 188V195H350V188" class="acc"/><text x="191" y="212" text-anchor="middle">masse&nbsp;: une seule suffit</text>
+<section id="screens" aria-labelledby="screens-h">
+<div class="wrap">
+<h2 id="screens-h">MIDITEST’s screens</h2>
+<p>Four tests, from the raw signal to playing. The program’s screens are in French.</p>
+<div class="gallery">
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/menu.png" width="1344" height="864" alt="The MIDITEST v1.2 menu: the project’s picture, then the four tests" loading="lazy" decoding="async"></div><figcaption><strong>The menu</strong><kbd>1</kbd> to <kbd>4</kbd> start a test, <kbd>E</kbd> changes the input: BUSY or cassette.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/jouer.png" width="1344" height="864" alt="The JOUER test: the list of 24 sounds, the last note, the pitch wheel, a piano keyboard and the held keys" loading="lazy" decoding="async"></div><figcaption><strong>4 · JOUER (play)</strong>24 sounds, the pitch wheel, and the keys you hold.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/sonde.png" width="1344" height="864" alt="The SONDE test: 84 edges on BUSY, none on the cassette input" loading="lazy" decoding="async"></div><figcaption><strong>1 · SONDE (probe)</strong>Is there a signal? The 0 / 1 changes are counted on both inputs.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/capture.png" width="1344" height="864" alt="The CAPTURE test: 12 bytes decoded on BUSY, 32-microsecond pulses, verdict OK" loading="lazy" decoding="async"></div><figcaption><strong>2 · CAPTURE</strong>Is it clean? 205 ms recorded, decoded, with a verdict.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/trace.png" width="1344" height="864" alt="The signal drawn: an eight-note chord on the BUSY line" loading="lazy" decoding="async"></div><figcaption><strong>2 · CAPTURE, T key</strong>The signal, drawn bit by bit: here an eight-note chord.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/reception.png" width="1344" height="864" alt="The RECEPTION test: notes, modulation, pitch wheel and program in plain text" loading="lazy" decoding="async"></div><figcaption><strong>3 · RECEPTION</strong>What does the keyboard say? Every MIDI message in plain text.</figcaption></figure>
+</div>
+</div>
+</section>
+
+<section id="download" aria-labelledby="download-h">
+<div class="wrap">
+<h2 id="download-h">Download</h2>
+<div class="table-wrap fichiers"><table>
+<thead><tr><th scope="col">File</th><th scope="col">What it is for</th></tr></thead>
+<tbody>
+<tr><td data-label="File" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk">miditest.dsk</a></strong></td><td data-label="What it is for" class="wrapok">The CPC disk: MIDITEST v1.2 and its launch picture. For a Gotek drive, a real disk or an emulator.</td></tr>
+<tr><td data-label="File" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.zip">promicro-v1.1.zip</a></strong></td><td data-label="What it is for" class="wrapok">The Pro Micro program, to open in the Arduino IDE.</td></tr>
+<tr><td data-label="File" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.hex">promicro-v1.1.hex</a></strong></td><td data-label="What it is for" class="wrapok">The same, already compiled, for arduino-cli.</td></tr>
+</tbody></table></div>
+<p>Release notes and older files are on the <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases">releases</a> page. The firmware has not changed since v1.1.</p>
+</div>
+</section>
+
+<section id="attempts" aria-labelledby="attempts-h">
+<div class="wrap">
+<h2 id="attempts-h">Six attempts to get there</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Date</th><th scope="col">Attempt</th><th scope="col">Result</th><th scope="col">What it taught</th></tr></thead>
+<tbody>
+<tr><td data-label="Date" class="wrapok"><strong>24 Nov.</strong></td><td data-label="Attempt" class="wrapok">The module straight into the CPC, through the cassette socket or BUSY; everything decoded in software</td><td data-label="Result" class="wrapok"><span class="verdict non">Missed notes</span></td><td data-label="What it taught" class="wrapok"><a href="#cassette">The cassette input</a> does not work, BUSY does. Printing a message makes the CPC deaf for 10 to 60 ms.</td></tr>
+<tr><td data-label="Date" class="wrapok"><strong>25 Nov.</strong></td><td data-label="Attempt" class="wrapok">Only decode and play, draw after 1 s of silence</td><td data-label="Result" class="wrapok"><span class="verdict moyen">Nearly perfect</span></td><td data-label="What it taught" class="wrapok">It only misses notes in very fast playing.</td></tr>
+<tr><td data-label="Date" class="wrapok"><strong>25 Nov.</strong></td><td data-label="Attempt" class="wrapok">8 chiptune sounds, drawing while playing</td><td data-label="Result" class="wrapok"><span class="verdict non">Errors</span></td><td data-label="What it taught" class="wrapok">A byte read halfway gives a false status; and every firmware print turns the interrupts back on.</td></tr>
+<tr><td data-label="Date" class="wrapok"><strong>25 Nov.</strong></td><td data-label="Attempt" class="wrapok">Read the bytes even while processing, all in software</td><td data-label="Result" class="wrapok"><span class="verdict non">Failure</span></td><td data-label="What it taught" class="wrapok">Perfect in simulation, not on the real CPC: simulation is not enough.</td></tr>
+<tr><td data-label="Date" class="wrapok"><strong>25 Nov.</strong></td><td data-label="Attempt" class="wrapok">MIDITEST v1.1: back to the receiver that worked, with the sounds</td><td data-label="Result" class="wrapok"><span class="verdict moyen">Limited</span></td><td data-label="What it taught" class="wrapok">Wired directly, it loses 5 to 15% of the messages in dense playing (simulation).</td></tr>
+<tr><td data-label="Date" class="wrapok"><strong>22 Dec.</strong></td><td data-label="Attempt" class="wrapok">A Pro Micro between the module and the CPC</td><td data-label="Result" class="wrapok"><span class="verdict oui">It works</span></td><td data-label="What it taught" class="wrapok">7,294 messages received from the keyboard, none lost by the Pro Micro.</td></tr>
+</tbody></table></div>
+<p>The details, with the code and the disk of each step: <a href="https://github.com/ChristopheCruz/CPC-MIDI/blob/main/docs/experiences.md">the experiment log</a> (in French).</p>
+<h3 id="cassette">The cassette wiring, for the record</h3>
+<div class="callout non"><p><strong>This wiring does not work.</strong> It is kept among the tests: do not build it to play.</p></div>
+<figure><div class="fig" tabindex="0" role="region" aria-label="Cassette wiring diagram, scrollable">
+<svg role="img" aria-label="Cassette wiring, which does not work: the module&#x27;s RX goes through 4.7 kilohms to pin 4 (DATA IN) of the CPC&#x27;s TAPE socket, ground to pin 2" viewBox="0 0 760 470">
+<defs><marker id="fl-cassette" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0H2V1H4V2H6V3H8V5H6V6H4V7H2V8H0z" fill="context-stroke"/></marker></defs>
+<text x="24" y="28" class="n">MIDI KEYBOARD</text>
+<rect x="24" y="42" width="196" height="74" class="coque"/>
+<rect x="31" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="44" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="57" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="70" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="83" y="64" width="12" height="46" fill="#00ffff"/>
+<rect x="96" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="109" y="64" width="12" height="46" fill="#ffff00"/>
+<rect x="122" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="135" y="64" width="12" height="46" fill="#ff8080"/>
+<rect x="148" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="161" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="174" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="187" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="200" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="39" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="52" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="78" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="91" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="104" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="130" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="143" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="169" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="182" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="195" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="32" y="49" width="8" height="8" fill="#ff8080"/><rect x="46" y="49" width="8" height="8" fill="#ffff00"/>
+<path d="M84 116V262" class="gaine"/>
+<text x="98" y="150">MIDI cable</text><text x="98" y="168" class="d">OUT to IN</text>
+<text x="98" y="206" class="n">6N138 MODULE</text>
+<rect x="24" y="218" width="190" height="184" class="pcb"/>
+<circle cx="84" cy="304" r="43" class="puce rond"/>
+<rect x="54" y="300" width="8" height="8" fill="#ffff00"/>
+<rect x="61" y="281" width="8" height="8" fill="#ffff00"/>
+<rect x="80" y="273" width="8" height="8" fill="#ffff00"/>
+<rect x="99" y="281" width="8" height="8" fill="#ffff00"/>
+<rect x="106" y="300" width="8" height="8" fill="#ffff00"/>
+<rect x="78" y="340" width="12" height="8" fill="#6a6ae8"/>
+<text x="84" y="378" text-anchor="middle">MIDI IN</text>
+<rect x="132" y="234" width="48" height="30" class="puce"/><text x="156" y="254" text-anchor="middle" class="s">6N138</text>
+<rect x="208" y="282" width="12" height="12" class="pin"/>
+<text x="201" y="293" text-anchor="end">VCC</text>
+<rect x="208" y="308" width="12" height="12" class="pin"/>
+<text x="201" y="319" text-anchor="end">GND</text>
+<rect x="208" y="334" width="12" height="12" class="pin"/>
+<text x="201" y="345" text-anchor="end">RX</text>
+<rect x="208" y="360" width="12" height="12" class="pin off"/>
+<text x="201" y="371" text-anchor="end" class="off">TX</text>
+<text x="736" y="28" text-anchor="end" class="n">CPC 6128</text>
+<rect x="548" y="42" width="188" height="86" class="coque"/>
+<rect x="554" y="47" width="176" height="6" fill="#1c1c26"/><rect x="556" y="48" width="34" height="4" fill="#ececff"/><rect x="592" y="48" width="6" height="4" fill="#ff4040"/><rect x="599" y="48" width="6" height="4" fill="#40ff80"/><rect x="606" y="48" width="6" height="4" fill="#4080ff"/>
+<rect x="556" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="566" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="556" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="566" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="556" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="566" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="556" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="566" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="586" y="108" width="62" height="10" fill="#8a8a9e"/>
+<rect x="680" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="714" y="58" width="16" height="62" fill="#1c1c26"/><rect x="719" y="62" width="4" height="44" fill="#00002c"/><rect x="725" y="110" width="4" height="6" fill="#ff4040"/>
+<path d="M668 128V218" class="gaine"/>
+<rect x="600" y="218" width="136" height="184" class="puce"/>
+<circle cx="668" cy="252" r="25" class="puce rond"/>
+<rect x="649" y="249" width="6" height="6" fill="#9a9af0"/>
+<rect x="655" y="238" width="6" height="6" fill="#9a9af0"/>
+<rect x="665" y="233" width="6" height="6" fill="#9a9af0"/>
+<rect x="675" y="238" width="6" height="6" fill="#9a9af0"/>
+<rect x="681" y="249" width="6" height="6" fill="#9a9af0"/>
+<rect x="664" y="272" width="8" height="5" fill="#6a6ae8"/>
+<rect x="594" y="308" width="12" height="12" class="pin"/>
+<text x="613" y="319">2 ground</text>
+<rect x="594" y="334" width="12" height="12" class="pin"/>
+<text x="613" y="345">4 DATA IN</text>
+<text x="668" y="372" text-anchor="middle" class="d">TAPE socket</text>
+<text x="668" y="390" text-anchor="middle" class="d">(cassette)</text>
+<rect x="314" y="84" width="150" height="44" class="coque"/>
+<text x="389" y="111" text-anchor="middle">USB charger</text>
+<path d="M352 128V288H221" class="halo"/>
+<path d="M352 128V288H221" class="fil v5" marker-end="url(#fl-cassette)"/>
+<text x="290" y="278" text-anchor="middle" class="tv5">5 V</text>
+<path d="M426 128V314" class="halo"/>
+<path d="M220 314H594" class="halo"/>
+<path d="M426 128V314" class="fil gnd"/>
+<path d="M220 314H594" class="fil gnd"/>
+<rect x="420" y="308" width="12" height="12" fill="#fff"/>
+<text x="438" y="222">ground</text>
+<path d="M220 340H594" class="halo"/>
+<path d="M220 340H593" class="fil rx" marker-end="url(#fl-cassette)"/>
+<rect x="300" y="331" width="54" height="18" fill="#e8d2a0"/>
+<rect x="310" y="331" width="6" height="18" fill="#e0b800"/>
+<rect x="321" y="331" width="6" height="18" fill="#8020c0"/>
+<rect x="332" y="331" width="6" height="18" fill="#d02020"/>
+<text x="327" y="371" text-anchor="middle" class="trx">4.7 kΩ</text>
+<path d="M466 322h7v7h-7zM494 322h7v7h-7zM473 329h7v7h-7zM487 329h7v7h-7zM480 336h7v7h-7zM480 336h7v7h-7zM487 343h7v7h-7zM473 343h7v7h-7zM494 350h7v7h-7zM466 350h7v7h-7z" fill="#00004e" stroke="#00004e" stroke-width="6"/>
+<path d="M466 322h7v7h-7zM494 322h7v7h-7zM473 329h7v7h-7zM487 329h7v7h-7zM480 336h7v7h-7zM480 336h7v7h-7zM487 343h7v7h-7zM473 343h7v7h-7zM494 350h7v7h-7zM466 350h7v7h-7z" fill="#ff5050"/>
+<rect x="250" y="410" width="306" height="50" fill="#5a0016" stroke="#ff5050" stroke-width="3"/>
+<text x="403" y="431" text-anchor="middle" class="n" style="fill:#ff9a9a">DOES NOT WORK</text>
+<text x="403" y="450" text-anchor="middle">kept among the tests</text>
 </svg>
-</div><figcaption>Numérotation Centronics, sans 18 ni 36&nbsp;: chaque broche fait face à celle qui porte son numéro plus 18. Les documents ne disent pas quelle rangée est en haut&nbsp;: repère la broche 1 sur la carte ou sur ta fiche avant de souder.</figcaption></figure>
-
-<div class="vu"><p><strong>Avant d’allumer, au multimètre&nbsp;:</strong></p>
-<ul>
-<li>la 11 ne touche ni ses voisines, ni la masse&nbsp;;</li>
-<li>la masse du CPC, celle du Pro Micro et celle du module se touchent&nbsp;;</li>
-<li>entre TXO et la 11, tu lis environ 470 Ω.</li>
-</ul></div>
+</div><figcaption>The cassette wiring, as it was tried in November.</figcaption></figure>
+<p>The CPC’s TAPE socket was made for the sound of a tape recorder. On the real CPC the notes do not get through it properly, while the same signal gets through BUSY. MIDITEST can still listen to it: <kbd>E</kbd> in the menu selects this input, and the SONDE and CAPTURE tests always show both side by side.</p>
 </div>
 </section>
 
-<section id="disquette" aria-labelledby="disquette-h">
+<section id="dev" aria-labelledby="dev-h">
 <div class="wrap">
-<h2 id="disquette-h">Étape 3&nbsp;: préparer la disquette</h2>
-<p>Télécharge <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk"><strong>miditest.dsk</strong></a>. Elle contient MIDITEST v1.2 et son image de lancement.</p>
-<ul>
-<li><strong>Lecteur Gotek&nbsp;:</strong> mets l’image sur la clé USB. <a href="https://github.com/ChristopheCruz/CPC-DISK/releases/latest">CPC DISK</a> prépare la clé pour toi, onglet Gotek USB.</li>
-<li><strong>Disquette 3 pouces&nbsp;:</strong> écris l’image avec ton outil habituel.</li>
-<li><strong>Émulateur&nbsp;:</strong> pratique pour découvrir les écrans, mais il n’y a pas d’entrée MIDI.</li>
-</ul>
-</div>
-</section>
-
-<section id="essai" aria-labelledby="essai-h">
-<div class="wrap">
-<h2 id="essai-h">Étape 4&nbsp;: écouter, sans clavier</h2>
-<p>Tant que rien n’arrive du clavier, le Pro Micro joue <strong>do mi sol</strong> toutes les 4 secondes. Tu vérifies ainsi la moitié du montage avant de brancher l’autre.</p>
-<div class="split wide-left">
-<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/menu.png" width="1344" height="864" alt="Le menu de MIDITEST v1.2 : l’image du projet, puis les quatre tests" loading="lazy" decoding="async"></div><figcaption><strong>Le menu de MIDITEST</strong>L’entrée BUSY est déjà choisie.</figcaption></figure>
-<div>
-<ol class="steps">
-<li>Alimente le Pro Micro avec le chargeur USB.</li>
-<li>Allume le CPC, mets la disquette et tape <code>RUN"MIDITEST</code>. L’image reste affichée 4 secondes&nbsp;; une touche fait passer au menu.</li>
-<li>Au menu, choisis <kbd>4</kbd> JOUER.</li>
-</ol>
-<p class="vu"><strong>Tu dois entendre</strong> do mi sol toutes les 4 secondes. Le voyant TX du Pro Micro clignote à chaque note.</p>
-<div class="callout"><p><strong>Toujours dans cet ordre&nbsp;:</strong> le Pro Micro d’abord, le test ensuite. MIDITEST mesure le niveau de repos de la ligne au lancement de chaque test.</p></div>
-</div>
-</div>
-</div>
-</section>
-
-<section id="jouer" aria-labelledby="jouer-h">
-<div class="wrap">
-<h2 id="jouer-h">Étape 5&nbsp;: brancher le clavier et jouer</h2>
-<div class="split wide-left">
-<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/jouer.png" width="1344" height="864" alt="Le test JOUER : la liste des 24 sons, Vibrato choisi, dernière note C 5, molette poussée, touches tenues en cyan sur un clavier de piano, 0 erreur" loading="lazy" decoding="async"></div><figcaption><strong>Le test JOUER</strong>Quatre touches tenues, la dernière sonne, avec le son Vibrato et la molette poussée. «&nbsp;Erreurs&nbsp;» doit rester à 0.</figcaption></figure>
-<div>
-<ol class="steps">
-<li>Relie la sortie <strong>MIDI OUT</strong> du clavier à l’entrée <strong>MIDI IN</strong> du module.</li>
-<li>Allume le clavier&nbsp;: do mi sol s’arrête dès qu’il parle.</li>
-<li>Joue. Le voyant RX du Pro Micro clignote à chaque note, et le CPC la joue.</li>
-</ol>
-<p>MIDITEST joue <strong>une note à la fois</strong> : chaque note remplace la précédente. Certains sons en font un accord, un arpège ou un écho.</p>
-<ul>
-<li><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> changent de son, comme les programmes 1 à 24 du clavier MIDI.</li>
-<li>La <strong>molette de hauteur</strong> plie la note, jusqu’à 2 demi-tons plus haut ou plus bas. Elle n’agit pas sur Bruit, Laser et Batterie.</li>
-<li><kbd>RETURN</kbd> affiche tout de suite les compteurs. Attends d’avoir fini de jouer&nbsp;: une note pourrait manquer.</li>
-<li><kbd>ESPACE</kbd> revient au menu.</li>
-</ul>
-</div>
-</div>
-<h3>Les 24 sons</h3>
-<div class="table-wrap sons"><table>
-<thead><tr><th>N°</th><th>Son</th><th>Ce que fait la puce</th><th>Idéal pour</th></tr></thead>
-<tbody>
-<tr><td data-label="N°" class="wrapok">1</td><td data-label="Son" class="wrapok"><strong>Carré</strong></td><td data-label="Ce que fait la puce" class="wrapok">une voie, volume selon la force de frappe</td><td data-label="Idéal pour" class="wrapok">mélodies</td></tr>
-<tr><td data-label="N°" class="wrapok">2</td><td data-label="Son" class="wrapok"><strong>Octave</strong></td><td data-label="Ce que fait la puce" class="wrapok">deux voies, la deuxième une octave au-dessus</td><td data-label="Idéal pour" class="wrapok">solos</td></tr>
-<tr><td data-label="N°" class="wrapok">3</td><td data-label="Son" class="wrapok"><strong>Chorus</strong></td><td data-label="Ce que fait la puce" class="wrapok">deux voies un peu désaccordées</td><td data-label="Idéal pour" class="wrapok">nappes, sons larges</td></tr>
-<tr><td data-label="N°" class="wrapok">4</td><td data-label="Son" class="wrapok"><strong>Buzzer</strong></td><td data-label="Ce que fait la puce" class="wrapok">enveloppe en dents de scie, à la hauteur de la note</td><td data-label="Idéal pour" class="wrapok">basses qui grognent</td></tr>
-<tr><td data-label="N°" class="wrapok">5</td><td data-label="Son" class="wrapok"><strong>Triangle</strong></td><td data-label="Ce que fait la puce" class="wrapok">enveloppe en triangle</td><td data-label="Idéal pour" class="wrapok">basses douces</td></tr>
-<tr><td data-label="N°" class="wrapok">6</td><td data-label="Son" class="wrapok"><strong>Sync</strong></td><td data-label="Ce que fait la puce" class="wrapok">carré et dents de scie à la même hauteur</td><td data-label="Idéal pour" class="wrapok">sons riches</td></tr>
-<tr><td data-label="N°" class="wrapok">7</td><td data-label="Son" class="wrapok"><strong>Pincé</strong></td><td data-label="Ce que fait la puce" class="wrapok">carré qui s’éteint en 0,8 s</td><td data-label="Idéal pour" class="wrapok">harpe, clavecin</td></tr>
-<tr><td data-label="N°" class="wrapok">8</td><td data-label="Son" class="wrapok"><strong>Bruit</strong></td><td data-label="Ce que fait la puce" class="wrapok">bruit qui s’éteint en 0,2 s</td><td data-label="Idéal pour" class="wrapok">percussions</td></tr>
-<tr><td data-label="N°" class="wrapok">9</td><td data-label="Son" class="wrapok"><strong>Vibrato</strong></td><td data-label="Ce que fait la puce" class="wrapok">carré qui se met à trembler après 0,2 s</td><td data-label="Idéal pour" class="wrapok">mélodies lentes</td></tr>
-<tr><td data-label="N°" class="wrapok">10</td><td data-label="Son" class="wrapok"><strong>Écho</strong></td><td data-label="Ce que fait la puce" class="wrapok">la note, puis deux répétitions de plus en plus douces</td><td data-label="Idéal pour" class="wrapok">mélodies aérées</td></tr>
-<tr><td data-label="N°" class="wrapok">11</td><td data-label="Son" class="wrapok"><strong>Basse</strong></td><td data-label="Ce que fait la puce" class="wrapok">carré, et dents de scie une octave dessous</td><td data-label="Idéal pour" class="wrapok">lignes de basse</td></tr>
-<tr><td data-label="N°" class="wrapok">12</td><td data-label="Son" class="wrapok"><strong>Orgue</strong></td><td data-label="Ce que fait la puce" class="wrapok">la note, son octave et la quinte du dessus</td><td data-label="Idéal pour" class="wrapok">accords tenus, hymnes</td></tr>
-<tr><td data-label="N°" class="wrapok">13</td><td data-label="Son" class="wrapok"><strong>Cordes</strong></td><td data-label="Ce que fait la puce" class="wrapok">trois voies désaccordées, volume qui monte puis redescend en douceur</td><td data-label="Idéal pour" class="wrapok">nappes</td></tr>
-<tr><td data-label="N°" class="wrapok">14</td><td data-label="Son" class="wrapok"><strong>Cloche</strong></td><td data-label="Ce que fait la puce" class="wrapok">trois partiels qui s’éteignent, les aigus d’abord</td><td data-label="Idéal pour" class="wrapok">carillons</td></tr>
-<tr><td data-label="N°" class="wrapok">15</td><td data-label="Son" class="wrapok"><strong>Quinte</strong></td><td data-label="Ce que fait la puce" class="wrapok">note, quinte et octave</td><td data-label="Idéal pour" class="wrapok">riffs puissants</td></tr>
-<tr><td data-label="N°" class="wrapok">16</td><td data-label="Son" class="wrapok"><strong>Majeur</strong></td><td data-label="Ce que fait la puce" class="wrapok">un accord majeur par touche</td><td data-label="Idéal pour" class="wrapok">accompagnements</td></tr>
-<tr><td data-label="N°" class="wrapok">17</td><td data-label="Son" class="wrapok"><strong>Mineur</strong></td><td data-label="Ce que fait la puce" class="wrapok">un accord mineur par touche</td><td data-label="Idéal pour" class="wrapok">accompagnements</td></tr>
-<tr><td data-label="N°" class="wrapok">18</td><td data-label="Son" class="wrapok"><strong>Arpège</strong></td><td data-label="Ce que fait la puce" class="wrapok">un accord majeur égrené, 46 notes par seconde</td><td data-label="Idéal pour" class="wrapok">le son chiptune par excellence</td></tr>
-<tr><td data-label="N°" class="wrapok">19</td><td data-label="Son" class="wrapok"><strong>Arp. min.</strong></td><td data-label="Ce que fait la puce" class="wrapok">le même en mineur</td><td data-label="Idéal pour" class="wrapok">ambiances sombres</td></tr>
-<tr><td data-label="N°" class="wrapok">20</td><td data-label="Son" class="wrapok"><strong>Arp. oct.</strong></td><td data-label="Ce que fait la puce" class="wrapok">la note saute sans cesse d’une octave</td><td data-label="Idéal pour" class="wrapok">basses dansantes</td></tr>
-<tr><td data-label="N°" class="wrapok">21</td><td data-label="Son" class="wrapok"><strong>Laser</strong></td><td data-label="Ce que fait la puce" class="wrapok">part deux octaves au-dessus et glisse vers le grave</td><td data-label="Idéal pour" class="wrapok">tirs</td></tr>
-<tr><td data-label="N°" class="wrapok">22</td><td data-label="Son" class="wrapok"><strong>Pièce</strong></td><td data-label="Ce que fait la puce" class="wrapok">deux notes, la deuxième une quarte au-dessus</td><td data-label="Idéal pour" class="wrapok">bonus</td></tr>
-<tr><td data-label="N°" class="wrapok">23</td><td data-label="Son" class="wrapok"><strong>Sirène</strong></td><td data-label="Ce que fait la puce" class="wrapok">monte et descend sans fin</td><td data-label="Idéal pour" class="wrapok">alarmes</td></tr>
-<tr><td data-label="N°" class="wrapok">24</td><td data-label="Son" class="wrapok"><strong>Batterie</strong></td><td data-label="Ce que fait la puce" class="wrapok">une percussion par touche, la même à chaque octave</td><td data-label="Idéal pour" class="wrapok">rythmes</td></tr>
-</tbody></table></div>
-<p class="note">Vibrato, arpèges, échos et glissades viennent du CPC, qui retouche la puce toutes les 7 millisecondes. Le reste, l’AY-3-8912 le fait tout seul.</p>
-<p><strong>Les touches du son Batterie&nbsp;:</strong> do grosse caisse, do&nbsp;# baguette, ré caisse claire, ré&nbsp;# claquement de mains, mi caisse claire aiguë, fa tom grave, fa&nbsp;# charleston fermé, sol tom médium, sol&nbsp;# charleston au pied, la tom aigu, la&nbsp;# charleston ouvert, si cymbale.</p>
-</div>
-</section>
-
-<section id="tests" aria-labelledby="tests-h">
-<div class="wrap">
-<h2 id="tests-h">Les autres tests, pour comprendre le signal</h2>
-<div class="split wide-left">
-<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/sonde.png" width="1344" height="864" alt="Le test SONDE : 84 fronts sur BUSY, aucun sur la cassette" loading="lazy" decoding="async"></div></figure>
-<div><h3>1. SONDE&nbsp;: le signal arrive-t-il&nbsp;?</h3>
-<p>MIDITEST compte les fronts, c’est-à-dire les changements 0 / 1, sur les deux entrées. Ceux de BUSY doivent augmenter quand tu joues, et rester à 0 sinon.</p></div>
-<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/capture.png" width="1344" height="864" alt="Le test CAPTURE : 12 octets décodés sur BUSY, impulsions de 32 microsecondes, verdict OK" loading="lazy" decoding="async"></div></figure>
-<div><h3>2. CAPTURE&nbsp;: est-il propre&nbsp;?</h3>
-<p>205 ms enregistrées, puis un verdict&nbsp;: OK, RIEN, BRUIT ou DEFORME. Avec un bon montage, les impulsions les plus courtes font 32 µs. <kbd>T</kbd> dessine le signal.</p>
-<p class="note">Les 80 isolés sont les octets de réveil du Pro Micro. Le tout premier est parfois lu de travers (C0)&nbsp;: la capture démarre au milieu de son premier bit.</p></div>
-<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/reception.png" width="1344" height="864" alt="Le test RECEPTION : notes, modulation, molette et programme affichés en clair" loading="lazy" decoding="async"></div></figure>
-<div><h3>3. RECEPTION&nbsp;: que dit le clavier&nbsp;?</h3>
-<p>Chaque message en clair&nbsp;: notes, contrôleurs, molette, programmes. L’écran se met à jour après 1 s de silence, ou tout de suite avec <kbd>RETURN</kbd>.</p></div>
-</div>
-</div>
-</section>
-
-<section id="pannes" aria-labelledby="pannes-h">
-<div class="wrap">
-<h2 id="pannes-h">Si quelque chose ne va pas</h2>
-<div class="table-wrap"><table>
-<thead><tr><th>Ce qui se passe</th><th>Où regarder</th></tr></thead>
-<tbody>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>Pas de do mi sol, le voyant TX clignote</strong></td><td data-label="Où regarder" class="wrapok">La masse ou la broche 11. Le test 1 (SONDE) doit compter des fronts sur BUSY toutes les 4 secondes.</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>Pas de do mi sol, le voyant TX reste éteint</strong></td><td data-label="Où regarder" class="wrapok">Programme non téléversé, ou Pro Micro non alimenté.</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>Do mi sol continue quand tu joues</strong></td><td data-label="Où regarder" class="wrapok">Rien n’arrive du module&nbsp;: RX va bien sur RXI, et pas sur TXO&nbsp;? 5 V entre VCC et GND du module&nbsp;? Câble MIDI sur la sortie OUT du clavier&nbsp;?</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>Les voyants clignotent, le CPC reste muet ou joue faux</strong></td><td data-label="Où regarder" class="wrapok">Le Pro Micro n’était pas alimenté au lancement du test. Reviens au menu (<kbd>ESPACE</kbd>) et relance JOUER.</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>«&nbsp;Erreurs&nbsp;» monte</strong></td><td data-label="Où regarder" class="wrapok">Masse absente ou mauvais contact sur la 11.</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>«&nbsp;Sautes&nbsp;» monte</strong></td><td data-label="Où regarder" class="wrapok">Normal&nbsp;: ce sont les octets de réveil du Pro Micro, pas des notes.</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>Une note manque quand tu appuies sur RETURN</strong></td><td data-label="Où regarder" class="wrapok">Normal&nbsp;: le CPC redessine ses compteurs d’un coup. Attends d’avoir fini de jouer.</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>Tout sonne un peu faux</strong></td><td data-label="Où regarder" class="wrapok">Le curseur «&nbsp;Molette&nbsp;» est-il au milieu&nbsp;? Sinon, remets la molette du clavier au repos, ou relance JOUER.</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>L’IDE ne voit pas la carte</strong></td><td data-label="Où regarder" class="wrapok">Câble USB prévu seulement pour la charge&nbsp;? Sinon, relie RST à GND deux fois de suite&nbsp;: la carte attend un programme pendant 8 secondes, parfois sur un autre port.</td></tr>
-</tbody></table></div>
-<p>Le moniteur série de l’IDE Arduino aide aussi&nbsp;: il affiche chaque note reçue du clavier. Tape <code>c</code> pour les compteurs, <code>t</code> pour rejouer do mi sol.</p>
-</div>
-</section>
-
-<section id="principe" aria-labelledby="principe-h">
-<div class="wrap">
-<h2 id="principe-h">Pourquoi un Pro Micro&nbsp;?</h2>
-<p>Le CPC n’a pas de liaison série&nbsp;: MIDITEST lit le signal bit par bit, un toutes les 32 microsecondes. Pendant qu’il joue une note, il n’écoute plus la ligne, et ce qui arrive à ce moment-là est perdu. Le Pro Micro, lui, écoute toujours.</p>
-<figure><div class="fig" tabindex="0" aria-label="Frise chronologique, défilable">
-<svg viewBox="0 0 760 246" role="img" aria-label="Frise de 22 millisecondes : le clavier envoie deux notes, un relâchement, l’horloge et du time code ; le Pro Micro n’envoie au CPC que les notes, séparées par 2 ms de pause">
-<path d="M92 34V206" class="gr"/><text x="92" y="224" text-anchor="middle" class="d">0</text>
-<path d="M149 34V206" class="gr"/><text x="149" y="224" text-anchor="middle" class="d">2</text>
-<path d="M206 34V206" class="gr"/><text x="206" y="224" text-anchor="middle" class="d">4</text>
-<path d="M264 34V206" class="gr"/><text x="264" y="224" text-anchor="middle" class="d">6</text>
-<path d="M321 34V206" class="gr"/><text x="321" y="224" text-anchor="middle" class="d">8</text>
-<path d="M378 34V206" class="gr"/><text x="378" y="224" text-anchor="middle" class="d">10</text>
-<path d="M435 34V206" class="gr"/><text x="435" y="224" text-anchor="middle" class="d">12</text>
-<path d="M492 34V206" class="gr"/><text x="492" y="224" text-anchor="middle" class="d">14</text>
-<path d="M550 34V206" class="gr"/><text x="550" y="224" text-anchor="middle" class="d">16</text>
-<path d="M607 34V206" class="gr"/><text x="607" y="224" text-anchor="middle" class="d">18</text>
-<path d="M664 34V206" class="gr"/><text x="664" y="224" text-anchor="middle" class="d">20</text>
-<path d="M721 34V206" class="gr"/><text x="721" y="224" text-anchor="middle" class="d">22</text>
-<text x="748" y="242" text-anchor="end" class="d">millisecondes</text>
-<text x="10" y="76" class="trx">Clavier</text><text x="10" y="93" class="d">reçu</text><text x="10" y="164" class="ttx">CPC</text><text x="10" y="181" class="d">envoyé</text>
-<path d="M92 92H744" class="ax"/>
-<rect x="92.7" y="60" width="16.9" height="32" class="bj"/>
-<rect x="178.5" y="60" width="26.1" height="32" class="be"/>
-<rect x="206.0" y="60" width="16.9" height="32" class="be"/>
-<rect x="292.9" y="60" width="7.8" height="32" class="bj"/>
-<rect x="378.7" y="60" width="16.9" height="32" class="bj"/>
-<rect x="578.9" y="60" width="16.9" height="32" class="be"/>
-<rect x="664.7" y="60" width="16.9" height="32" class="bj"/>
-<path d="M92 180H744" class="ax"/>
-<rect x="206.5" y="148" width="7.8" height="32" class="br"/>
-<rect x="274.0" y="148" width="26.1" height="32" class="bx"/>
-<rect x="359.8" y="148" width="26.1" height="32" class="bx"/>
-<rect x="597.5" y="148" width="7.8" height="32" class="br"/>
-<rect x="664.4" y="148" width="26.1" height="32" class="bx"/>
-<text x="200.7" y="52" text-anchor="middle" class="trx">do + mi</text>
-<text x="586.8" y="52" text-anchor="middle" class="trx">do relâché</text>
-<text x="296.5" y="52" text-anchor="middle" class="d">horloge</text>
-<text x="398.0" y="52" text-anchor="middle" class="d">time code</text>
-<text x="207.8" y="140" text-anchor="middle" class="d">réveil</text>
-<text x="287.9" y="140" text-anchor="middle" class="ttx">do</text>
-<text x="373.7" y="140" text-anchor="middle" class="ttx">mi</text>
-<text x="595.4" y="140" text-anchor="middle" class="d">réveil</text>
-<text x="681.2" y="140" text-anchor="middle" class="ttx">do relâché</text>
-<path d="M301 186V193H359V186" class="acc"/><text x="330" y="209" text-anchor="middle">2 ms</text>
-</svg>
-</div><figcaption>22 ms de jeu, calculées avec le vrai programme. En bleu, ce que le CPC ne voit pas ou ignore.</figcaption></figure>
-<div class="table-wrap"><table>
-<thead><tr><th>Durée</th><th>Ce qui se passe</th></tr></thead>
-<tbody>
-<tr><td data-label="Durée" class="wrapok"><strong>0,45 ms</strong></td><td data-label="Ce qui se passe" class="wrapok">Le CPC attend la fin du message, puis le traite en moins de 1,4 ms.</td></tr>
-<tr><td data-label="Durée" class="wrapok"><strong>2 ms</strong></td><td data-label="Ce qui se passe" class="wrapok">La pause que le Pro Micro laisse après chaque envoi.</td></tr>
-<tr><td data-label="Durée" class="wrapok"><strong>6 ms</strong></td><td data-label="Ce qui se passe" class="wrapok">Au-delà, le CPC fait peut-être autre chose pendant un instant, comme dessiner un caractère&nbsp;: le Pro Micro le réveille d’un octet sans effet avant la note suivante.</td></tr>
-<tr><td data-label="Durée" class="wrapok"><strong>0,9 s</strong></td><td data-label="Ce qui se passe" class="wrapok">Au-delà, le CPC dessine peut-être son écran&nbsp;: douze octets de réveil l’interrompent.</td></tr>
-</tbody></table></div>
-<ul class="grid">
-<li class="card"><span class="chiffre">0 sur 36&nbsp;472</span><p>messages perdus en simulation&nbsp;: jeu très rapide, molette, changements de son, reprise pendant l’affichage. Sans Pro Micro&nbsp;: 5 à 17&nbsp;%.</p></li>
-<li class="card"><span class="chiffre">3 ms</span><p>de retard sur une note, 9 ms sur la première après une seconde de silence.</p></li>
-<li class="card"><span class="chiffre">3 ms par note</span><p>dans un accord&nbsp;: dix notes plaquées ensemble partent en 30 ms.</p></li>
-</ul>
-</div>
-</section>
-
-<section id="experiences" aria-labelledby="experiences-h">
-<div class="wrap">
-<h2 id="experiences-h">Les expériences</h2>
-<p>Ce montage est la sixième tentative, entre le 24 novembre et le 22 décembre 2026. Les cinq premières ont raté ou montré leurs limites, et chacune a appris quelque chose.</p>
-<div class="table-wrap"><table>
-<thead><tr><th>Date</th><th>Essai</th><th>Sur le vrai CPC</th><th>Ce qu’on a appris</th></tr></thead>
-<tbody>
-<tr><td data-label="Date"><strong>24 nov.</strong></td><td data-label="Essai" class="wrapok">Le module directement sur le CPC, par la prise cassette ou BUSY&nbsp;; tout est décodé par logiciel</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict non">Notes ratées</span></td><td data-label="Ce qu’on a appris" class="wrapok">La prise cassette marche mal, BUSY bien. Afficher un message rend le CPC sourd 10 à 60 ms.</td></tr>
-<tr><td data-label="Date"><strong>25 nov.</strong></td><td data-label="Essai" class="wrapok">Ne faire que décoder et jouer, afficher seulement après 1 s de silence</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict moyen">Presque parfait</span></td><td data-label="Ce qu’on a appris" class="wrapok">Il ne rate plus qu’en jeu très rapide.</td></tr>
-<tr><td data-label="Date"><strong>25 nov.</strong></td><td data-label="Essai" class="wrapok">8 sons chiptune, affichage pendant le jeu</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict non">Erreurs</span></td><td data-label="Ce qu’on a appris" class="wrapok">Un octet lu à moitié donne un faux statut&nbsp;; et chaque affichage du firmware réactive les interruptions.</td></tr>
-<tr><td data-label="Date"><strong>25 nov.</strong></td><td data-label="Essai" class="wrapok">Lire les octets même pendant le traitement, tout en logiciel</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict non">Échec</span></td><td data-label="Ce qu’on a appris" class="wrapok">Parfait en simulation, pas sur le vrai CPC&nbsp;: la simulation ne suffit pas.</td></tr>
-<tr><td data-label="Date"><strong>25 nov.</strong></td><td data-label="Essai" class="wrapok">MIDITEST v1.1&nbsp;: retour au récepteur qui marchait, avec les sons</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict moyen">Limité</span></td><td data-label="Ce qu’on a appris" class="wrapok">Relié directement, il perd 5 à 15&nbsp;% des messages en jeu dense (simulation).</td></tr>
-<tr><td data-label="Date"><strong>22 déc.</strong></td><td data-label="Essai" class="wrapok">Un Pro Micro entre le module et le CPC</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict oui">Ça marche</span></td><td data-label="Ce qu’on a appris" class="wrapok">7 294 messages reçus du clavier, aucun perdu par le Pro Micro.</td></tr>
-</tbody></table></div>
-<p>Le détail, avec le code et la disquette de chaque étape&nbsp;: <a href="https://github.com/ChristopheCruz/CPC-MIDI/blob/main/docs/experiences.md">carnet des expériences</a>.</p>
-</div>
-</section>
-
-<section id="programme" aria-labelledby="programme-h">
-<div class="wrap">
-<h2 id="programme-h">Le programme du Pro Micro</h2>
-<div class="code-tete"><button class="btn" type="button" id="copier">Copier</button><span id="etat" role="status"></span></div>
-<pre class="code" id="code" tabindex="0">Chargement du programme…</pre>
-<h3>Tout refaire soi-même</h3>
+<h2 id="dev-h">For developers</h2>
+<p>The CPC program is written in Z80 assembly (<a href="https://github.com/EdouardBERGE/rasm">rasm</a>), the Pro Micro’s for the Arduino IDE. The 77 tests run on a PC, in a simulated CPC wired to the real Pro Micro program.</p>
 <pre>git clone https://github.com/ChristopheCruz/CPC-MIDI
-RASM=/chemin/rasm ./build.sh      # la disquette (build.bat sous Windows)
+RASM=/path/to/rasm ./build.sh        # the disk (build.bat on Windows)
 pip install z80
-python tools/test_miditest.py     # MIDITEST sur un CPC simulé
-python tools/test_promicro.py     # le firmware, puis toute la chaîne
-python tools/test_loader.py       # l'écran de chargement</pre>
+python tools/test_miditest.py       # MIDITEST on a simulated CPC
+python tools/test_promicro.py       # the firmware, then the whole chain
+python tools/test_loader.py         # the launch screen</pre>
+<h3>What’s next</h3>
+<p>A <strong>chiptune synth</strong> for the CPC, played from the MIDI keyboard. With the STROBE wire, the CPC will fetch the notes when it is ready, and keep all its time for the sound.</p>
 </div>
 </section>
 
-<section id="suite" aria-labelledby="suite-h">
+<section id="thanks" aria-labelledby="thanks-h">
 <div class="wrap">
-<h2 id="suite-h">La suite</h2>
-<p>MIDITEST est un outil d’essai. Le but est un <strong>synthé chiptune</strong> pour le CPC, joué depuis le clavier MIDI. Avec le fil STROBE, le CPC viendra chercher les notes quand il sera prêt, et gardera tout son temps pour le son.</p>
+<h2 id="thanks-h">Acknowledgements</h2>
+<div class="thanks">
+<div><h3>Sources</h3>
+<ul>
+<li><a href="https://learn.sparkfun.com/tutorials/pro-micro--fio-v3-hookup-guide/hardware-overview-pro-micro">SparkFun’s Pro Micro guide</a></li>
+<li><a href="https://www.cpcwiki.eu/index.php/Connector:Printer_port">CPCWiki, printer port</a></li>
+</ul>
+</div>
+<div><h3>Tools</h3>
+<ul>
+<li><a href="https://github.com/EdouardBERGE/rasm">rasm</a>, the Z80 assembler</li>
+<li><a href="https://github.com/ColinPitrat/caprice32">Caprice32</a>, the emulator used for the tests</li>
+<li>Press Start 2P and VT323 fonts, OFL license</li>
+</ul>
+</div>
+</div>
 </div>
 </section>
 
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<p>Fait avec <span class="heart" aria-label="amour">♥</span> pour le CPC · <a href="https://github.com/ChristopheCruz/CPC-MIDI">CPC-MIDI sur GitHub</a> · <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest">Dernière release</a> · voir aussi <a href="https://seq16.slr-ai.com/fr/">SEQ-16</a>, le séquenceur chiptune, et <a href="https://github.com/ChristopheCruz/CPC-DISK">CPC DISK</a></p>
-<p>Brochages&nbsp;: <a href="https://learn.sparkfun.com/tutorials/pro-micro--fio-v3-hookup-guide/hardware-overview-pro-micro">guide SparkFun du Pro Micro</a>, <a href="https://www.cpcwiki.eu/index.php/Connector:Printer_port">CPCWiki, prise imprimante</a>.</p>
-<p>CPC-MIDI est publié sous <a href="https://github.com/ChristopheCruz/CPC-MIDI/blob/main/LICENSE">licence MIT</a>. Amstrad, Schneider, CPC et Arduino sont des marques de leurs propriétaires respectifs. CPC-MIDI est un projet indépendant.</p>
+<p>Made with <span class="heart" aria-label="love">♥</span> for the CPC · <a href="https://github.com/ChristopheCruz/CPC-MIDI">CPC-MIDI on GitHub</a> · <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest">Latest release</a> · see also <a href="https://seq16.slr-ai.com/">SEQ-16</a>, the chiptune sequencer, and <a href="https://github.com/ChristopheCruz/CPC-DISK">CPC DISK</a>, the disk editor.</p>
+<p>CPC-MIDI is released under the <a href="https://github.com/ChristopheCruz/CPC-MIDI/blob/main/LICENSE">MIT license</a>. Amstrad, Schneider, CPC and Arduino are trademarks of their respective owners. CPC-MIDI is an independent project.</p>
 </div>
 </footer>
-<script>
-{
-  const code = document.getElementById('code'), etat = document.getElementById('etat');
-  let texte = '';
-  fetch('promicro.txt').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
-    texte = t; code.textContent = t;
-  }).catch(() => { code.innerHTML = 'Ouvre <a href="promicro.txt">promicro.txt</a> pour voir le programme.'; });
-  document.getElementById('copier').addEventListener('click', () => {
-    if (!texte) { etat.textContent = 'Programme pas encore chargé.'; return; }
-    const choisir = () => {
-      getSelection().selectAllChildren(code);
-      etat.textContent = 'Programme sélectionné : copie-le avec Ctrl+C.';
-    };
-    if (!navigator.clipboard) return choisir();
-    navigator.clipboard.writeText(texte).then(() => { etat.textContent = 'Programme copié.'; }, choisir);
-  });
-}
-</script>
 </body>
 </html>

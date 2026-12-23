@@ -187,15 +187,6 @@ class Rythme(unittest.TestCase):
         self.assertNotIn("DEBORDEMENT", texte)
 
 
-class Tutoriel(unittest.TestCase):
-    def test_programme_affiche(self):
-        """Le tutoriel montre exactement le programme (build.sh le recopie)."""
-        racine = os.path.dirname(HERE)
-        with open(os.path.join(racine, "promicro", "promicro.ino"), encoding="utf-8") as a, \
-                open(os.path.join(racine, "docs", "promicro.txt"), encoding="utf-8") as b:
-            self.assertEqual(a.read(), b.read())
-
-
 class Essai(unittest.TestCase):
     """Do mi sol sans clavier, pour vérifier le côté CPC."""
     AIR = [(s, n, 100) for n in (60, 64, 67) for s in (0x90, 0x80)]
