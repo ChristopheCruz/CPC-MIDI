@@ -32,7 +32,7 @@
 <p class="tag">TUTORIEL · AMSTRAD CPC 6128</p>
 <h1 id="titre">CPC-MIDI</h1>
 <p class="lead">Joue sur ton Amstrad CPC 6128 avec un clavier MIDI.</p>
-<p>Un module MIDI, un Pro Micro, une résistance et quelques fils. Le Pro Micro reçoit les notes, jette l’horloge, et les donne au CPC au rythme où il peut les jouer, avec 8 sons chiptune sur sa puce sonore.</p>
+<p>Un module MIDI, un Pro Micro, une résistance et quelques fils. Le Pro Micro reçoit les notes, jette l’horloge, et les donne au CPC au rythme où il peut les jouer, avec 24 sons chiptune sur sa puce sonore.</p>
 <div class="actions">
 <a class="btn" href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk">La disquette<small>miditest.dsk</small></a>
 <a class="btn ghost" href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.zip">Le firmware<small>promicro-v1.1.zip</small></a>
@@ -47,12 +47,12 @@
 <div class="wrap">
 <h2 id="trajet-h">Le trajet d’une note</h2>
 <ul class="grid">
-<li class="card"><h3>1. Le clavier</h3><p>Il envoie les notes par sa sortie MIDI OUT, mêlées à son horloge : 48 tops par seconde à 120 BPM.</p></li>
+<li class="card"><h3>1. Le clavier</h3><p>Il envoie les notes par sa sortie MIDI OUT, mêlées à son horloge&nbsp;: 48 tops par seconde à 120 BPM.</p></li>
 <li class="card"><h3>2. Le module</h3><p>Son optocoupleur 6N138 isole le clavier du reste et remet le signal en 0 / 5 V.</p></li>
 <li class="card"><h3>3. Le Pro Micro</h3><p>Il écoute sans jamais s’arrêter, garde les notes en mémoire et les envoie une par une.</p></li>
 <li class="card"><h3>4. Le CPC</h3><p>Le programme MIDITEST lit les notes sur la prise imprimante et les joue sur l’AY-3-8912.</p></li>
 </ul>
-<p class="vu"><strong>Essayé sur un vrai CPC 6128</strong> le 22 décembre 2026 : 7 294 messages reçus du clavier, aucun perdu par le Pro Micro.</p>
+<p class="vu"><strong>Essayé sur un vrai CPC 6128</strong> le 22 décembre 2026&nbsp;: 7 294 messages reçus du clavier, aucun perdu par le Pro Micro.</p>
 </div>
 </section>
 
@@ -66,9 +66,9 @@
 <tr><td data-label="Pièce" class="wrapok"><strong>Clavier MIDI</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Avec une sortie <strong>MIDI OUT</strong> ronde (DIN 5 broches), et son câble.</td></tr>
 <tr><td data-label="Pièce" class="wrapok"><strong>Module MIDI 6N138</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Broches VCC, GND, RX et TX. S’il a un cavalier 3,3 V / 5 V, mets-le sur 5 V.</td></tr>
 <tr><td data-label="Pièce" class="wrapok"><strong>Pro Micro 5 V / 16 MHz</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Puce ATmega32U4. <strong>Pas la version 3,3 V / 8 MHz</strong> : elle ne supporte pas les 5 V du CPC.</td></tr>
-<tr><td data-label="Pièce" class="wrapok"><strong>Résistance de 470 Ω</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Jaune, violet, marron. Une suffit ; deux si tu câbles aussi STROBE. Elle protège les entrées quand un appareil est allumé et l’autre éteint.</td></tr>
+<tr><td data-label="Pièce" class="wrapok"><strong>Résistance de 470 Ω</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Jaune, violet, marron. Une suffit&nbsp;; deux si tu câbles aussi STROBE. Elle protège les entrées quand un appareil est allumé et l’autre éteint.</td></tr>
 <tr><td data-label="Pièce" class="wrapok"><strong>Fiche pour la prise imprimante</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">34 contacts, qui s’enfiche sur la carte du CPC. Les Schneider allemands ont une prise Centronics.</td></tr>
-<tr><td data-label="Pièce" class="wrapok"><strong>Câble et chargeur USB</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Un câble qui transmet les données, pas seulement la charge : il sert à programmer la carte, puis à l’alimenter.</td></tr>
+<tr><td data-label="Pièce" class="wrapok"><strong>Câble et chargeur USB</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Un câble qui transmet les données, pas seulement la charge&nbsp;: il sert à programmer la carte, puis à l’alimenter.</td></tr>
 <tr><td data-label="Pièce" class="wrapok"><strong>Outils</strong></td><td data-label="Ce qu’il faut savoir" class="wrapok">Un fer à souder, un multimètre, et un PC pour la première étape.</td></tr>
 </tbody></table></div>
 </div>
@@ -76,30 +76,30 @@
 
 <section id="programmer" aria-labelledby="programmer-h">
 <div class="wrap">
-<h2 id="programmer-h">Étape 1 : programmer le Pro Micro</h2>
-<p>Commence par la carte seule, reliée au PC : tu sauras tout de suite si elle marche.</p>
+<h2 id="programmer-h">Étape 1&nbsp;: programmer le Pro Micro</h2>
+<p>Commence par la carte seule, reliée au PC&nbsp;: tu sauras tout de suite si elle marche.</p>
 <h3>Avec l’IDE Arduino</h3>
 <ol class="steps">
 <li>Installe l’<a href="https://www.arduino.cc/en/software">IDE Arduino</a>. Aucune bibliothèque à ajouter.</li>
 <li>Décompresse <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.zip">promicro-v1.1.zip</a> et ouvre <code>promicro.ino</code>, ou colle <a href="#programme">le programme</a> donné en bas de page.</li>
-<li>Outils, Type de carte : <strong>Arduino Leonardo</strong>. Le Pro Micro a la même puce.</li>
-<li>Outils, Port : celui qui apparaît quand tu branches la carte.</li>
+<li>Outils, Type de carte&nbsp;: <strong>Arduino Leonardo</strong>. Le Pro Micro a la même puce.</li>
+<li>Outils, Port&nbsp;: celui qui apparaît quand tu branches la carte.</li>
 <li>Clique sur Téléverser.</li>
 </ol>
 <h3>Sans l’IDE</h3>
-<p>Avec <a href="https://arduino.github.io/arduino-cli/">arduino-cli</a> et le fichier <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.hex">promicro-v1.1.hex</a> (remplace <code>COM10</code> par ton port) :</p>
+<p>Avec <a href="https://arduino.github.io/arduino-cli/">arduino-cli</a> et le fichier <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.hex">promicro-v1.1.hex</a> (remplace <code>COM10</code> par ton port)&nbsp;:</p>
 <pre>arduino-cli core install arduino:avr
 arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <p class="note">Sous Linux ou macOS, le port ressemble plutôt à <code>/dev/ttyACM0</code>.</p>
-<div class="vu"><p><strong>À vérifier :</strong> dans le moniteur série de l’IDE, tape <code>c</code>. Une ligne de compteurs s’affiche.</p>
-<p>Puis mesure entre VCC et GND : <strong>environ 5 V</strong>. Si tu lis 3,3 V, ne relie pas cette carte au CPC.</p></div>
+<div class="vu"><p><strong>À vérifier&nbsp;:</strong> dans le moniteur série de l’IDE, tape <code>c</code>. Une ligne de compteurs s’affiche.</p>
+<p>Puis mesure entre VCC et GND&nbsp;: <strong>environ 5 V</strong>. Si tu lis 3,3 V, ne relie pas cette carte au CPC.</p></div>
 </div>
 </section>
 
 <section id="cabler" aria-labelledby="cabler-h">
 <div class="wrap">
-<h2 id="cabler-h">Étape 2 : câbler</h2>
-<div class="callout"><p><strong>Tout doit être éteint</strong>, le CPC aussi. Si le module MIDI était relié directement au CPC, retire d’abord ce fil : la broche 11 ne doit recevoir que le Pro Micro.</p></div>
+<h2 id="cabler-h">Étape 2&nbsp;: câbler</h2>
+<div class="callout"><p><strong>Tout doit être éteint</strong>, le CPC aussi. Si le module MIDI était relié directement au CPC, retire d’abord ce fil&nbsp;: la broche 11 ne doit recevoir que le Pro Micro.</p></div>
 <figure><div class="fig" tabindex="0" aria-label="Schéma de câblage, défilable">
 <svg viewBox="0 0 760 492" role="img" aria-label="Câblage : le module MIDI reçoit son 5 V et sa masse du Pro Micro, son RX va sur RXI ; TXO du Pro Micro va par 470 ohms sur la broche 11 (BUSY) de la prise imprimante du CPC ; les masses sont communes ; STROBE, broche 1, ira plus tard sur la broche 2">
 <defs><marker id="fl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0H2V1H4V2H6V3H8V5H6V6H4V7H2V8H0z" fill="context-stroke"/></marker></defs>
@@ -315,16 +315,16 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <text x="527" y="394" text-anchor="middle" class="ttx">notes triées</text>
 <text x="527" y="226" text-anchor="middle" class="d">pour plus tard</text>
 </svg>
-</div><figcaption>Cartes vues de dessus, prise USB du Pro Micro vers le bas : TXO et RAW sont les plus proches d’elle. Fie-toi aux noms imprimés, l’ordre des broches du module change d’un modèle à l’autre.</figcaption></figure>
+</div><figcaption>Cartes vues de dessus, prise USB du Pro Micro vers le bas&nbsp;: TXO et RAW sont les plus proches d’elle. Fie-toi aux noms imprimés, l’ordre des broches du module change d’un modèle à l’autre.</figcaption></figure>
 <div class="table-wrap"><table>
 <thead><tr><th>Fil</th><th>De</th><th>Vers</th><th>À savoir</th></tr></thead>
 <tbody>
 <tr><td data-label="Fil" class="wrapok"><i class="trait v5"></i><strong>5 V</strong></td><td data-label="De" class="wrapok">Pro Micro <strong>VCC</strong></td><td data-label="Vers" class="wrapok">Module <strong>VCC</strong></td><td data-label="À savoir" class="wrapok">Le module n’a besoin d’aucune autre alimentation.</td></tr>
-<tr><td data-label="Fil" class="wrapok"><i class="trait gnd"></i><strong>Masse</strong></td><td data-label="De" class="wrapok">Pro Micro <strong>GND</strong></td><td data-label="Vers" class="wrapok">Module <strong>GND</strong></td><td data-label="À savoir" class="wrapok">Les GND du Pro Micro sont reliés entre eux : prends le plus pratique.</td></tr>
-<tr><td data-label="Fil" class="wrapok"><i class="trait rx"></i><strong>Notes reçues</strong></td><td data-label="De" class="wrapok">Module <strong>RX</strong></td><td data-label="Vers" class="wrapok">Pro Micro <strong>RXI</strong> (broche 0)</td><td data-label="À savoir" class="wrapok">RX sur RX, sans croiser. Souvent imprimé « RX1 » sur les copies.</td></tr>
-<tr><td data-label="Fil" class="wrapok"><i class="trait gnd"></i><strong>Masse</strong></td><td data-label="De" class="wrapok">Pro Micro <strong>GND</strong></td><td data-label="Vers" class="wrapok">CPC, une broche de <strong>19 à 26</strong></td><td data-label="À savoir" class="wrapok">Indispensable : sans elle, rien ne passe.</td></tr>
-<tr><td data-label="Fil" class="wrapok"><i class="trait tx"></i><strong>Notes triées</strong></td><td data-label="De" class="wrapok">Pro Micro <strong>TXO</strong> (broche 1)</td><td data-label="Vers" class="wrapok">CPC <strong>11</strong> (BUSY), par 470 Ω</td><td data-label="À savoir" class="wrapok">Souvent imprimé « TX0 » sur les copies.</td></tr>
-<tr><td data-label="Fil" class="wrapok"><i class="trait st"></i><strong>Plus tard</strong></td><td data-label="De" class="wrapok">CPC <strong>1</strong> (STROBE), par 470 Ω</td><td data-label="Vers" class="wrapok">Pro Micro <strong>2</strong></td><td data-label="À savoir" class="wrapok">Facultatif : servira au futur synthé, quand le CPC viendra chercher les notes.</td></tr>
+<tr><td data-label="Fil" class="wrapok"><i class="trait gnd"></i><strong>Masse</strong></td><td data-label="De" class="wrapok">Pro Micro <strong>GND</strong></td><td data-label="Vers" class="wrapok">Module <strong>GND</strong></td><td data-label="À savoir" class="wrapok">Les GND du Pro Micro sont reliés entre eux&nbsp;: prends le plus pratique.</td></tr>
+<tr><td data-label="Fil" class="wrapok"><i class="trait rx"></i><strong>Notes reçues</strong></td><td data-label="De" class="wrapok">Module <strong>RX</strong></td><td data-label="Vers" class="wrapok">Pro Micro <strong>RXI</strong> (broche 0)</td><td data-label="À savoir" class="wrapok">RX sur RX, sans croiser. Souvent imprimé «&nbsp;RX1&nbsp;» sur les copies.</td></tr>
+<tr><td data-label="Fil" class="wrapok"><i class="trait gnd"></i><strong>Masse</strong></td><td data-label="De" class="wrapok">Pro Micro <strong>GND</strong></td><td data-label="Vers" class="wrapok">CPC, une broche de <strong>19 à 26</strong></td><td data-label="À savoir" class="wrapok">Indispensable&nbsp;: sans elle, rien ne passe.</td></tr>
+<tr><td data-label="Fil" class="wrapok"><i class="trait tx"></i><strong>Notes triées</strong></td><td data-label="De" class="wrapok">Pro Micro <strong>TXO</strong> (broche 1)</td><td data-label="Vers" class="wrapok">CPC <strong>11</strong> (BUSY), par 470 Ω</td><td data-label="À savoir" class="wrapok">Souvent imprimé «&nbsp;TX0&nbsp;» sur les copies.</td></tr>
+<tr><td data-label="Fil" class="wrapok"><i class="trait st"></i><strong>Plus tard</strong></td><td data-label="De" class="wrapok">CPC <strong>1</strong> (STROBE), par 470 Ω</td><td data-label="Vers" class="wrapok">Pro Micro <strong>2</strong></td><td data-label="À savoir" class="wrapok">Facultatif&nbsp;: servira au futur synthé, quand le CPC viendra chercher les notes.</td></tr>
 </tbody></table></div>
 
 <h3>Trouver la 11 et la masse sur le CPC</h3>
@@ -366,14 +366,14 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <rect x="689" y="62" width="30" height="38" class="c0"/><text x="704" y="45" text-anchor="middle" class="off">17</text>
 <rect x="689" y="112" width="30" height="38" class="c0"/><text x="704" y="178" text-anchor="middle" class="off">35</text>
 <text x="48" y="18" text-anchor="middle" class="tst">STROBE</text><text x="458" y="18" text-anchor="middle" class="ttx">BUSY</text>
-<path d="M33 188V195H350V188" class="acc"/><text x="191" y="212" text-anchor="middle">masse : une seule suffit</text>
+<path d="M33 188V195H350V188" class="acc"/><text x="191" y="212" text-anchor="middle">masse&nbsp;: une seule suffit</text>
 </svg>
-</div><figcaption>Numérotation Centronics, sans 18 ni 36 : chaque broche fait face à celle qui porte son numéro plus 18. Les documents ne disent pas quelle rangée est en haut : repère la broche 1 sur la carte ou sur ta fiche avant de souder.</figcaption></figure>
+</div><figcaption>Numérotation Centronics, sans 18 ni 36&nbsp;: chaque broche fait face à celle qui porte son numéro plus 18. Les documents ne disent pas quelle rangée est en haut&nbsp;: repère la broche 1 sur la carte ou sur ta fiche avant de souder.</figcaption></figure>
 
-<div class="vu"><p><strong>Avant d’allumer, au multimètre :</strong></p>
+<div class="vu"><p><strong>Avant d’allumer, au multimètre&nbsp;:</strong></p>
 <ul>
-<li>la 11 ne touche ni ses voisines, ni la masse ;</li>
-<li>la masse du CPC, celle du Pro Micro et celle du module se touchent ;</li>
+<li>la 11 ne touche ni ses voisines, ni la masse&nbsp;;</li>
+<li>la masse du CPC, celle du Pro Micro et celle du module se touchent&nbsp;;</li>
 <li>entre TXO et la 11, tu lis environ 470 Ω.</li>
 </ul></div>
 </div>
@@ -381,30 +381,30 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 
 <section id="disquette" aria-labelledby="disquette-h">
 <div class="wrap">
-<h2 id="disquette-h">Étape 3 : préparer la disquette</h2>
-<p>Télécharge <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk"><strong>miditest.dsk</strong></a>. Elle contient MIDITEST v1.1 et son écran de chargement.</p>
+<h2 id="disquette-h">Étape 3&nbsp;: préparer la disquette</h2>
+<p>Télécharge <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk"><strong>miditest.dsk</strong></a>. Elle contient MIDITEST v1.2 et son image de lancement.</p>
 <ul>
-<li><strong>Lecteur Gotek :</strong> mets l’image sur la clé USB. <a href="https://github.com/ChristopheCruz/CPC-DISK/releases/latest">CPC DISK</a> prépare la clé pour toi, onglet Gotek USB.</li>
-<li><strong>Disquette 3 pouces :</strong> écris l’image avec ton outil habituel.</li>
-<li><strong>Émulateur :</strong> pratique pour découvrir les écrans, mais il n’y a pas d’entrée MIDI.</li>
+<li><strong>Lecteur Gotek&nbsp;:</strong> mets l’image sur la clé USB. <a href="https://github.com/ChristopheCruz/CPC-DISK/releases/latest">CPC DISK</a> prépare la clé pour toi, onglet Gotek USB.</li>
+<li><strong>Disquette 3 pouces&nbsp;:</strong> écris l’image avec ton outil habituel.</li>
+<li><strong>Émulateur&nbsp;:</strong> pratique pour découvrir les écrans, mais il n’y a pas d’entrée MIDI.</li>
 </ul>
 </div>
 </section>
 
 <section id="essai" aria-labelledby="essai-h">
 <div class="wrap">
-<h2 id="essai-h">Étape 4 : écouter, sans clavier</h2>
+<h2 id="essai-h">Étape 4&nbsp;: écouter, sans clavier</h2>
 <p>Tant que rien n’arrive du clavier, le Pro Micro joue <strong>do mi sol</strong> toutes les 4 secondes. Tu vérifies ainsi la moitié du montage avant de brancher l’autre.</p>
 <div class="split wide-left">
-<figure class="crt-fig"><div class="crt defile" tabindex="0"><img class="net" src="assets/img/menu.png" width="1344" height="864" alt="Le menu de MIDITEST v1.1 avec ses quatre tests" loading="lazy" decoding="async"></div><figcaption><strong>Le menu de MIDITEST</strong>L’entrée BUSY est déjà choisie.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/menu.png" width="1344" height="864" alt="Le menu de MIDITEST v1.2 : l’image du projet, puis les quatre tests" loading="lazy" decoding="async"></div><figcaption><strong>Le menu de MIDITEST</strong>L’entrée BUSY est déjà choisie.</figcaption></figure>
 <div>
 <ol class="steps">
 <li>Alimente le Pro Micro avec le chargeur USB.</li>
-<li>Allume le CPC, mets la disquette et tape <code>RUN"MIDITEST</code>.</li>
+<li>Allume le CPC, mets la disquette et tape <code>RUN"MIDITEST</code>. L’image reste affichée 4 secondes&nbsp;; une touche fait passer au menu.</li>
 <li>Au menu, choisis <kbd>4</kbd> JOUER.</li>
 </ol>
 <p class="vu"><strong>Tu dois entendre</strong> do mi sol toutes les 4 secondes. Le voyant TX du Pro Micro clignote à chaque note.</p>
-<div class="callout"><p><strong>Toujours dans cet ordre :</strong> le Pro Micro d’abord, le test ensuite. MIDITEST mesure le niveau de repos de la ligne au lancement de chaque test.</p></div>
+<div class="callout"><p><strong>Toujours dans cet ordre&nbsp;:</strong> le Pro Micro d’abord, le test ensuite. MIDITEST mesure le niveau de repos de la ligne au lancement de chaque test.</p></div>
 </div>
 </div>
 </div>
@@ -412,37 +412,55 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 
 <section id="jouer" aria-labelledby="jouer-h">
 <div class="wrap">
-<h2 id="jouer-h">Étape 5 : brancher le clavier et jouer</h2>
+<h2 id="jouer-h">Étape 5&nbsp;: brancher le clavier et jouer</h2>
 <div class="split wide-left">
-<figure class="crt-fig"><div class="crt defile" tabindex="0"><img class="net" src="assets/img/jouer.png" width="1344" height="864" alt="Le test JOUER : dernière note G 2, instrument BUZZER choisi, 0 erreur" loading="lazy" decoding="async"></div><figcaption><strong>Le test JOUER</strong>Un sol grave joué avec le son BUZZER. « Erreurs » doit rester à 0.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/jouer.png" width="1344" height="864" alt="Le test JOUER : la liste des 24 sons, Vibrato choisi, dernière note C 5, molette poussée, touches tenues en cyan sur un clavier de piano, 0 erreur" loading="lazy" decoding="async"></div><figcaption><strong>Le test JOUER</strong>Quatre touches tenues, la dernière sonne, avec le son Vibrato et la molette poussée. «&nbsp;Erreurs&nbsp;» doit rester à 0.</figcaption></figure>
 <div>
 <ol class="steps">
 <li>Relie la sortie <strong>MIDI OUT</strong> du clavier à l’entrée <strong>MIDI IN</strong> du module.</li>
-<li>Allume le clavier : do mi sol s’arrête dès qu’il parle.</li>
+<li>Allume le clavier&nbsp;: do mi sol s’arrête dès qu’il parle.</li>
 <li>Joue. Le voyant RX du Pro Micro clignote à chaque note, et le CPC la joue.</li>
 </ol>
-<p>MIDITEST a <strong>une seule voix</strong> : chaque note remplace la précédente.</p>
+<p>MIDITEST joue <strong>une note à la fois</strong> : chaque note remplace la précédente. Certains sons en font un accord, un arpège ou un écho.</p>
 <ul>
-<li><kbd>↑</kbd> <kbd>↓</kbd> changent de son, comme les programmes 1 à 8 du clavier MIDI.</li>
-<li><kbd>RETURN</kbd> affiche tout de suite la dernière note et les compteurs.</li>
+<li><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> changent de son, comme les programmes 1 à 24 du clavier MIDI.</li>
+<li>La <strong>molette de hauteur</strong> plie la note, jusqu’à 2 demi-tons plus haut ou plus bas. Elle n’agit pas sur Bruit, Laser et Batterie.</li>
+<li><kbd>RETURN</kbd> affiche tout de suite les compteurs. Attends d’avoir fini de jouer&nbsp;: une note pourrait manquer.</li>
 <li><kbd>ESPACE</kbd> revient au menu.</li>
 </ul>
 </div>
 </div>
-<h3>Les 8 sons</h3>
-<div class="table-wrap"><table>
+<h3>Les 24 sons</h3>
+<div class="table-wrap sons"><table>
 <thead><tr><th>N°</th><th>Son</th><th>Ce que fait la puce</th><th>Idéal pour</th></tr></thead>
 <tbody>
-<tr><td data-label="N°" class="wrapok">1</td><td data-label="Son" class="wrapok"><strong>CARRE</strong></td><td data-label="Ce que fait la puce" class="wrapok">voie A, volume selon la force de frappe</td><td data-label="Idéal pour" class="wrapok">mélodies</td></tr>
-<tr><td data-label="N°" class="wrapok">2</td><td data-label="Son" class="wrapok"><strong>OCTAVE</strong></td><td data-label="Ce que fait la puce" class="wrapok">voies A et B, B une octave au-dessus</td><td data-label="Idéal pour" class="wrapok">solos</td></tr>
-<tr><td data-label="N°" class="wrapok">3</td><td data-label="Son" class="wrapok"><strong>CHORUS</strong></td><td data-label="Ce que fait la puce" class="wrapok">deux voix un peu désaccordées</td><td data-label="Idéal pour" class="wrapok">nappes, sons larges</td></tr>
-<tr><td data-label="N°" class="wrapok">4</td><td data-label="Son" class="wrapok"><strong>BUZZER</strong></td><td data-label="Ce que fait la puce" class="wrapok">enveloppe en dents de scie à la hauteur de la note</td><td data-label="Idéal pour" class="wrapok">basses qui grognent</td></tr>
-<tr><td data-label="N°" class="wrapok">5</td><td data-label="Son" class="wrapok"><strong>TRIANGLE</strong></td><td data-label="Ce que fait la puce" class="wrapok">enveloppe en triangle</td><td data-label="Idéal pour" class="wrapok">basses douces</td></tr>
-<tr><td data-label="N°" class="wrapok">6</td><td data-label="Son" class="wrapok"><strong>SYNC</strong></td><td data-label="Ce que fait la puce" class="wrapok">carré et dents de scie à la même hauteur</td><td data-label="Idéal pour" class="wrapok">sons riches</td></tr>
-<tr><td data-label="N°" class="wrapok">7</td><td data-label="Son" class="wrapok"><strong>PINCE</strong></td><td data-label="Ce que fait la puce" class="wrapok">carré qui s’éteint en 0,8 s</td><td data-label="Idéal pour" class="wrapok">harpe, clavecin</td></tr>
-<tr><td data-label="N°" class="wrapok">8</td><td data-label="Son" class="wrapok"><strong>BRUIT</strong></td><td data-label="Ce que fait la puce" class="wrapok">bruit qui s’éteint en 0,2 s</td><td data-label="Idéal pour" class="wrapok">percussions</td></tr>
+<tr><td data-label="N°" class="wrapok">1</td><td data-label="Son" class="wrapok"><strong>Carré</strong></td><td data-label="Ce que fait la puce" class="wrapok">une voie, volume selon la force de frappe</td><td data-label="Idéal pour" class="wrapok">mélodies</td></tr>
+<tr><td data-label="N°" class="wrapok">2</td><td data-label="Son" class="wrapok"><strong>Octave</strong></td><td data-label="Ce que fait la puce" class="wrapok">deux voies, la deuxième une octave au-dessus</td><td data-label="Idéal pour" class="wrapok">solos</td></tr>
+<tr><td data-label="N°" class="wrapok">3</td><td data-label="Son" class="wrapok"><strong>Chorus</strong></td><td data-label="Ce que fait la puce" class="wrapok">deux voies un peu désaccordées</td><td data-label="Idéal pour" class="wrapok">nappes, sons larges</td></tr>
+<tr><td data-label="N°" class="wrapok">4</td><td data-label="Son" class="wrapok"><strong>Buzzer</strong></td><td data-label="Ce que fait la puce" class="wrapok">enveloppe en dents de scie, à la hauteur de la note</td><td data-label="Idéal pour" class="wrapok">basses qui grognent</td></tr>
+<tr><td data-label="N°" class="wrapok">5</td><td data-label="Son" class="wrapok"><strong>Triangle</strong></td><td data-label="Ce que fait la puce" class="wrapok">enveloppe en triangle</td><td data-label="Idéal pour" class="wrapok">basses douces</td></tr>
+<tr><td data-label="N°" class="wrapok">6</td><td data-label="Son" class="wrapok"><strong>Sync</strong></td><td data-label="Ce que fait la puce" class="wrapok">carré et dents de scie à la même hauteur</td><td data-label="Idéal pour" class="wrapok">sons riches</td></tr>
+<tr><td data-label="N°" class="wrapok">7</td><td data-label="Son" class="wrapok"><strong>Pincé</strong></td><td data-label="Ce que fait la puce" class="wrapok">carré qui s’éteint en 0,8 s</td><td data-label="Idéal pour" class="wrapok">harpe, clavecin</td></tr>
+<tr><td data-label="N°" class="wrapok">8</td><td data-label="Son" class="wrapok"><strong>Bruit</strong></td><td data-label="Ce que fait la puce" class="wrapok">bruit qui s’éteint en 0,2 s</td><td data-label="Idéal pour" class="wrapok">percussions</td></tr>
+<tr><td data-label="N°" class="wrapok">9</td><td data-label="Son" class="wrapok"><strong>Vibrato</strong></td><td data-label="Ce que fait la puce" class="wrapok">carré qui se met à trembler après 0,2 s</td><td data-label="Idéal pour" class="wrapok">mélodies lentes</td></tr>
+<tr><td data-label="N°" class="wrapok">10</td><td data-label="Son" class="wrapok"><strong>Écho</strong></td><td data-label="Ce que fait la puce" class="wrapok">la note, puis deux répétitions de plus en plus douces</td><td data-label="Idéal pour" class="wrapok">mélodies aérées</td></tr>
+<tr><td data-label="N°" class="wrapok">11</td><td data-label="Son" class="wrapok"><strong>Basse</strong></td><td data-label="Ce que fait la puce" class="wrapok">carré, et dents de scie une octave dessous</td><td data-label="Idéal pour" class="wrapok">lignes de basse</td></tr>
+<tr><td data-label="N°" class="wrapok">12</td><td data-label="Son" class="wrapok"><strong>Orgue</strong></td><td data-label="Ce que fait la puce" class="wrapok">la note, son octave et la quinte du dessus</td><td data-label="Idéal pour" class="wrapok">accords tenus, hymnes</td></tr>
+<tr><td data-label="N°" class="wrapok">13</td><td data-label="Son" class="wrapok"><strong>Cordes</strong></td><td data-label="Ce que fait la puce" class="wrapok">trois voies désaccordées, volume qui monte puis redescend en douceur</td><td data-label="Idéal pour" class="wrapok">nappes</td></tr>
+<tr><td data-label="N°" class="wrapok">14</td><td data-label="Son" class="wrapok"><strong>Cloche</strong></td><td data-label="Ce que fait la puce" class="wrapok">trois partiels qui s’éteignent, les aigus d’abord</td><td data-label="Idéal pour" class="wrapok">carillons</td></tr>
+<tr><td data-label="N°" class="wrapok">15</td><td data-label="Son" class="wrapok"><strong>Quinte</strong></td><td data-label="Ce que fait la puce" class="wrapok">note, quinte et octave</td><td data-label="Idéal pour" class="wrapok">riffs puissants</td></tr>
+<tr><td data-label="N°" class="wrapok">16</td><td data-label="Son" class="wrapok"><strong>Majeur</strong></td><td data-label="Ce que fait la puce" class="wrapok">un accord majeur par touche</td><td data-label="Idéal pour" class="wrapok">accompagnements</td></tr>
+<tr><td data-label="N°" class="wrapok">17</td><td data-label="Son" class="wrapok"><strong>Mineur</strong></td><td data-label="Ce que fait la puce" class="wrapok">un accord mineur par touche</td><td data-label="Idéal pour" class="wrapok">accompagnements</td></tr>
+<tr><td data-label="N°" class="wrapok">18</td><td data-label="Son" class="wrapok"><strong>Arpège</strong></td><td data-label="Ce que fait la puce" class="wrapok">un accord majeur égrené, 46 notes par seconde</td><td data-label="Idéal pour" class="wrapok">le son chiptune par excellence</td></tr>
+<tr><td data-label="N°" class="wrapok">19</td><td data-label="Son" class="wrapok"><strong>Arp. min.</strong></td><td data-label="Ce que fait la puce" class="wrapok">le même en mineur</td><td data-label="Idéal pour" class="wrapok">ambiances sombres</td></tr>
+<tr><td data-label="N°" class="wrapok">20</td><td data-label="Son" class="wrapok"><strong>Arp. oct.</strong></td><td data-label="Ce que fait la puce" class="wrapok">la note saute sans cesse d’une octave</td><td data-label="Idéal pour" class="wrapok">basses dansantes</td></tr>
+<tr><td data-label="N°" class="wrapok">21</td><td data-label="Son" class="wrapok"><strong>Laser</strong></td><td data-label="Ce que fait la puce" class="wrapok">part deux octaves au-dessus et glisse vers le grave</td><td data-label="Idéal pour" class="wrapok">tirs</td></tr>
+<tr><td data-label="N°" class="wrapok">22</td><td data-label="Son" class="wrapok"><strong>Pièce</strong></td><td data-label="Ce que fait la puce" class="wrapok">deux notes, la deuxième une quarte au-dessus</td><td data-label="Idéal pour" class="wrapok">bonus</td></tr>
+<tr><td data-label="N°" class="wrapok">23</td><td data-label="Son" class="wrapok"><strong>Sirène</strong></td><td data-label="Ce que fait la puce" class="wrapok">monte et descend sans fin</td><td data-label="Idéal pour" class="wrapok">alarmes</td></tr>
+<tr><td data-label="N°" class="wrapok">24</td><td data-label="Son" class="wrapok"><strong>Batterie</strong></td><td data-label="Ce que fait la puce" class="wrapok">une percussion par touche, la même à chaque octave</td><td data-label="Idéal pour" class="wrapok">rythmes</td></tr>
 </tbody></table></div>
-<p class="note">Ils n’utilisent que le matériel de l’AY-3-8912 : enveloppe, bruit et deuxième voix.</p>
+<p class="note">Vibrato, arpèges, échos et glissades viennent du CPC, qui retouche la puce toutes les 7 millisecondes. Le reste, l’AY-3-8912 le fait tout seul.</p>
+<p><strong>Les touches du son Batterie&nbsp;:</strong> do grosse caisse, do&nbsp;# baguette, ré caisse claire, ré&nbsp;# claquement de mains, mi caisse claire aiguë, fa tom grave, fa&nbsp;# charleston fermé, sol tom médium, sol&nbsp;# charleston au pied, la tom aigu, la&nbsp;# charleston ouvert, si cymbale.</p>
 </div>
 </section>
 
@@ -450,16 +468,16 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <div class="wrap">
 <h2 id="tests-h">Les autres tests, pour comprendre le signal</h2>
 <div class="split wide-left">
-<figure class="crt-fig"><div class="crt defile" tabindex="0"><img class="net" src="assets/img/sonde.png" width="1344" height="864" alt="Le test SONDE : 98 fronts sur BUSY, aucun sur la cassette" loading="lazy" decoding="async"></div></figure>
-<div><h3>1. SONDE : le signal arrive-t-il ?</h3>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/sonde.png" width="1344" height="864" alt="Le test SONDE : 84 fronts sur BUSY, aucun sur la cassette" loading="lazy" decoding="async"></div></figure>
+<div><h3>1. SONDE&nbsp;: le signal arrive-t-il&nbsp;?</h3>
 <p>MIDITEST compte les fronts, c’est-à-dire les changements 0 / 1, sur les deux entrées. Ceux de BUSY doivent augmenter quand tu joues, et rester à 0 sinon.</p></div>
-<figure class="crt-fig"><div class="crt defile" tabindex="0"><img class="net" src="assets/img/capture.png" width="1344" height="864" alt="Le test CAPTURE : 12 octets décodés sur BUSY, impulsions de 32 microsecondes, verdict OK" loading="lazy" decoding="async"></div></figure>
-<div><h3>2. CAPTURE : est-il propre ?</h3>
-<p>205 ms enregistrées, puis un verdict : OK, RIEN, BRUIT ou DEFORME. Avec un bon montage, les impulsions les plus courtes font 32 µs. <kbd>T</kbd> dessine le signal.</p>
-<p class="note">Les 80 isolés sont les octets de réveil du Pro Micro.</p></div>
-<figure class="crt-fig"><div class="crt defile" tabindex="0"><img class="net" src="assets/img/reception.png" width="1344" height="864" alt="Le test RECEPTION : notes, modulation, molette et programme affichés en clair" loading="lazy" decoding="async"></div></figure>
-<div><h3>3. RECEPTION : que dit le clavier ?</h3>
-<p>Chaque message en clair : notes, contrôleurs, molette, programmes. L’écran se met à jour après 1 s de silence, ou tout de suite avec <kbd>RETURN</kbd>.</p></div>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/capture.png" width="1344" height="864" alt="Le test CAPTURE : 12 octets décodés sur BUSY, impulsions de 32 microsecondes, verdict OK" loading="lazy" decoding="async"></div></figure>
+<div><h3>2. CAPTURE&nbsp;: est-il propre&nbsp;?</h3>
+<p>205 ms enregistrées, puis un verdict&nbsp;: OK, RIEN, BRUIT ou DEFORME. Avec un bon montage, les impulsions les plus courtes font 32 µs. <kbd>T</kbd> dessine le signal.</p>
+<p class="note">Les 80 isolés sont les octets de réveil du Pro Micro. Le tout premier est parfois lu de travers (C0)&nbsp;: la capture démarre au milieu de son premier bit.</p></div>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/reception.png" width="1344" height="864" alt="Le test RECEPTION : notes, modulation, molette et programme affichés en clair" loading="lazy" decoding="async"></div></figure>
+<div><h3>3. RECEPTION&nbsp;: que dit le clavier&nbsp;?</h3>
+<p>Chaque message en clair&nbsp;: notes, contrôleurs, molette, programmes. L’écran se met à jour après 1 s de silence, ou tout de suite avec <kbd>RETURN</kbd>.</p></div>
 </div>
 </div>
 </section>
@@ -472,21 +490,22 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <tbody>
 <tr><td data-label="Ce qui se passe" class="wrapok"><strong>Pas de do mi sol, le voyant TX clignote</strong></td><td data-label="Où regarder" class="wrapok">La masse ou la broche 11. Le test 1 (SONDE) doit compter des fronts sur BUSY toutes les 4 secondes.</td></tr>
 <tr><td data-label="Ce qui se passe" class="wrapok"><strong>Pas de do mi sol, le voyant TX reste éteint</strong></td><td data-label="Où regarder" class="wrapok">Programme non téléversé, ou Pro Micro non alimenté.</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>Do mi sol continue quand tu joues</strong></td><td data-label="Où regarder" class="wrapok">Rien n’arrive du module : RX va bien sur RXI, et pas sur TXO ? 5 V entre VCC et GND du module ? Câble MIDI sur la sortie OUT du clavier ?</td></tr>
+<tr><td data-label="Ce qui se passe" class="wrapok"><strong>Do mi sol continue quand tu joues</strong></td><td data-label="Où regarder" class="wrapok">Rien n’arrive du module&nbsp;: RX va bien sur RXI, et pas sur TXO&nbsp;? 5 V entre VCC et GND du module&nbsp;? Câble MIDI sur la sortie OUT du clavier&nbsp;?</td></tr>
 <tr><td data-label="Ce qui se passe" class="wrapok"><strong>Les voyants clignotent, le CPC reste muet ou joue faux</strong></td><td data-label="Où regarder" class="wrapok">Le Pro Micro n’était pas alimenté au lancement du test. Reviens au menu (<kbd>ESPACE</kbd>) et relance JOUER.</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>« Erreurs » monte</strong></td><td data-label="Où regarder" class="wrapok">Masse absente ou mauvais contact sur la 11.</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>« Sautes » monte</strong></td><td data-label="Où regarder" class="wrapok">Normal : ce sont les octets de réveil du Pro Micro, pas des notes.</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>Une note manque juste après un changement de programme</strong></td><td data-label="Où regarder" class="wrapok">Limite connue : pendant 0,2 s, MIDITEST déplace son repère à l’écran, et une note sur trente environ peut manquer.</td></tr>
-<tr><td data-label="Ce qui se passe" class="wrapok"><strong>L’IDE ne voit pas la carte</strong></td><td data-label="Où regarder" class="wrapok">Câble USB prévu seulement pour la charge ? Sinon, relie RST à GND deux fois de suite : la carte attend un programme pendant 8 secondes, parfois sur un autre port.</td></tr>
+<tr><td data-label="Ce qui se passe" class="wrapok"><strong>«&nbsp;Erreurs&nbsp;» monte</strong></td><td data-label="Où regarder" class="wrapok">Masse absente ou mauvais contact sur la 11.</td></tr>
+<tr><td data-label="Ce qui se passe" class="wrapok"><strong>«&nbsp;Sautes&nbsp;» monte</strong></td><td data-label="Où regarder" class="wrapok">Normal&nbsp;: ce sont les octets de réveil du Pro Micro, pas des notes.</td></tr>
+<tr><td data-label="Ce qui se passe" class="wrapok"><strong>Une note manque quand tu appuies sur RETURN</strong></td><td data-label="Où regarder" class="wrapok">Normal&nbsp;: le CPC redessine ses compteurs d’un coup. Attends d’avoir fini de jouer.</td></tr>
+<tr><td data-label="Ce qui se passe" class="wrapok"><strong>Tout sonne un peu faux</strong></td><td data-label="Où regarder" class="wrapok">Le curseur «&nbsp;Molette&nbsp;» est-il au milieu&nbsp;? Sinon, remets la molette du clavier au repos, ou relance JOUER.</td></tr>
+<tr><td data-label="Ce qui se passe" class="wrapok"><strong>L’IDE ne voit pas la carte</strong></td><td data-label="Où regarder" class="wrapok">Câble USB prévu seulement pour la charge&nbsp;? Sinon, relie RST à GND deux fois de suite&nbsp;: la carte attend un programme pendant 8 secondes, parfois sur un autre port.</td></tr>
 </tbody></table></div>
-<p>Le moniteur série de l’IDE Arduino aide aussi : il affiche chaque note reçue du clavier. Tape <code>c</code> pour les compteurs, <code>t</code> pour rejouer do mi sol.</p>
+<p>Le moniteur série de l’IDE Arduino aide aussi&nbsp;: il affiche chaque note reçue du clavier. Tape <code>c</code> pour les compteurs, <code>t</code> pour rejouer do mi sol.</p>
 </div>
 </section>
 
 <section id="principe" aria-labelledby="principe-h">
 <div class="wrap">
-<h2 id="principe-h">Pourquoi un Pro Micro ?</h2>
-<p>Le CPC n’a pas de liaison série : MIDITEST lit le signal bit par bit, un toutes les 32 microsecondes. Pendant qu’il joue une note, il n’écoute plus la ligne, et ce qui arrive à ce moment-là est perdu. Le Pro Micro, lui, écoute toujours.</p>
+<h2 id="principe-h">Pourquoi un Pro Micro&nbsp;?</h2>
+<p>Le CPC n’a pas de liaison série&nbsp;: MIDITEST lit le signal bit par bit, un toutes les 32 microsecondes. Pendant qu’il joue une note, il n’écoute plus la ligne, et ce qui arrive à ce moment-là est perdu. Le Pro Micro, lui, écoute toujours.</p>
 <figure><div class="fig" tabindex="0" aria-label="Frise chronologique, défilable">
 <svg viewBox="0 0 760 246" role="img" aria-label="Frise de 22 millisecondes : le clavier envoie deux notes, un relâchement, l’horloge et du time code ; le Pro Micro n’envoie au CPC que les notes, séparées par 2 ms de pause">
 <path d="M92 34V206" class="gr"/><text x="92" y="224" text-anchor="middle" class="d">0</text>
@@ -532,15 +551,15 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <div class="table-wrap"><table>
 <thead><tr><th>Durée</th><th>Ce qui se passe</th></tr></thead>
 <tbody>
-<tr><td data-label="Durée" class="wrapok"><strong>0,45 ms</strong></td><td data-label="Ce qui se passe" class="wrapok">Le CPC attend la fin du message, puis le traite en moins de 1 ms.</td></tr>
+<tr><td data-label="Durée" class="wrapok"><strong>0,45 ms</strong></td><td data-label="Ce qui se passe" class="wrapok">Le CPC attend la fin du message, puis le traite en moins de 1,4 ms.</td></tr>
 <tr><td data-label="Durée" class="wrapok"><strong>2 ms</strong></td><td data-label="Ce qui se passe" class="wrapok">La pause que le Pro Micro laisse après chaque envoi.</td></tr>
-<tr><td data-label="Durée" class="wrapok"><strong>6 ms</strong></td><td data-label="Ce qui se passe" class="wrapok">Au-delà, le CPC est peut-être parti lire son clavier : le Pro Micro le réveille d’un octet sans effet avant la note suivante.</td></tr>
-<tr><td data-label="Durée" class="wrapok"><strong>0,9 s</strong></td><td data-label="Ce qui se passe" class="wrapok">Au-delà, le CPC dessine peut-être son écran : douze octets de réveil l’interrompent.</td></tr>
+<tr><td data-label="Durée" class="wrapok"><strong>6 ms</strong></td><td data-label="Ce qui se passe" class="wrapok">Au-delà, le CPC fait peut-être autre chose pendant un instant, comme dessiner un caractère&nbsp;: le Pro Micro le réveille d’un octet sans effet avant la note suivante.</td></tr>
+<tr><td data-label="Durée" class="wrapok"><strong>0,9 s</strong></td><td data-label="Ce qui se passe" class="wrapok">Au-delà, le CPC dessine peut-être son écran&nbsp;: douze octets de réveil l’interrompent.</td></tr>
 </tbody></table></div>
 <ul class="grid">
-<li class="card"><span class="chiffre">0 sur 5 912</span><p>message perdu en simulation, en jeu très rapide et en rejouant pendant l’affichage. Sans Pro Micro : 5 à 15 %.</p></li>
+<li class="card"><span class="chiffre">0 sur 36&nbsp;472</span><p>messages perdus en simulation&nbsp;: jeu très rapide, molette, changements de son, reprise pendant l’affichage. Sans Pro Micro&nbsp;: 5 à 17&nbsp;%.</p></li>
 <li class="card"><span class="chiffre">3 ms</span><p>de retard sur une note, 9 ms sur la première après une seconde de silence.</p></li>
-<li class="card"><span class="chiffre">3 ms par note</span><p>dans un accord : dix notes plaquées ensemble partent en 30 ms.</p></li>
+<li class="card"><span class="chiffre">3 ms par note</span><p>dans un accord&nbsp;: dix notes plaquées ensemble partent en 30 ms.</p></li>
 </ul>
 </div>
 </section>
@@ -552,14 +571,14 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <div class="table-wrap"><table>
 <thead><tr><th>Date</th><th>Essai</th><th>Sur le vrai CPC</th><th>Ce qu’on a appris</th></tr></thead>
 <tbody>
-<tr><td data-label="Date"><strong>24 nov.</strong></td><td data-label="Essai" class="wrapok">Le module directement sur le CPC, par la prise cassette ou BUSY ; tout est décodé par logiciel</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict non">Notes ratées</span></td><td data-label="Ce qu’on a appris" class="wrapok">La prise cassette marche mal, BUSY bien. Afficher un message rend le CPC sourd 10 à 60 ms.</td></tr>
+<tr><td data-label="Date"><strong>24 nov.</strong></td><td data-label="Essai" class="wrapok">Le module directement sur le CPC, par la prise cassette ou BUSY&nbsp;; tout est décodé par logiciel</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict non">Notes ratées</span></td><td data-label="Ce qu’on a appris" class="wrapok">La prise cassette marche mal, BUSY bien. Afficher un message rend le CPC sourd 10 à 60 ms.</td></tr>
 <tr><td data-label="Date"><strong>25 nov.</strong></td><td data-label="Essai" class="wrapok">Ne faire que décoder et jouer, afficher seulement après 1 s de silence</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict moyen">Presque parfait</span></td><td data-label="Ce qu’on a appris" class="wrapok">Il ne rate plus qu’en jeu très rapide.</td></tr>
-<tr><td data-label="Date"><strong>25 nov.</strong></td><td data-label="Essai" class="wrapok">8 sons chiptune, affichage pendant le jeu</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict non">Erreurs</span></td><td data-label="Ce qu’on a appris" class="wrapok">Un octet lu à moitié donne un faux statut ; et chaque affichage du firmware réactive les interruptions.</td></tr>
-<tr><td data-label="Date"><strong>25 nov.</strong></td><td data-label="Essai" class="wrapok">Lire les octets même pendant le traitement, tout en logiciel</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict non">Échec</span></td><td data-label="Ce qu’on a appris" class="wrapok">Parfait en simulation, pas sur le vrai CPC : la simulation ne suffit pas.</td></tr>
-<tr><td data-label="Date"><strong>25 nov.</strong></td><td data-label="Essai" class="wrapok">MIDITEST v1.1 : retour au récepteur qui marchait, avec les sons</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict moyen">Limité</span></td><td data-label="Ce qu’on a appris" class="wrapok">Relié directement, il perd 5 à 15 % des messages en jeu dense (simulation).</td></tr>
+<tr><td data-label="Date"><strong>25 nov.</strong></td><td data-label="Essai" class="wrapok">8 sons chiptune, affichage pendant le jeu</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict non">Erreurs</span></td><td data-label="Ce qu’on a appris" class="wrapok">Un octet lu à moitié donne un faux statut&nbsp;; et chaque affichage du firmware réactive les interruptions.</td></tr>
+<tr><td data-label="Date"><strong>25 nov.</strong></td><td data-label="Essai" class="wrapok">Lire les octets même pendant le traitement, tout en logiciel</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict non">Échec</span></td><td data-label="Ce qu’on a appris" class="wrapok">Parfait en simulation, pas sur le vrai CPC&nbsp;: la simulation ne suffit pas.</td></tr>
+<tr><td data-label="Date"><strong>25 nov.</strong></td><td data-label="Essai" class="wrapok">MIDITEST v1.1&nbsp;: retour au récepteur qui marchait, avec les sons</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict moyen">Limité</span></td><td data-label="Ce qu’on a appris" class="wrapok">Relié directement, il perd 5 à 15&nbsp;% des messages en jeu dense (simulation).</td></tr>
 <tr><td data-label="Date"><strong>22 déc.</strong></td><td data-label="Essai" class="wrapok">Un Pro Micro entre le module et le CPC</td><td data-label="Sur le vrai CPC" class="wrapok"><span class="verdict oui">Ça marche</span></td><td data-label="Ce qu’on a appris" class="wrapok">7 294 messages reçus du clavier, aucun perdu par le Pro Micro.</td></tr>
 </tbody></table></div>
-<p>Le détail, avec le code et la disquette de chaque étape : <a href="https://github.com/ChristopheCruz/CPC-MIDI/blob/main/docs/experiences.md">carnet des expériences</a>.</p>
+<p>Le détail, avec le code et la disquette de chaque étape&nbsp;: <a href="https://github.com/ChristopheCruz/CPC-MIDI/blob/main/docs/experiences.md">carnet des expériences</a>.</p>
 </div>
 </section>
 
@@ -589,7 +608,7 @@ python tools/test_loader.py       # l'écran de chargement</pre>
 <footer class="site-footer">
 <div class="wrap">
 <p>Fait avec <span class="heart" aria-label="amour">♥</span> pour le CPC · <a href="https://github.com/ChristopheCruz/CPC-MIDI">CPC-MIDI sur GitHub</a> · <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest">Dernière release</a> · voir aussi <a href="https://seq16.slr-ai.com/fr/">SEQ-16</a>, le séquenceur chiptune, et <a href="https://github.com/ChristopheCruz/CPC-DISK">CPC DISK</a></p>
-<p>Brochages : <a href="https://learn.sparkfun.com/tutorials/pro-micro--fio-v3-hookup-guide/hardware-overview-pro-micro">guide SparkFun du Pro Micro</a>, <a href="https://www.cpcwiki.eu/index.php/Connector:Printer_port">CPCWiki, prise imprimante</a>.</p>
+<p>Brochages&nbsp;: <a href="https://learn.sparkfun.com/tutorials/pro-micro--fio-v3-hookup-guide/hardware-overview-pro-micro">guide SparkFun du Pro Micro</a>, <a href="https://www.cpcwiki.eu/index.php/Connector:Printer_port">CPCWiki, prise imprimante</a>.</p>
 <p>CPC-MIDI est publié sous <a href="https://github.com/ChristopheCruz/CPC-MIDI/blob/main/LICENSE">licence MIT</a>. Amstrad, Schneider, CPC et Arduino sont des marques de leurs propriétaires respectifs. CPC-MIDI est un projet indépendant.</p>
 </div>
 </footer>

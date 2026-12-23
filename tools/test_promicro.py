@@ -4,9 +4,11 @@ Le croquis est compilé tel quel pour le PC avec une horloge simulée
 (tools/promicro_hote.cpp).  On vérifie :
 - ce qui passe et ce qui est jeté, le statut implicite, les molettes ;
 - le rythme d'envoi vers BUSY (pause, réveil) ;
-- la chaîne complète : clavier -> Pro Micro -> MIDITEST v1.1 sur le CPC
-  simulé (tools/test_miditest.py), en jeu très rapide avec time code et
-  horloge, et en rejouant pendant que le CPC dessine son écran.
+- la chaîne complète : clavier -> Pro Micro -> MIDITEST sur le CPC simulé
+  (tools/test_miditest.py), en jeu très rapide avec time code et horloge, en
+  rejouant pendant que le CPC dessine son écran, et avec chacun des 24 sons,
+  molette en mouvement : rien ne se perd, et le CPC a toujours fini de traiter
+  un message quand le suivant arrive.
 
     python tools/test_promicro.py          (g++ ; pip install z80)
 """
@@ -237,17 +239,64 @@ def jeu(exe, touche, seed, gap, clock, mtc):
     return attendu, chaine(exe, touche, [(50_000 + 370 * seed + t, o) for t, o in ev], fin + 60_000)
 
 
+def octets_reprise(touche, retard):
+    a = [0x90, 60, 100, 60, 0] * (4 if touche == "3" else 1)
+    return M.stream(a, 50_000) + M.stream([62, 100, 64, 100, 62, 0, 64, 0], 50_000 + retard)
+
+
+def dernier_appel(exe, touche):
+    """Le dernier appel du récepteur avant l'affichage (139e de silence).
+    -> les retards de reprise() pour lesquels le réveil du Pro Micro commence
+    au début et à la fin de cet appel."""
+    tard = 1_500_000
+    sortie, _ = pro_micro(octets_reprise(touche, tard), 50_000 + tard + 100_000, exe=exe)
+    avance = min(t for t, _ in sortie if t > tard) - tard
+    cpc = M.MidiCPC()
+    origine = cpc.start_test(touche) + 1000
+    cpc.lines[6] = M.Line([(origine + t, o) for t, o in sortie])
+    appel, quiet, mem = cpc.addr("RX_CALL"), cpc.addr("QUIET"), cpc.mem
+    while cpc.m.pc != appel or mem[quiet] != 138:
+        cpc.step()
+    debut, retour = cpc.t, mem[cpc.m.sp] | mem[cpc.m.sp + 1] << 8
+    while cpc.m.pc != retour:
+        cpc.step()
+    return debut - origine - avance, cpc.t - origine - avance
+
+
 def reprise(exe, touche, retard):
     """Une note, 1 s de silence (le CPC dessine), puis une reprise."""
-    a = [0x90, 60, 100, 60, 0] * (4 if touche == "3" else 1)
-    ev = M.stream(a, 50_000) + M.stream([62, 100, 64, 100, 62, 0, 64, 0], 50_000 + retard)
+    ev = octets_reprise(touche, retard)
     attendu = [(0x90, 60, 100), (0x90, 60, 0)] * (4 if touche == "3" else 1) + \
         [(0x90, 62, 100), (0x90, 64, 100), (0x90, 62, 0), (0x90, 64, 0)]
     return attendu, chaine(exe, touche, ev, 50_000 + retard + 40_000)
 
 
+def programmes(exe, seed):
+    """Du jeu serré, et souvent un autre son : la note qui suit un changement
+    de programme arrive 1 à 12 ms plus tard."""
+    rnd = random.Random(seed)
+    m, t = [], 60_000 + 731 * seed
+    for _ in range(12):
+        m.append((t, (0xC0, rnd.randrange(24))))
+        u = t + rnd.randint(900, 12_000)
+        for _ in range(rnd.randint(3, 9)):
+            n = rnd.randint(40, 90)
+            m.append((u, (0x90, n, rnd.randint(8, 127))))
+            m.append((u + rnd.randint(4_000, 60_000), (0x80, n, 0)))
+            u += rnd.randint(3_000, 40_000)
+        t = u + rnd.randint(5_000, 120_000)
+    m.sort()
+    ev, libre = [], 0
+    for te, data in m:
+        te = max(te, libre)
+        ev += M.stream(data, te)
+        libre = te + 320 * len(data)
+    vus, errs, sautes = chaine(exe, "4", ev, libre + 50_000)
+    return [d for _, d in m], ([v[:2] if v[0] == 0xC0 else v for v in vus], errs, sautes)
+
+
 class BoutEnBout(unittest.TestCase):
-    """Avec MIDITEST v1.1, tel qu'il est sur la disquette : rien ne se perd.
+    """Avec MIDITEST tel qu'il est sur la disquette : rien ne se perd.
     (Son compteur Sautes peut monter : un octet de réveil est tombé pendant
     que le CPC lisait son clavier, c'est son rôle.)"""
 
@@ -269,6 +318,88 @@ class BoutEnBout(unittest.TestCase):
         pendant et après."""
         self.tous(reprise, [("4", ms * 1000) for ms in (990, 1012, 1018, 1024, 1030, 1050)] +
                   [("3", ms * 1000) for ms in (1015, 1040, 1070, 1100, 1150, 1200, 1230)])
+
+    def test_reprise_au_pire_moment(self):
+        """Le réveil du Pro Micro commence pendant le dernier appel avant
+        l'affichage : il est sauté en entier, mais une note arrive."""
+        for touche in "43":
+            debut, fin = dernier_appel(programme(), touche)
+            self.assertLess(fin - debut, 1000)
+            self.tous(reprise, [(touche, debut + (fin - debut) * k // 8) for k in range(-1, 11)])
+
+    def test_changements_de_son(self):
+        """La v1.1 perdait une note sur trente environ après un changement de
+        programme."""
+        self.tous(programmes, [(seed,) for seed in range(100, 108)])
+
+
+def tous_les_gestes(son, seed):
+    """Un son, du jeu serré, la molette en rafales. -> octets, fin, notes."""
+    rnd = random.Random(seed * 100 + son)
+    m, t = [(30_000, (0xC0, son))], 250_000
+    for _ in range(18):
+        n = rnd.randint(24, 100)
+        m.append((t, (0x90, n, rnd.randint(8, 127))))
+        m.append((t + rnd.randint(12_000, 160_000), (0x80, n, 0)))
+        t += rnd.choice((8_000, 15_000, 40_000, 90_000, 150_000))
+    x = 250_000
+    while x < t:
+        for _ in range(rnd.randint(5, 40)):
+            m.append((x, (0xE0, rnd.randint(0, 127), rnd.randint(0, 127))))
+            x += 5_000
+        x += rnd.randint(20_000, 200_000)
+    m.sort()
+    ev, libre = [], 0
+    for te, data in m:
+        te = max(te, libre)
+        ev += M.stream(data, te)
+        libre = te + 320 * len(data)
+    return ev, t + 600_000, [d for _, d in m if d[0] != 0xE0]
+
+
+def durees(exe, son, seed):
+    """-> notes jouées, attendues, le plus long traitement d'un message, d'un
+    silence (µs), erreurs."""
+    ev, fin, attendu = tous_les_gestes(son, seed)
+    sortie, _ = pro_micro(ev, fin, exe=exe)
+    cpc = M.MidiCPC()
+    t0 = cpc.start_test("4")
+    cpc.lines[6] = M.Line([(t0 + 1000 + t, o) for t, o in sortie])
+    appel, jouer, lu = cpc.addr("RX_CALL"), cpc.addr("PLAY_MSG"), cpc.addr("RX_READ")
+    rs, d1, d2, quiet = (cpc.addr(n) for n in ("MP_RS", "MP_D1", "MP_D2", "QUIET"))
+    mem, vus, pire, debut = cpc.mem, [], [0, 0], None
+    while cpc.t < t0 + fin:
+        pc = cpc.m.pc
+        if pc == appel and debut is None:
+            sp = cpc.m.sp
+            # (après 1 s de silence, les compteurs s'affichent en surveillant la ligne)
+            debut = (mem[sp] | mem[sp + 1] << 8, cpc.t, mem[lu] == cpc.m.e, mem[quiet] == 139)
+        elif debut and pc == debut[0]:
+            if not debut[3]:
+                pire[debut[2]] = max(pire[debut[2]], cpc.t - debut[1])
+            debut = None
+        elif pc == jouer and mem[rs] != 0xE0:
+            vus.append((mem[rs], mem[d1], mem[d2])[:2 if mem[rs] == 0xC0 else 3])
+        cpc.step()
+    return vus, attendu, pire[0], pire[1], cpc.var("RX_ERRS", 2)
+
+
+class TousLesSons(unittest.TestCase):
+    """Le Pro Micro laisse 2 ms après chaque message ; le CPC en attend 0,45
+    avant de traiter.  Un message doit donc prendre moins de 1,5 ms ; un
+    silence (pas du son, clavier, affichage), qui peut couper un réveil, moins
+    de 1 ms."""
+
+    def test_durees(self):
+        exe = programme()
+        with concurrent.futures.ProcessPoolExecutor(12) as pool:
+            essais = [(son, pool.submit(durees, exe, son, 1 + son % 3)) for son in range(24)]
+            for son, r in essais:
+                vus, attendu, message, silence, erreurs = r.result()
+                with self.subTest(son=M.SONS[son][0]):
+                    self.assertEqual((vus, erreurs), (attendu, 0))
+                    self.assertLess(message, 1500)
+                    self.assertLess(silence, 1000)
 
 
 if __name__ == "__main__":

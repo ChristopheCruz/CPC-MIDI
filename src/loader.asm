@@ -10,17 +10,20 @@
 ;   2. toutes les encres en noir, mode 0, MIDITEST.SCR lu en #4000 puis
 ;      décompressé dans la mémoire écran (#C000, ld_unlz) : l'image apparaît
 ;      d'un coup avec sa palette ;
-;   3. charge MIDITEST.BIN en #1000 pendant qu'on regarde l'image ;
-;   4. le lance par MC_START_PROGRAM, exactement comme RUN".
+;   3. charge MIDITEST.BIN en #0400 pendant qu'on regarde l'image ;
+;   4. la laisse encore un moment (une touche : tout de suite) ;
+;   5. lance le programme par MC_START_PROGRAM, exactement comme RUN".
 ; Pas d'écran (fichier absent) : on charge le programme quand même.
 ;
 ; Assemblé à part (build/loader.bin), en #A400 : sous la zone réservée par
-; AMSDOS (#A67C), au-dessus de MIDITEST.BIN (#1000-#3500) et loin de l'écran.
+; AMSDOS (#A67C), au-dessus de MIDITEST.BIN (#0400-#3FFF) et loin de l'écran.
 ; Tampon d'AMSDOS en #8000 (libre ici : MIDITEST n'y écrit qu'une fois lancé).
 ; tools/gen_screen.py --disk le met sur la disquette avec l'écran.
 ; ============================================================================
 
+KM_READ_CHAR     equ #BB09
 KL_INIT_BACK     equ #BCCE
+KL_TIME_PLEASE   equ #BD0D
 CAS_IN_OPEN      equ #BC77
 CAS_IN_CLOSE     equ #BC7A
 CAS_IN_DIRECT    equ #BC83
@@ -29,7 +32,10 @@ SCR_SET_INK      equ #BC32
 SCR_SET_BORDER   equ #BC38
 MC_START_PROGRAM equ #BD16
 
-PROG_ADDR equ #1000             ; MIDITEST.BIN : chargé et lancé ici
+PROG_ADDR equ #0400             ; MIDITEST.BIN : chargé et lancé ici
+IMAGE_T   equ 4*300             ; l'image reste au moins 4 s, en 1/300 s : le
+                                ;   temps de lire le disque ne compte presque
+                                ;   pas (interruptions coupées)
 PACK_ADDR equ #4000             ; l'écran compressé
 BUF_ADDR  equ #8000             ; 2 Ko de travail pour AMSDOS
 
@@ -82,6 +88,13 @@ ld_ink:
         ld b,(hl)               ; la bordure
         ld c,b
         call SCR_SET_BORDER
+        call KL_TIME_PLEASE     ; l'image est là : à quelle heure ?
+        ld (ld_heure),hl
+        ld hl,ld_image
+        inc (hl)
+ld_vide:
+        call KM_READ_CHAR       ; les touches déjà frappées ne comptent pas
+        jr c,ld_vide
 ld_prog:
         ld hl,name_bin          ; le programme
         ld b,12
@@ -91,6 +104,21 @@ ld_prog:
         ld hl,PROG_ADDR
         call CAS_IN_DIRECT
         call CAS_IN_CLOSE
+        ld a,(ld_image)
+        or a
+        jr z,ld_go
+ld_wait:
+        call KM_READ_CHAR       ; une touche : on n'attend pas
+        jr c,ld_go
+        call KL_TIME_PLEASE
+        ld de,(ld_heure)
+        or a
+        sbc hl,de
+        ld de,IMAGE_T
+        or a
+        sbc hl,de
+        jr c,ld_wait
+ld_go:
         ld hl,PROG_ADDR         ; lancé comme par RUN" : tout est remis à
         ld c,#FF                ; zéro (C = #FF : pas de ROM)
         jp MC_START_PROGRAM
@@ -135,6 +163,8 @@ lzu_next:
         jr nz,ld_unlz
         ret
 
+ld_image: db 0                  ; 1 : l'image est affichée...
+ld_heure: dw 0                  ; ... depuis cette heure
 name_scr: db "MIDITEST.SCR"
 name_bin: db "MIDITEST.BIN"
         include 'loader_inks.asm'

@@ -1,48 +1,52 @@
 ; ============================================================================
 ; MIDITEST - tests de réception MIDI sur Amstrad CPC 6128
 ;
-; Module MIDI IN à optocoupleur 6N138 (broches VCC GND RX TX) :
-;   RX -> prise TAPE, broche 4 (DATA IN)      = PPI port B, bit 7
-;   RX -> prise imprimante, broche 11 (BUSY)  = PPI port B, bit 6
-;   VCC = +5 V (bloc USB), GND commun avec le CPC
+; Module MIDI IN à optocoupleur 6N138, directement ou derrière un Pro Micro
+; (promicro/promicro.ino) :
+;   prise imprimante, broche 11 (BUSY)  = PPI port B, bit 6
+;   prise TAPE, broche 4 (DATA IN)      = PPI port B, bit 7
+;   masse commune avec le CPC
 ;
 ; Réception à 31 250 bauds entièrement logicielle : 1 bit = 32 µs = 32 NOP.
 ; Pendant la réception, les interruptions sont coupées et le clavier est lu
 ; directement (ESPACE = retour au menu).
 ;
 ; Tests : 1 SONDE (niveaux et fronts), 2 CAPTURE (205 ms échantillonnés
-; toutes les 8 µs, décodage et trace), 3 RECEPTION (octets et messages en
-; direct), 4 JOUER (une voix de l'AY, 8 sons chiptune).
+; toutes les 8 µs, décodage et tracé), 3 RECEPTION (octets et messages en
+; direct), 4 JOUER (l'AY au clavier maître, 24 sons chiptune).
 ;
-; v1.1 : le récepteur de la v1 (validée sur le vrai CPC), inchangé, avec les
-; sons de JOUER, RETURN / ENTER pour afficher sans attendre un silence
-; (l'horloge du clavier n'en laisse jamais), et les interruptions recoupées
-; après chaque affichage (le firmware les réactive).
+; v1.2 : écran aux couleurs du site, menu avec l'image (src/ecran.asm), 24
+; sons (src/sons.asm).  Après le démarrage, le firmware ne sert plus.  Le
+; récepteur (rx_run) et le décodeur (mp_byte) sont ceux de la v1.1, validés
+; sur le vrai CPC : inchangés.
 ;
 ; Lancement sur le CPC :  RUN"MIDITEST
 ; ============================================================================
 
-        org #1000
-        run start
+; Mémoire :
+;   #0100-#03FF  tampon de réception, résultats d'analyse (pages entières)
+;   #0400-#3FFF  le programme
+;   #4000-#A3FF  tampon de capture ; aussi : messages de RECEPTION, bandeau
+;   #A400-#ADFF  la police, prête à afficher ; #AE00-#AE7F  l'écho
+;   #C000-#FFFF  l'écran ; la pile descend de #C000
+RING     equ #0100              ; octets reçus (tampon circulaire)
+st_cas   equ #0200              ; résultats de l'analyse : cassette
+st_busy  equ #0300              ;                          BUSY
+POLICE_X equ #A400
+ECHO_T   equ #AE00
+PILE     equ #C000
 
-KM_WAIT_CHAR    equ #BB06
-TXT_OUTPUT      equ #BB5A
-TXT_GET_CURSOR  equ #BB78
-TXT_SET_CURSOR  equ #BB75
-TXT_CUR_OFF     equ #BB84
-SCR_SET_OFFSET  equ #BC05
-SCR_SET_MODE    equ #BC0E
-SCR_SET_INK     equ #BC32
-SCR_SET_BORDER  equ #BC38
+        org #0400
+        run start
+debut:
 
 CAPBUF  equ #4000               ; tampon de capture : 100 blocs de 256
 CAPBLK  equ 100
 NSAMP   equ CAPBLK*256          ; 25 600 échantillons x 8 µs = 204,8 ms
-CAPEND  equ CAPBUF+NSAMP        ; #A400 (sous HIMEM = #A67B)
+CAPEND  equ CAPBUF+NSAMP        ; #A400
 MASK_CAS  equ #80               ; port B bit 7 : entrée cassette
 MASK_BUSY equ #40               ; port B bit 6 : BUSY de l'imprimante
-AT      equ 1                   ; dans les textes : AT,colonne,ligne
-PAGE    equ 2560                ; échantillons par écran de trace (4 x 640)
+PAGE    equ 2560                ; échantillons par écran de tracé (4 x 640)
 
 ; résultats d'analyse d'une entrée (structure alignée sur 256 octets)
 ST_IDLE  equ 0                  ; niveau de repos (0 / 1)
@@ -54,40 +58,92 @@ ST_FERR  equ 8                  ; erreurs de trame (2 octets)
 ST_BYTES equ 16                 ; octets décodés (240 au plus)
 ST_MAXB  equ 240
 
+; touches, par leur place sur le clavier (AZERTY ou QWERTY : la même)
+T_HAUT   equ 0
+T_DROITE equ 1
+T_BAS    equ 2
+T_GAUCHE equ 8
+T_ESPACE equ 47
+T_T      equ 51
+T_E      equ 58
+T_C      equ 62
+T_1      equ 64
+T_2      equ 65
+T_3      equ 57
+T_4      equ 56
+T_F1     equ 13                 ; pavé numérique
+T_F2     equ 14
+T_F3     equ 5
+T_F4     equ 20
+
 ; ============================================================================
 start:
+        di
+        ld sp,PILE
         ld bc,#fa7e             ; moteur du lecteur de disquette arrêté
-        xor a                   ; (le firmware ne le fera pas : interruptions
-        out (c),a               ;  coupées pendant les tests)
-        ld a,MASK_BUSY          ; BUSY : la prise cassette marche mal
-        ld (inp_mask),a
-        xor a
-        ld bc,0
-        call SCR_SET_INK        ; encre 0 : noir
-        ld a,1
-        ld bc,20*256+20
-        call SCR_SET_INK        ; encre 1 : cyan vif
-        ld bc,0
-        call SCR_SET_BORDER
+        xor a                   ; (le firmware ne le fera plus)
+        out (c),a
+        ld bc,#7fc0             ; mémoire normale
+        out (c),c
+        ld bc,#7f8d             ; ROM coupées, mode 1
+        out (c),c
+        ld bc,#bc0c             ; l'écran commence en #C000
+        out (c),c
+        ld bc,#bd30
+        out (c),c
+        ld bc,#bc0d
+        out (c),c
+        ld bc,#bd00
+        out (c),c
+        ld a,#c3                ; interruptions : les nôtres (src/ecran.asm)
+        ld (#0038),a
+        ld hl,interruption
+        ld (#0039),hl
+        im 1
+        call police_init
+        call ay_quiet
 
-menu:
-        call cls
+menu:   ld a,1
+        call ecran_neuf
+        call bandeau
         ld hl,txt_menu
         call prtxt
         call show_input
+        call kb_oublie
+        call vbl
+        ld a,1
+        ld (partage),a          ; bandeau en mode 0, texte en mode 1
+        ei
+        ld hl,encres_menu
+        call encres
 menu_key:
-        call KM_WAIT_CHAR
-        cp '1'
-        jp z,t_sonde
-        cp '2'
-        jp z,t_capture
-        cp '3'
-        jp z,t_recv
-        cp '4'
-        jp z,t_play
-        and #DF                 ; en majuscule
-        cp 'E'
-        jr nz,menu_key
+        call attend_touche
+        ld hl,menu_touches
+        ld b,9
+mk_l:   cp (hl)
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        jr z,mk_ok
+        djnz mk_l
+        jr menu_key
+mk_ok:  ex de,hl
+        jp (hl)
+
+menu_touches:
+        db T_1  : dw t_sonde
+        db T_2  : dw t_capture
+        db T_3  : dw t_recv
+        db T_4  : dw t_play
+        db T_E  : dw autre_entree
+        db T_F1 : dw t_sonde
+        db T_F2 : dw t_capture
+        db T_F3 : dw t_recv
+        db T_F4 : dw t_play
+
+autre_entree:
         ld a,(inp_mask)
         xor MASK_CAS+MASK_BUSY
         ld (inp_mask),a
@@ -95,8 +151,10 @@ menu_key:
         jr menu_key
 
 show_input:
-        ld hl,#2511             ; colonne 37, ligne 17
-        call setcur
+        ld a,BLANC
+        call stylo
+        ld hl,#1017             ; colonne 16, ligne 23
+        call placer
         ld a,(inp_mask)
         cp MASK_CAS
         ld hl,txt_cas
@@ -110,32 +168,31 @@ pr_inp_short:                   ; nom court de l'entrée choisie
         ld hl,txt_cas_s
         jr z,si_p
         ld hl,txt_busy_s
-        jp prtxt
-
-cls:    xor a                   ; affichage normal (un affichage interrompu
-        ld (abort),a            ;   laissait abort à 1 : plus aucun SETCUR)
-        ld (watch),a
-        ld a,2
-        call SCR_SET_MODE
-        ld hl,0
-        call SCR_SET_OFFSET
-        jp TXT_CUR_OFF
+        jr si_p
 
 test_exit:                      ; retour au menu (ESPACE)
-        ei
-        call wait_release
         jp menu
 
 ; ============================================================================
 ; Test 1 : SONDE - les deux entrées, fronts comptés par fenêtres de 105 ms
 ; ============================================================================
 t_sonde:
-        call cls
+        ld hl,txt_t_sonde
+        call entete
+        ld a,CYAN
+        call stylo
+        ld hl,#0106             ; un cadre par entrée
+        ld bc,#2602
+        call cadre
+        ld hl,#010b
+        ld bc,#2602
+        call cadre
         ld hl,txt_sonde
         call prtxt
         ld hl,0
         ld (tot7),hl
         ld (tot6),hl
+        call montre
 ts_loop:
         di
         ld b,#f5
@@ -168,7 +225,6 @@ ts_2:   dec c
         ld (ts_e6),ix
         call key_space
         jp z,test_exit
-        ei
         call ts_show
         jr ts_loop
 
@@ -181,42 +237,48 @@ ts_show:
         ld de,(ts_e6)
         add hl,de
         ld (tot6),hl
-        ld hl,#1307             ; cassette : ligne 7
-        call setcur
+        ld a,JAUNE
+        call stylo
+        ld a,7                  ; cassette : lignes 7 et 8
+        ld (msg_line),a
         ld a,(ts_level)
         rlca
-        call ts_bit
         ld hl,(ts_e7)
         ld de,(tot7)
         call ts_vals
-        ld hl,#1309             ; busy : ligne 9
-        call setcur
+        ld a,12                 ; BUSY : lignes 12 et 13
+        ld (msg_line),a
         ld a,(ts_level)
         rlca
         rlca
-        call ts_bit
         ld hl,(ts_e6)
         ld de,(tot6)
-ts_vals:                        ; HL = fronts, DE = total (curseur après le niveau)
+ts_vals:                        ; A = niveau (bit 0), HL = fronts, DE = total
         push hl
         push de
-        ld b,8
-        call pr_spaces
-        call pr_dec5
-        ld b,8
-        call pr_spaces
-        pop hl
-        call pr_dec5
-        ld b,5
-        call pr_spaces
-        pop hl
-        jp bar
-
-ts_bit: and 1
+        push hl
+        and 1
         add a,'0'
-        jp putc
+        ld h,10
+        call ts_at
+        call putc
+        ld h,20
+        call ts_at
+        pop hl
+        call pr_dec5
+        ld h,34
+        call ts_at
+        pop hl
+        call pr_dec5
+        ld a,(msg_line)
+        inc a
+        ld l,a
+        ld h,3
+        call placer
+        pop hl
+        ; (suite)
 
-bar:                            ; HL = fronts : une barre de 28 caractères au plus
+bar:                            ; HL = fronts : une barre de 36 caractères au plus
         srl h
         rr l
         srl h
@@ -225,33 +287,39 @@ bar:                            ; HL = fronts : une barre de 28 caractères au p
         or a
         jr nz,bar_max
         ld a,l
-        cp 29
+        cp 37
         jr c,bar_ok
 bar_max:
-        ld a,28
+        ld a,36
 bar_ok: ld c,a
-        ld b,28
-bar_l:  ld a,c
         or a
-        ld a,'#'
-        jr nz,bar_c
-        ld a,' '
-bar_c:  call putc
-        ld a,c
-        or a
-        jr z,bar_n
-        dec c
-bar_n:  djnz bar_l
+        ld b,a
+        ld a,B_PLEIN
+        call nz,ps_l
+        ld a,36
+        sub c
+        ret z
+        ld b,a
+        ld a,B_VIDE
+        jp ps_l
+
+ts_at:  push af                 ; colonne H de la ligne msg_line
+        ld a,(msg_line)
+        ld l,a
+        call placer
+        pop af
         ret
 
 ; ============================================================================
 ; Test 2 : CAPTURE - 205 ms échantillonnés toutes les 8 µs, puis analyse
 ; ============================================================================
 t_capture:
-        call cls
+        ld hl,txt_t_capture
+        call entete
         ld hl,txt_capw
         call prtxt
         call pr_inp_short
+        call montre
 tc_wait:
         di
         ld a,(inp_mask)
@@ -278,19 +346,17 @@ tcw:    in a,(c)
 tc_go:  ld hl,CAPBUF
         ld e,CAPBLK
         call capture
-        ei
         ld hl,txt_anal
         call prtxt
         call analyse_all
 tc_show:
         call show_results
-tc_key: call KM_WAIT_CHAR
-        cp ' '
+tc_key: call attend_touche
+        cp T_ESPACE
         jp z,menu
-        and #DF
-        cp 'T'
+        cp T_T
         jr z,tc_trace
-        cp 'C'
+        cp T_C
         jp z,t_capture
         jr tc_key
 tc_trace:
@@ -497,24 +563,31 @@ dc_done:
         ret
 
 show_results:
-        call cls
+        ld hl,txt_t_capture
+        call entete
         ld hl,txt_res
         call prtxt
+        ld a,JAUNE
+        call stylo
         ld ix,st_cas
-        ld a,30
+        ld a,25
         call res_col
         ld ix,st_busy
-        ld a,50
+        ld a,35
         call res_col
         ld ix,st_cas
         ld a,(inp_mask)
         cp MASK_CAS
         jr z,sr_1
         ld ix,st_busy
-sr_1:   ld hl,#0D0C             ; colonne 13, ligne 12
+sr_1:   ld hl,#0b0e             ; colonne 11, ligne 14
         call setcur
         call pr_inp_short
-        ld hl,#010D
+        ld a,CYAN
+        call stylo
+        ld a,15                 ; les octets : lignes 15 à 17, 13 par ligne
+        ld (msg_line),a
+        ld hl,#010f
         call setcur
         ld b,(ix+ST_NB)
         ld a,b
@@ -523,29 +596,31 @@ sr_1:   ld hl,#0D0C             ; colonne 13, ligne 12
         push ix
         pop hl
         ld l,ST_BYTES
-        ld c,0
+        ld c,13
 rb_l:   ld a,(hl)
         call pr_hex
         ld a,' '
         call putc
         inc hl
-        inc c
-        ld a,c
-        cp 24
+        dec c
         jr nz,rb_n
+        ld c,13
+        ld a,(msg_line)
+        inc a
+        ld (msg_line),a
+        cp 18
+        jr z,rb_msgs
         push hl
-        ld hl,#010E
+        ld l,a
+        ld h,1
         call setcur
         pop hl
-        ld a,c
-rb_n:   cp 48
-        jr z,rb_msgs
-        djnz rb_l
+rb_n:   djnz rb_l
 rb_msgs:
         call mp_reset
         ld hl,print_live
         ld (mp_handler),hl
-        ld a,16
+        ld a,18                 ; les messages : lignes 18 à 23
         ld (msg_line),a
         ld (msg_min),a
         ld a,23
@@ -565,45 +640,49 @@ rb_m:   ld a,(hl)
         pop hl
         inc hl
         djnz rb_m
-        ret
+        jp montre
 rb_none:
         ld hl,txt_none
-        jp prtxt
+        call prtxt
+        jp montre
 
 res_col:                        ; A = colonne, IX = résultats
         ld (rc_col),a
-        ld l,4
+        ld l,7
         call rc_at
         ld l,(ix+ST_IDLE)
         ld h,0
         call pr_dec5
-        ld l,5
+        ld l,8
         call rc_at
         ld l,(ix+ST_EDGES)
         ld h,(ix+ST_EDGES+1)
         call pr_dec5
-        ld l,6
+        ld l,9
         call rc_at
         ld l,(ix+ST_MIN0)
         ld h,(ix+ST_MIN0+1)
         call pr_us
-        ld l,7
+        ld l,10
         call rc_at
         ld l,(ix+ST_MIN1)
         ld h,(ix+ST_MIN1+1)
         call pr_us
-        ld l,8
+        ld l,11
         call rc_at
         ld l,(ix+ST_NB)
         ld h,0
         call pr_dec5
-        ld l,9
+        ld l,12
         call rc_at
         ld l,(ix+ST_FERR)
         ld h,(ix+ST_FERR+1)
         call pr_dec5
-        ld l,10
-        call rc_at
+        ld a,(rc_col)           ; (7 lettres)
+        sub 2
+        ld h,a
+        ld l,13
+        call setcur
         ; verdict : RIEN (aucun front), OK (octets sans erreur),
         ;           BRUIT (des fronts, aucun octet), DEFORME (erreurs)
         ld a,(ix+ST_EDGES)
@@ -642,14 +721,50 @@ pu_none:
 pu_big: ld hl,txt_big
         jp prtxt
 
-; --- trace du signal : 4 bandes de 640 échantillons (5,1 ms chacune) ---------
+; --- tracé du signal : 4 bandes de 640 échantillons (5,1 ms chacune) ---------
 trace:
-        ld hl,0
-        ld (tr_off),hl
-tr_draw:
-        call cls
+        ld a,2                  ; mode 2 : un point par échantillon
+        call ecran_neuf
         ld hl,txt_trace
         call prtxt
+        ld hl,0
+        ld (tr_off),hl
+        call tr_draw
+        call montre
+tr_key: call attend_touche
+        cp T_ESPACE
+        ret z
+        ld de,PAGE
+        cp T_DROITE             ; écran suivant
+        jr z,tr_fwd
+        cp T_GAUCHE             ; écran précédent
+        jr z,tr_back
+        ld de,640
+        cp T_BAS                ; une bande plus loin
+        jr z,tr_fwd
+        cp T_HAUT               ; une bande avant
+        jr nz,tr_key
+tr_back:
+        ld hl,(tr_off)
+        or a
+        sbc hl,de
+        jr nc,tr_set
+        ld hl,0
+        jr tr_set
+tr_fwd: ld hl,(tr_off)
+        add hl,de
+        push hl
+        ld de,NSAMP-PAGE
+        or a
+        sbc hl,de
+        pop hl
+        jr c,tr_set
+        ld hl,NSAMP-PAGE
+tr_set: ld (tr_off),hl
+        call tr_draw
+        jr tr_key
+
+tr_draw:
         xor a
         ld (tr_s),a
 tr_sl:  ld a,(tr_s)
@@ -686,39 +801,7 @@ tr_l2:  ld (tr_idx),hl
         ld (tr_s),a
         cp 4
         jr nz,tr_sl
-tr_key: call KM_WAIT_CHAR
-        cp ' '
-        ret z
-        ld de,PAGE
-        cp #F3                  ; flèche droite : écran suivant
-        jr z,tr_fwd
-        ld de,640
-        cp #F1                  ; flèche bas : une bande plus loin
-        jr z,tr_fwd
-        cp #F0                  ; flèche haut : une bande avant
-        jr z,tr_back
-        ld de,PAGE
-        cp #F2                  ; flèche gauche : écran précédent
-        jr z,tr_back
-        jr tr_key
-tr_fwd: ld hl,(tr_off)
-        add hl,de
-        push hl
-        ld de,NSAMP-PAGE
-        or a
-        sbc hl,de
-        pop hl
-        jr c,tr_set
-        ld hl,NSAMP-PAGE
-tr_set: ld (tr_off),hl
-        jp tr_draw
-tr_back:
-        ld hl,(tr_off)
-        or a
-        sbc hl,de
-        jr nc,tr_set
-        ld hl,0
-        jr tr_set
+        ret
 
 pr_time:                        ; "t =  12.3 ms" pour l'échantillon tr_idx
         ld hl,txt_t
@@ -840,13 +923,14 @@ dt_up:  ld a,h
 ; Tests 3 et 4 : réception en direct
 ; ============================================================================
 t_recv:
-        call cls
+        ld hl,txt_t_recv
+        call entete
         ld hl,txt_recv
         call prtxt
-        ld hl,#4601             ; colonne 70, ligne 1 : nom de l'entrée
-        call setcur
-        call pr_inp_short
+        ld hl,txt_compteurs
+        call prtxt
         call rx_setup
+        call pr_repos
         call mp_reset
         ld hl,log_msg
         ld (mp_handler),hl
@@ -867,14 +951,30 @@ t_recv:
         xor a
         ld (msg_prev),a
         call rx_counters
+        call montre
         ld hl,recv_idle
         ld (rx_handler),hl
         call rx_run
         jp test_exit
 
+pr_repos:                       ; ligne 25 : l'entrée et son niveau de repos
+        ld hl,#1c19             ; colonne 28
+        call placer
+        ld a,CYAN
+        call stylo
+        ld a,(inp_mask)
+        cp MASK_CAS
+        ld hl,txt_rep_c
+        jr z,rp_1
+        ld hl,txt_rep_b
+rp_1:   call prtxt
+        ld a,(rx_idlev)
+        add a,'0'
+        jp putc
+
 ; Pendant qu'on joue, le récepteur ne doit jamais être sourd : un appel ne
 ; fait que décoder les octets reçus (quelques dizaines de µs).  L'affichage,
-; lent (firmware), attend un vrai silence.
+; plus long, attend un vrai silence.
 recv_idle:                      ; décoder tout de suite, afficher après 1 s
         ld a,(rx_read)
         cp e
@@ -893,8 +993,7 @@ ri_l:   ld l,a
         ld (rx_read),a
         cp e
         jr nz,ri_l
-        xor a
-        ld (quiet),a
+        call recu
         jp rec_keys
 ri_quiet:
         call quiet_tick
@@ -903,13 +1002,14 @@ ri_quiet:
         ld a,(ri_dirty)
         or a
         jr z,ri_keys            ; rien de neuf (FE seuls)
+        call vrai_silence
+        jr nz,ri_keys
         push de
         call watch_on
         call show_log
         call rx_counters
         call watch_off
         pop de
-        di                      ; (le firmware a réactivé les interruptions)
         ld a,(abort)            ; interrompu : on réaffichera
         ld (ri_dirty),a
 ri_keys:
@@ -940,6 +1040,25 @@ rk_read:
 
 kq_quit:
         ld a,1
+        ret
+
+; Le Pro Micro réveille le CPC avant de rejouer.  Si ce réveil commence pendant
+; un appel, le récepteur le saute en entier (Sautes) : la ligne a l'air calme,
+; mais une note arrive dans 5 ms.  Ce n'est pas le moment de dessiner.
+vrai_silence:                   ; NZ : un octet a été sauté depuis le dernier
+        ld a,(rx_skips)         ;   reçu ; on recompte 1 s
+        ld hl,skips_vu
+        cp (hl)
+        ret z
+        ld (hl),a
+        ld hl,quiet
+        ld (hl),0
+        ret
+recu:                           ; des octets viennent d'arriver
+        xor a
+        ld (quiet),a
+        ld a,(rx_skips)
+        ld (skips_vu),a
         ret
 
 quiet_tick:                     ; un appel de plus sans octet : A = silence
@@ -1031,60 +1150,81 @@ print_live:                     ; CAPTURE : affiché tout de suite
         ld (pv_need),a
         jp print_msg
 
+; ============================================================================
+; Test 4 : JOUER
+; ============================================================================
 t_play:
-        call cls
+        ld hl,txt_t_play
+        call entete
         ld hl,txt_play
         call prtxt
-        ld hl,#4601             ; colonne 70, ligne 1 : nom de l'entrée
-        call setcur
-        call pr_inp_short
-        ld a,(inst)             ; repère > devant l'instrument
+        ld hl,txt_compteurs
+        call prtxt
+        xor a                   ; les 24 sons
+tp_n:   push af
+        call nom_lance
+        call tx_tout
+        pop af
+        inc a
+        cp NB_SONS
+        jr nz,tp_n
+        ld a,(inst)
         ld (inst_shown),a
-        add a,10
-        ld l,a
-        ld h,3
-        call setcur
-        ld a,'>'
-        call putc
+        call descr_lance
+        call tx_tout
+        call piano
         call rx_setup
+        call pr_repos
         call mp_reset
         ld hl,play_msg
         ld (mp_handler),hl
-        ld a,#ff
-        ld (cur_note),a
+        ld hl,tenues            ; aucune touche enfoncée ni allumée
+        ld de,tenues+1
+        ld bc,31
+        ld (hl),b
+        ldir
         xor a
         ld (pl_show),a
+        ld (pl_neuf),a
         ld (quiet),a
         ld (kp_prev),a
+        ld (if_etape),a
+        ld (piano_sale),a
+        ld (pm_vu),a
+        ld (md_ms),a
+        ld (inst_dem),a
+        ld a,3
+        ld (kc_tour),a
+        ld a,64                 ; molette au milieu (dessinée ainsi : txt_play)
+        call mo_regle
+        ld a,(pb_col)
+        ld (pb_vue),a
         call rx_counters
-        ld hl,play_idle
+        ld hl,play_debut
         ld (rx_handler),hl
-        di
-        ld a,10                 ; voie B muette
-        ld c,0
-        call ay_write
         ld a,(inst)
-        call inst_select        ; mélangeur, enveloppe de l'instrument
+        call inst_select        ; mélangeur, enveloppe du son
+        xor a
+        ld (pb_sale),a
+        ld (lourd),a
+        call montre
         call rx_run
         di
         call ay_quiet
         jp test_exit
 
-ay_quiet:                       ; plus aucun son
-        ld a,8
-        ld c,0
-        call ay_write
-        ld a,9
-        ld c,0
-        call ay_write
-        ld a,7
-        ld c,#3f
-        jp ay_write
-
-play_idle:                      ; silence : jouer les messages reçus
+play_debut:                     ; tant que rien n'est arrivé : clavier lu souvent
         ld a,(rx_read)
         cp e
-        jr z,pi_quiet
+        jp z,pi_quiet
+        ld a,15                 ; (pi_pm le relira souvent)
+        ld (kc_tour),a
+        ld hl,play_idle
+        ld (rx_handler),hl
+play_idle:                      ; jouer les messages reçus
+        ld a,(rx_read)
+        cp e
+        jp z,pi_quiet
 pi_l:   ld l,a
         ld h,RING/256
         ld a,(hl)
@@ -1099,364 +1239,593 @@ pi_l:   ld l,a
         ld (rx_read),a
         cp e
         jr nz,pi_l
+        call recu
+        ld l,e                  ; le Pro Micro se reconnaît à ses réveils : un
+        dec l                   ;   octet 80 sans données
+        ld h,RING/256
+        ld a,(hl)
+        cp #80
+        jr z,pi_pm
+pi_1:   ld a,(occupe)           ; rien d'autre à faire : au plus court
+        or a
+        jp z,play_keys
+        ld hl,(cnt_f8)          ; horloge, détection active : le Pro Micro les
+        ld a,h                  ;   jette, le module est donc en direct
+        or l
+        ld hl,(cnt_fe)
+        or h
+        or l
+        jr z,pi_2
         xor a
-        ld (quiet),a
-        jp play_keys
+        ld (pm_vu),a
+pi_2:   ld hl,md_ms             ; un message dure 3 ms : le son avance d'un pas
+        ld a,(hl)               ;   tous les deux ou trois messages
+        add a,3
+        cp 28
+        jr nc,pi_3
+        ld (hl),a
+pi_3:   ld a,(lourd)            ; une note commence, un son est choisi : cet
+        or a                    ;   appel est assez long
+        jr nz,pi_long
+        ld a,(hl)
+        sub 7
+        jr c,pi_4
+        ld (hl),a
+        call son_pas
+        jr pi_5
+pi_4:   ld a,(pb_sale)          ; la molette a bougé
+        or a
+        call nz,plie
+pi_5:   ld a,(lourd)            ; (l'écho change de note : assez aussi)
+        or a
+        jp z,play_keys
+pi_long:
+        xor a
+        ld (lourd),a
+        ret
+pi_pm:  ld a,1
+        ld (pm_vu),a
+        ld (occupe),a
+        ld a,3
+        ld (kc_tour),a
+        jr pi_1
+
+; Un silence (toutes les 7 ms).  En direct, le récepteur est sourd pendant ce
+; temps : occupe vaut 0 dès que le son ne bouge pas et que l'écran est à jour,
+; et l'appel dure alors 60 µs, comme en v1.1.
 pi_quiet:
+        ld a,(occupe)
+        or a
+        jr nz,pi_tout
         call quiet_tick
         cp 140                  ; 140 x 7,2 ms : 1 s de silence
-        jr nz,pi_keys
-        ld a,(pl_show)
+        jr z,pi_sec
+        jr play_keys
+pi_tout:
+        ld a,(inst_dem)
         or a
-        jr z,pi_keys
-        push de
+        jr nz,pi_son            ; un autre son a été demandé (flèches)
+        call quiet_tick
+        push af
+        ld a,(pb_sale)
+        or a
+        jr nz,pi_plie           ; la molette d'abord, le pas attendra
+        call son_pas            ; le son avance d'un pas
+        pop af
+        cp 140
+        jr z,pi_sec
+        ld a,(lourd)
+        or a
+        jr nz,pi_long
+        ld a,(kc_div)           ; le clavier du CPC sera lu : assez pour cet
+        dec a                   ;   appel
+        ld hl,kc_tour
+        and (hl)
+        jr z,play_keys
+        ld a,(pm_vu)            ; un bout d'affichage (la note et le piano :
+        ld (tr_ok),a            ;   seulement derrière le Pro Micro)
+        call tranche
+        jr nz,play_keys
+        ld a,(s_pas+1)          ; tout est à jour : que reste-t-il à suivre ?
+        ld hl,pm_vu
+        or (hl)
+        ld (occupe),a
+        jr play_keys
+pi_plie:
+        call plie
+        pop af
+        jr play_keys
+pi_son: dec a
+        call inst_select        ; (l'écran suivra, un bout à la fois)
+        xor a
+        ld (inst_dem),a
+        ld (lourd),a
+        ret
+pi_sec: ld a,(pl_neuf)
+        or a
+        jr z,play_keys
+        call vrai_silence
+        jr nz,play_keys
+        ld a,1                  ; tout le reste, tant que la ligne se tait
+        call montre_tout
+        jr nz,play_keys
         call watch_on
-        call pl_display
         call rx_counters
         call watch_off
-        pop de
-        di                      ; (le firmware a réactivé les interruptions)
-        ld a,(abort)
-        ld (pl_show),a
-pi_keys:
-        jp play_keys
+        ld a,(abort)            ; interrompu : on réaffichera
+        ld (pl_neuf),a
 
-play_keys:                      ; A <> 0 : ESPACE ; flèches haut / bas :
-        ld hl,kc_div            ;   instrument ; RETURN / ENTER : afficher
-        dec (hl)                ; (clavier lu 1 appel sur 16)
-        ld a,(hl)
-        and 15
+play_keys:                      ; A <> 0 : ESPACE ; flèches : son ; RETURN,
+        ld hl,kc_div            ;   ENTER : afficher.  Clavier lu 1 appel sur 4
+        dec (hl)                ;   (30 ms : les appuis brefs comptent), 1 sur
+        ld a,(kc_tour)          ;   16 quand le module est en direct (v1.1)
+        and (hl)
         jr z,pk_read
         xor a
         ret
 pk_read:
-        ld a,(inst)             ; repère déplacé (programme reçu) : affiché
-        ld hl,inst_shown
-        cp (hl)
-        call nz,inst_mark
         call key_scan
         or a
         ret z
         bit 7,a
         jp nz,kq_quit
         ld b,a
-        and KB_UP+KB_DOWN
-        jr z,pk_show
-        ld a,(inst)
-        bit 0,b
-        jr z,pk_dn
-        dec a
-pk_dn:  bit 2,b
-        jr z,pk_set
-        inc a
-pk_set: and 7
-        push bc
-        call inst_select
-        call inst_mark
-        pop bc
-pk_show:
-        ld a,b
         and KB_SHOW
-        ret z
+        jr nz,pk_show
+        ld a,(inst)
+        bit 0,b                 ; haut, bas : le son d'avant, d'après
+        jr z,pk_1
+        dec a
+pk_1:   bit 2,b
+        jr z,pk_2
+        inc a
+pk_2:   bit 4,b                 ; gauche, droite : l'autre colonne
+        jr z,pk_3
+        sub 8
+pk_3:   bit 3,b
+        jr z,pk_4
+        add a,8
+pk_4:   bit 7,a
+        jr z,pk_5
+        add a,NB_SONS
+pk_5:   cp NB_SONS
+        jr c,pk_6
+        sub NB_SONS
+pk_6:   inc a                   ; au prochain appel : celui-ci a déjà joué
+        ld (inst_dem),a         ;   un pas et lu le clavier
+        ld (occupe),a
+        xor a
+        ret
+pk_show:
+        xor a
+        call montre_tout
         call show_now
-        call pl_display
         call rx_counters
         xor a
-        ld (pl_show),a
+        ld (pl_neuf),a
         jp after_display        ; A = 0 : on continue
 
-inst_mark:                      ; repère > devant l'instrument, s'il a changé
-        ld a,(inst)
-        ld hl,inst_shown
-        cp (hl)
-        ret z
-        call show_now
-        ld a,(inst_shown)       ; l'ancien repère est effacé
-        add a,10
-        ld l,a
-        ld h,3
-        call setcur
-        ld a,' '
-        call putc
-        ld a,(inst)
-        ld (inst_shown),a
-        add a,10
-        ld l,a
-        ld h,3
-        call setcur
-        ld a,'>'
-        call putc
-        jp after_display
-
 play_msg:                       ; un message complet (mp_rs, mp_d1, mp_d2)
+        ld a,1
+        ld (pl_neuf),a
         ld a,(mp_rs)
         and #f0
         cp #90
         jr z,pm_on
         cp #80
         jr z,pm_off
+        cp #b0
+        jr z,pm_ctl
+        cp #e0
+        jp z,molette
         cp #c0
         ret nz
-        ld a,(mp_d1)            ; changement de programme : instrument 1 à 8
-        and 7                   ;   (repère affiché à la fin de l'appel)
+        ld a,(mp_d1)            ; changement de programme : son 1 à 24
+pm_p:   cp NB_SONS
+        jp c,inst_select
+        sub NB_SONS
+        jr pm_p
+pm_ctl: ld a,(mp_d1)            ; contrôleurs 120 à 127 : tout s'arrête
+        cp 120
+        ret c
+        cp 121                  ; (121 : et la molette revient au milieu)
+        ld a,64
+        call z,mo_regle
+        ld hl,tenues
+        ld de,tenues+1
+        ld bc,15
+        ld (hl),b
+        ldir
+        ld a,l
+        ld (piano_sale),a
+        ld a,(inst)
         jp inst_select
 pm_on:  ld a,(mp_d2)
         or a
         jr z,pm_off             ; Note On vélocité 0 = Note Off
         ld c,a
         ld a,(mp_d1)
-        jp voice_on
+        call voice_on
+        ld b,1
+        jr tenue
 pm_off: ld a,(mp_d1)
         ld hl,cur_note
         cp (hl)
-        ret nz                  ; pas la note qui sonne
-        ld (hl),#ff
-        ld a,(off_mode)         ; 0 : voie A, 1 : voies A et B, 2 : rien
-        or a
-        jr nz,po_more
-        ld a,8                  ; (une écriture, comme la v1)
-        ld c,0
-        jp ay_write
-po_more:
-        dec a
-        ret nz                  ; PINCE, BRUIT : la note s'éteint seule
-        ld a,8
-        ld c,0
-        call ay_write
-        ld a,9
-        ld c,0
-        jp ay_write
-
-; --- instruments ------------------------------------------------------------
-; Rien que le matériel de l'AY (générateur d'enveloppe, bruit, 2e voix) :
-; aucune mise à jour pendant que la note tient, donc rien qui rende le
-; récepteur sourd.  Une Note On : 3 à 5 écritures dans l'AY.
-voice_on:                       ; A = note, C = vélocité
-        ld (cur_note),a
-        ld (pl_note),a
-        ld b,a
-        ld a,c
-        ld (pl_vel),a
-        ld a,1
-        ld (pl_show),a
-        ld l,b
-        ld h,0
-        add hl,hl
-        ld de,periods
-        add hl,de
-        ld a,(hl)
-        inc hl
-        ld h,(hl)
-        ld l,a
-        ld (v_per),hl           ; période de la note
-        ld a,(inst)
-        add a,a
-        ld e,a
-        ld d,0
-        ld hl,inst_on
-        add hl,de
-        ld a,(hl)
-        inc hl
-        ld h,(hl)
-        ld l,a
-        jp (hl)
-
-inst_on:
-        dw io_carre,io_octave,io_chorus,io_buzzer
-        dw io_tri,io_sync,io_pince,io_bruit
-
-io_carre:
-        xor a
-        call ay_per             ; voie A
-        jp vol_a
-io_octave:
-        xor a
-        call ay_per
-        ld hl,(v_per)
-        srl h
-        rr l
-        ld (v_per),hl           ; voie B : une octave au-dessus
-        ld a,2
-        call ay_per
-        call vol_a
-        jp vol_b
-io_chorus:
-        xor a
-        call ay_per
-        ld hl,(v_per)
-        ld d,h
-        ld e,l
-        ld b,6
-ic_s:   srl d
-        rr e
-        djnz ic_s
-        ld a,d
-        or e
-        jr nz,ic_d
-        inc e                   ; écart d'au moins 1
-ic_d:   add hl,de
-        ld (v_per),hl           ; voie B : un peu plus grave (battements)
-        ld a,2
-        call ay_per
-        call vol_a
-        jp vol_b
-io_buzzer:                      ; dents de scie : période d'enveloppe = P / 16
-        ld b,4
-        jr io_env
-io_tri:                         ; triangle : cycle double, P / 32
-        ld b,5
-io_env: call ep_shift
-        ld a,11
-        call ay_per
-        ld a,8
-        ld c,#10                ; voie A suit l'enveloppe
-        jp ay_write
-io_sync:                        ; carré + enveloppe à la même hauteur
-        xor a
-        call ay_per
-        ld b,4
-        jr io_env
-io_pince:                       ; carré, enveloppe qui s'éteint (relancée)
-        xor a
-        call ay_per
-io_decay:
-        ld a,13
-        ld c,0                  ; forme \___
-        call ay_write
-        ld a,8
-        ld c,#10
-        jp ay_write
-io_bruit:                       ; bruit : plus aigu quand la note monte
-        ld a,(pl_note)
-        srl a
-        srl a                   ; 0 à 31
-        cpl
-        and 31
-        jr nz,ib_np
-        inc a
-ib_np:  ld c,a
-        ld a,6
-        call ay_write
-        jr io_decay
-
-ep_shift:                       ; v_per >> B (au moins 1)
-        ld hl,(v_per)
-es_l:   srl h
-        rr l
-        djnz es_l
-        ld a,h
-        or l
-        jr nz,es_ok
-        inc l
-es_ok:  ld (v_per),hl
-        ret
-
-ay_per:                         ; registres A et A+1 <- v_per
-        ld hl,(v_per)
-        ld c,l
-        ld e,a
-        call ay_write           ; (garde C, D, E, H, L)
-        ld a,e
-        inc a
-        ld c,h
-        jp ay_write
-
-vol_a:  call vel_vol
+        call z,note_off         ; (sinon : pas la note qui sonne)
+        ld b,0
+tenue:                          ; la touche mp_d1 est enfoncée (B = 1) ou non
+        ld a,(mp_d1)
         ld c,a
-        ld a,8
-        jp ay_write
-vol_b:  call vel_vol            ; voie B : 2 crans plus doux
-        cp 3
-        jr c,vb_1
-        sub 2
-vb_1:   ld c,a
+        and 7
+        ld hl,bits
+        add a,l                 ; (même page)
+        ld l,a
+        ld d,(hl)               ; D = son bit...
+        ld a,c
+        rrca
+        rrca
+        rrca
+        and 15
+        ld hl,tenues
+        add a,l
+        ld l,a                  ; ... dans l'octet HL
+        ld (piano_sale),a       ; (jamais 0) le piano commencera par là
+        ld a,d
+        dec b
+        jr nz,te_non
+        or (hl)
+        jr te_fin
+te_non: cpl
+        and (hl)
+te_fin: ld (hl),a
+        ret
+
+note_off:                       ; la note qui sonne est relâchée
+        ld (hl),#ff
+        ld a,(s_off)            ; 0 : voie A, 1 : A et B, 2 : rien, 3 : les trois
+        cp 2
+        ret z                   ; le son s'éteint seul
+        jp nc,muet
+        or a
         ld a,9
+        ld c,0
+        call nz,ay_write
+        ld a,8
+        ld c,0
         jp ay_write
-vel_vol:                        ; volume = vélocité / 8 (au moins 1)
+
+; --- l'écran de JOUER, un bout à la fois --------------------------------------
+; Rien ne presse : à chaque appel dans un silence, deux caractères ou une
+; touche du piano (0,6 ms au plus).  Le récepteur n'est presque pas sourd.
+tranche:                        ; -> NZ : un bout dessiné, Z : tout est à jour
+        ld a,(tx_reste)
+        or a
+        jr nz,tr_tx             ; un texte est commencé
+        ld a,(if_etape)
+        or a
+        jr nz,tr_etape
+        ld a,(inst)
+        ld hl,inst_shown
+        cp (hl)
+        jr nz,tr_nom
+        ld a,(tr_ok)
+        or a
+        ret z
+        ld a,(piano_sale)
+        or a
+        jp nz,tr_piano
+tr_note:
+        ld a,(pl_show)
+        or a
+        jr z,tr_molette
+        xor a
+        ld (pl_show),a
+        ld a,(pl_note)          ; la dernière note et sa vélocité
+        call note_txt
+        inc hl
         ld a,(pl_vel)
-        rrca
-        rrca
-        rrca
-        and #0f
-        ret nz
+        call vel_txt
+        ld hl,tampon
+        ld de,#0610             ; colonne 6, ligne 16
+        ld b,7
+        ld a,JAUNE
+        call tx_lance
+        or 1
+        ret
+tr_tx:  call tx_suite
+        or 1
+        ret
+tr_molette:
+        ld a,(pb_col)
+        ld hl,pb_vue
+        ld b,(hl)
+        cp b
+        ret z                   ; tout est à jour
+        bit 7,b
+        jr nz,tm_neuf
+        ld (hl),#ff             ; le curseur quitte son ancienne place...
+        ld a,b
+        ld bc,CYAN*256+C_H
+        jr tm_1
+tm_neuf:
+        ld (hl),a               ; ... et, au prochain appel, prend la nouvelle
+        ld bc,JAUNE*256+B_PLEIN
+tm_1:   add a,27                ; A = place, B = encre, C = caractère
+        ld h,a
+        ld l,16
+        call placer             ; (garde BC, comme stylo)
+        ld a,b
+        call stylo
+        ld a,c
+        call car_m1
+        or 1
+        ret
+tr_nom: ld a,(hl)               ; le son a changé : l'ancien nom redevient
+        call nom_lance          ;   blanc...
+        ld a,1
+        ld (if_etape),a
+        or a
+        ret
+tr_etape:
+        dec a
+        jr nz,tr_descr
+        ld a,(inst)             ; ... le nouveau passe sur fond jaune...
+        ld (inst_shown),a
+        call nom_lance
+        ld a,2
+        ld (if_etape),a
+        or a
+        ret
+tr_descr:
+        call descr_lance        ; ... et sa description
+        xor a
+        ld (if_etape),a
         inc a
         ret
 
-; réglages fixes : mélangeur, forme d'enveloppe (#FF : aucune), période
-inst_setup:
-        db #3e,#ff : dw 0       ; 1 CARRE
-        db #3c,#ff : dw 0       ; 2 OCTAVE
-        db #3c,#ff : dw 0       ; 3 CHORUS
-        db #3f,#08 : dw 0       ; 4 BUZZER   (tons coupés : l'enveloppe seule)
-        db #3f,#0a : dw 0       ; 5 TRIANGLE
-        db #3e,#0c : dw 0       ; 6 SYNC
-        db #3e,#ff : dw 3000    ; 7 PINCE    (0,8 s)
-        db #37,#ff : dw 700     ; 8 BRUIT    (bruit sur A, 0,2 s)
-
-off_tab:                        ; Note Off : 0 voie A, 1 voies A et B, 2 rien
-        db 0,1,1,0,0,0,2,2
-
-inst_select:                    ; A = instrument 0 à 7 (interruptions coupées)
-        ld (inst),a
+tr_piano:                       ; A = octet de tenues qui a changé
+        ld l,a
+        ld h,tenues>>8          ; (/ 256 arrondirait)
+        add a,16
         ld e,a
-        ld d,0
-        ld hl,off_tab
-        add hl,de
-        ld a,(hl)
-        ld (off_mode),a
-        ld a,#ff
-        ld (cur_note),a
-        ld a,8
-        ld c,0
-        call ay_write
-        ld a,9
-        ld c,0
-        call ay_write
-        ld a,(inst)
+        ld d,h                  ; DE = le même dans dessinees
+        ld a,(de)
+        xor (hl)
+        jr nz,tp_dif
+        ld hl,tenues            ; à jour : un autre ?  (cherché maintenant,
+        ld de,dessinees         ;   dessiné au prochain appel)
+        ld b,16
+tp_l:   ld a,(de)
+        xor (hl)
+        jr nz,tp_aut
+        inc l
+        inc e
+        djnz tp_l
+        ld (piano_sale),a       ; (A = 0) non : le piano est à jour
+        or 1
+        ret
+tp_aut: ld a,l
+        ld (piano_sale),a
+        or a
+        ret
+tp_dif: ld b,a                  ; (les bits différents)
+        ld a,l
+        sub tenues&255          ; première note de cet octet
         add a,a
         add a,a
-        ld e,a
-        ld d,0
-        ld hl,inst_setup
-        add hl,de
-        ld a,7
-        ld c,(hl)
-        inc hl
-        push hl
-        call ay_write           ; mélangeur
-        pop hl
-        ld e,(hl)               ; forme
-        inc hl
+        add a,a
+        ld c,a
+        ld a,b
+        ld b,c
+        ld c,1
+tp_b:   rrca
+        jr c,tp_t
+        inc b
+        sla c
+        jr tp_b
+tp_t:   ld a,(de)               ; B = note, C = son bit
+        xor c
+        ld (de),a
+        and c                   ; nouvel état
+        ld a,b
+        jr z,tp_ec
+        or #80
+tp_ec:  call touche
+        or 1
+        ret
+
+montre_tout:                    ; tous les bouts en attente ; A = 1 : tant que
+        ld (mt_vu),a            ;   la ligne se tait (NZ : interrompu)
+        ld a,1
+        ld (tr_ok),a
+mt_l:   ld a,(mt_vu)
+        or a
+        call nz,line_active
+        ret nz
+        call tranche
+        jr nz,mt_l
+        ret
+
+; --- un texte écrit deux caractères à la fois ----------------------------------
+nom_adr:                        ; A = son -> HL = son nom (garde A, BC)
+        push af
+        add a,a
+        ld hl,noms
+        add a,l
+        ld l,a
+        adc a,h
+        sub l
+        ld h,a
         ld a,(hl)
         inc hl
         ld h,(hl)
-        ld l,a                  ; période d'enveloppe
-        push de
-        ld a,h
-        or l
-        jr z,is_np
-        ld (v_per),hl
-        ld a,11
-        call ay_per
-is_np:  pop de
-        ld a,e
+        ld l,a
+        pop af
+        ret
+
+nom_lance:                      ; A = son : son nom, à sa place (marine sur
+        call nom_adr            ;   jaune si c'est le son choisi)
+        push hl
+        ld b,a
+        and 7
+        add a,6
+        ld e,a                  ; lignes 6 à 13
+        ld a,b
+        rrca
+        rrca
+        rrca
+        and 3
+        ld d,a                  ; colonnes 1, 14 et 27
+        add a,a
+        add a,d
+        add a,a
+        add a,a
+        add a,d
         inc a
-        ret z                   ; pas d'enveloppe fixe
-        ld c,e
-        ld a,13
-        jp ay_write             ; forme (l'enveloppe démarre)
+        ld d,a
+        ld a,(inst)
+        cp b
+        ld a,PAVE_J
+        jr z,nl_1
+        xor a
+nl_1:   ld b,12
+        pop hl
+        jr tx_lance
 
-pl_display:
-        ld hl,#1105             ; colonne 17, ligne 5
-        call setcur
-        ld a,(pl_note)
-        call pr_note
-        ld hl,txt_vel
-        call prtxt
-        ld a,(pl_vel)
-        jp pr_a3
+descr_lance:                    ; la description du son affiché, ligne 15
+        ld a,(inst_shown)
+        call nom_adr
+        xor a
+dl_1:   cp (hl)                 ; (après le nom)
+        inc hl
+        jr nz,dl_1
+        ld de,#010f
+        ld b,39
+        ld a,JAUNE
+tx_lance:                       ; HL = texte, D = colonne, E = ligne, B = largeur,
+        ld (tx_ptr),hl          ;   A = encre, 0 : celles du texte
+        ld (tx_fixe),a
+        or a
+        jr nz,tl_1
+        ld a,BLANC
+tl_1:   call stylo
+        ld hl,(pen)
+        ld (tx_pen),hl
+        ld a,b
+        ld (tx_reste),a
+        ex de,hl
+        call placer
+        ld hl,(cur_adr)
+        ld (tx_adr),hl
+        ret
 
-; --- affichage demandé (RETURN, instrument) ---------------------------------
+tx_suite:                       ; deux caractères de plus (un seul si le son en
+                                ;   cours a lui aussi des choses à faire)
+        ld hl,(tx_adr)
+        ld (cur_adr),hl
+        ld hl,(tx_pen)
+        ld (pen),hl
+        ld hl,(s_pas)
+        ld a,h
+        ld b,2
+        or a
+        jr z,tx_0
+        dec b
+tx_0:   ld hl,(tx_ptr)
+tx_1:   ld a,(hl)
+        or a
+        jr z,tx_esp             ; texte fini : des espaces jusqu'au bout
+        inc hl
+        cp #c3                  ; (lettre accentuée : voir prtxt)
+        jr z,tx_1
+        cp 32
+        jr nc,tx_car
+        ld c,a
+        ld a,(tx_fixe)
+        or a
+        ld a,c
+        call z,stylo
+        jr tx_1
+tx_esp: ld a,' '
+tx_car: call car_m1
+        ld a,(tx_reste)
+        dec a
+        ld (tx_reste),a
+        jr z,tx_fin
+        djnz tx_1
+tx_fin: ld (tx_ptr),hl
+        ld hl,(cur_adr)
+        ld (tx_adr),hl
+        ld hl,(pen)
+        ld (tx_pen),hl
+        ret
+
+tx_tout:
+        call tx_suite
+        ld a,(tx_reste)
+        or a
+        jr nz,tx_tout
+        ret
+
+note_txt:                       ; A = note MIDI -> tampon : "C#4" (60 = C 4,
+        ld c,'-'                ;   "C -" sous l'octave 0) ; HL = dernière lettre
+nt_l:   cp 12
+        jr c,nt_d
+        sub 12
+        inc c
+        jr nt_l
+nt_d:   add a,a
+        ld hl,note_names
+        add a,l
+        ld l,a
+        adc a,h
+        sub l
+        ld h,a
+        ld a,(hl)
+        ld (tampon),a
+        inc hl
+        ld a,(hl)
+        ld (tampon+1),a
+        ld a,c                  ; '-' est 3 codes avant '0' : au-delà, + 2
+        cp '-'
+        jr z,nt_o
+        add a,2
+nt_o:   ld hl,tampon+2
+        ld (hl),a
+        ret
+
+vel_txt:                        ; HL = où écrire : espace, A (0 à 127) sur 3
+        ld (hl),' '             ;   caractères, 0
+        inc hl
+        ld (hl),' '
+        ld c,' '                ; à la place des dizaines s'il n'y en a pas
+        cp 100
+        jr c,vt_1
+        sub 100
+        ld (hl),'1'
+        ld c,'0'
+vt_1:   inc hl
+        ld b,'0'
+vt_2:   cp 10
+        jr c,vt_3
+        sub 10
+        inc b
+        jr vt_2
+vt_3:   ld (hl),b
+        push af
+        ld a,b
+        cp '0'
+        jr nz,vt_4
+        ld (hl),c
+vt_4:   pop af
+        inc hl
+        add a,'0'
+        ld (hl),a
+        inc hl
+        ld (hl),0
+        ret
+
+; --- affichage demandé (RETURN) ---------------------------------------------
 ; Dessiné en entier, sans surveiller la ligne : l'horloge du clavier (un
 ; octet toutes les 21 ms) l'interromprait sans cesse.  Les octets qui
 ; arrivent pendant ce temps sont perdus.
@@ -1466,8 +1835,7 @@ show_now:
         ld (watch),a
         ret
 
-after_display:                  ; le firmware a réactivé les interruptions ;
-        di                      ;   un octet coupé par l'affichage passe en
+after_display:                  ; un octet coupé par l'affichage passe en
                                 ;   entier : 0,4 ms de repos avant de reprendre
 settle:                         ; (au plus 60 ms : ligne débranchée...)
         ld de,1500
@@ -1483,21 +1851,30 @@ st_2:   dec de
         jr nz,st_0
         ret                     ; (A = 0)
 
-; Clavier du CPC, lu 1 appel du récepteur sur 8 : les lignes 0 (flèches,
-; ENTER), 2 (RETURN) et 5 (ESPACE) en une seule lecture.
-KB_UP   equ #01                 ; flèche haut       (ligne 0, bit 0)
-KB_RET  equ #02                 ; RETURN            (ligne 2, bit 2)
-KB_DOWN equ #04                 ; flèche bas        (ligne 0, bit 2)
-KB_ENT  equ #40                 ; ENTER du pavé     (ligne 0, bit 6)
-KB_SPC  equ #80                 ; ESPACE            (ligne 5, bit 7)
-KB_SHOW equ KB_RET+KB_ENT
+; Clavier du CPC, lu 1 appel du récepteur sur 16 (ou sur 4, voir play_keys) :
+; les lignes 0 (flèches, ENTER), 1 (flèche gauche), 2 (RETURN) et 5 (ESPACE) en
+; une seule lecture.
+KB_UP    equ #01                ; flèche haut       (ligne 0, bit 0)
+KB_RET   equ #02                ; RETURN            (ligne 2, bit 2)
+KB_DOWN  equ #04                ; flèche bas        (ligne 0, bit 2)
+KB_RIGHT equ #08                ; flèche droite     (ligne 0, bit 1)
+KB_LEFT  equ #10                ; flèche gauche     (ligne 1, bit 0)
+KB_ENT   equ #40                ; ENTER du pavé     (ligne 0, bit 6)
+KB_SPC   equ #80                ; ESPACE            (ligne 5, bit 7)
+KB_SHOW  equ KB_RET+KB_ENT
 
 key_scan:                       ; -> A = touches qui viennent d'être
         call key_rows           ;   enfoncées (KB_...), 0 sinon
         cpl
         and KB_SPC
         ld b,a
-        ld a,d
+        bit 1,d
+        jr nz,ks_1
+        set 3,b
+ks_1:   bit 0,h
+        jr nz,ks_2
+        set 4,b
+ks_2:   ld a,d
         cpl
         and KB_UP+KB_DOWN+KB_ENT
         or b
@@ -1514,8 +1891,8 @@ key_scan:                       ; -> A = touches qui viennent d'être
         ld (hl),b
         ret
 
-key_rows:                       ; D = ligne 0, E = ligne 2, A = ligne 5
-        ld bc,#f40e             ;   (bit à 0 = touche enfoncée)
+key_rows:                       ; D = ligne 0, H = ligne 1, E = ligne 2,
+        ld bc,#f40e             ;   A = ligne 5 (bit à 0 = touche enfoncée)
         out (c),c
         ld bc,#f6c0
         out (c),c
@@ -1527,6 +1904,10 @@ key_rows:                       ; D = ligne 0, E = ligne 2, A = ligne 5
         out (c),c
         ld b,#f4
         in d,(c)
+        ld bc,#f641             ; ligne 1
+        out (c),c
+        ld b,#f4
+        in h,(c)
         ld bc,#f642             ; ligne 2
         out (c),c
         ld b,#f4
@@ -1558,7 +1939,6 @@ rs_z:   dec c
         jr nz,rs_i
         dec d
         jr nz,rs_o
-        ei
         ld a,h                  ; repos = 1 si au moins la moitié à 1
         cp 4
         ld a,0
@@ -1606,11 +1986,7 @@ rs_p:   ld (rx_jp1),a
         ld (rx_errs),hl
         ld (rx_count),hl
         ld (rx_skips),hl
-        ld hl,#1B03             ; colonne 27, ligne 3
-        call setcur
-        ld a,(rx_idlev)
-        add a,'0'
-        jp putc
+        ret
 
 ; --- le récepteur -----------------------------------------------------------
 ; B = #F5 (C sert de compteur : l'octet bas de l'adresse est ignoré),
@@ -1721,26 +2097,28 @@ rx_we_ok:
         jp rx_idle              ; 3   le front suivant arrive 1 bit au
                                 ;     moins après le retour au repos
 
-rx_counters:
-        ld hl,#0817
+rx_counters:                    ; lignes 24 et 25
+        ld a,JAUNE
+        call stylo
+        ld hl,#0818
         call setcur
         ld hl,(rx_count)
         call pr_dec5
-        ld hl,#1717
+        ld hl,#1618
         call setcur
         ld hl,(rx_errs)
         call pr_dec5
-        ld hl,#2117
+        ld hl,#2318
         call setcur
-        ld hl,(cnt_fe)
+        ld hl,(rx_skips)
         call pr_dec5
-        ld hl,#2B17
+        ld hl,#0819
         call setcur
         ld hl,(cnt_f8)
         call pr_dec5
-        ld hl,#3917
+        ld hl,#1619
         call setcur
-        ld hl,(rx_skips)
+        ld hl,(cnt_fe)
         jp pr_dec5
 
 ; ============================================================================
@@ -1841,12 +2219,12 @@ mp_skip:                        ; A = mp_cnt (#81, #82 ou #FF)
 mk_set: ld (mp_cnt),a
         ret
 
-print_msg:                      ; une ligne par message (marque < sur la dernière)
+print_msg:                      ; une ligne par message (flèche sur la dernière)
         ld a,(msg_prev)
         or a
         jr z,pg_0
         ld l,a
-        ld h,62
+        ld h,40
         call setcur
         ld a,' '
         call putc
@@ -1856,6 +2234,8 @@ pg_0:   ld a,(msg_line)
         ld l,a
         ld h,1
         call setcur
+        ld a,CYAN
+        call stylo
         ld a,(pv_rs)
         call pr_hex
         ld a,' '
@@ -1870,11 +2250,12 @@ pg_0:   ld a,(msg_line)
         ld a,(pv_d2)
         call pr_hex
         jr pg_2
-pg_1:   ld a,' '
-        call putc
-        call putc
-pg_2:   ld b,4
+pg_1:   ld b,2
         call pr_spaces
+pg_2:   ld a,BLANC
+        call stylo
+        ld a,' '
+        call putc
         ld a,(pv_rs)
         and #f0
         cp #90
@@ -1897,9 +2278,7 @@ pg_off: ld hl,txt_noff
         call prtxt
         ld a,(pv_d1)
         call pr_note
-        ld b,9
-        call pr_spaces
-        jp pg_ch
+        jr pg_ch
 pg_n2:  cp #b0
         jr nz,pg_n3
         ld hl,txt_cc
@@ -1910,7 +2289,7 @@ pg_n2:  cp #b0
         call prtxt
         ld a,(pv_d2)
         call pr_a3
-        jp pg_ch
+        jr pg_ch
 pg_n3:  cp #c0
         jr nz,pg_n4
         ld hl,txt_prog
@@ -1920,26 +2299,20 @@ pg_n3:  cp #c0
         ld h,0
         inc hl
         call pr_dec3
-        jp pg_ch
+        jr pg_ch
 pg_n4:  cp #e0
         jr nz,pg_n5
         ld hl,txt_bend
         call prtxt
-        ld a,(pv_d2)            ; valeur = d2 x 128 + d1 (8192 = centre)
-        ld h,0
+        ld a,(pv_d1)            ; valeur = d2 x 128 + d1 (8192 = centre)
+        add a,a
         ld l,a
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        ld a,(pv_d1)
-        or l
-        ld l,a
+        ld a,(pv_d2)
+        ld h,a
+        srl h
+        rr l
         call pr_dec5
-        jp pg_ch
+        jr pg_ch
 pg_n5:  cp #a0
         jr nz,pg_n6
         ld hl,txt_at
@@ -1950,29 +2323,34 @@ pg_n5:  cp #a0
         call putc
         ld a,(pv_d2)
         call pr_a3
-        jp pg_ch
+        jr pg_ch
 pg_n6:  ld hl,txt_pres          ; #D0
         call prtxt
         ld a,(pv_d1)
         call pr_a3
-pg_ch:  ld hl,txt_canal
+pg_ch:  ld a,32                 ; le canal, colonne 32
+        call complete
+        ld a,CYAN
+        call stylo
+        ld hl,txt_canal
         call prtxt
         ld a,(pv_rs)
         and #0f
         inc a
-        call pr_a3
-        call TXT_GET_CURSOR     ; H = colonne : compléter jusqu'à la 60
-        ld a,61
-        sub h
-        jr c,pg_np
-        jr z,pg_np
-        ld b,a
-        call pr_spaces
-pg_np:  ld a,(msg_line)
-        ld l,a
-        ld h,62
-        call setcur
-        ld a,'<'
+        cp 10
+        ld c,' '
+        jr c,pg_c1
+        sub 10
+        ld c,'1'
+pg_c1:  ld b,a
+        ld a,c
+        call putc
+        ld a,b
+        add a,'0'
+        call putc
+        ld a,JAUNE
+        call stylo
+        ld a,F_GAUCHE
         call putc
         ld a,(msg_line)
         ld (msg_prev),a
@@ -1986,166 +2364,20 @@ pg_end: ld a,(msg_wrap)
         or a
         jr z,pg_stop
         ld a,(msg_min)
-        ld (msg_line),a
-        ret
 pg_stop:
-        xor a
         ld (msg_line),a
         ret
 
-pr_note:                        ; A = note MIDI -> "C#4 " (60 = C 4)
-        ld c,0
-pn_l:   cp 12
-        jr c,pn_d
-        sub 12
-        inc c
-        jr pn_l
-pn_d:   add a,a
-        ld e,a
-        ld d,0
-        ld hl,note_names
-        add hl,de
-        ld a,(hl)
-        call putc
+pr_note:                        ; A = note MIDI -> "C#4" (60 = C 4)
+        call note_txt
         inc hl
-        ld a,(hl)
-        call putc
-        ld a,c
-        or a
-        jr z,pn_m1
-        dec a
-        add a,'0'
-        jp putc
-pn_m1:  ld a,'-'                ; octave -1
-        call putc
-        ld a,'1'
-        jp putc
+        ld (hl),0
+        ld hl,tampon
+        jp prtxt
 
 ; ============================================================================
 ; Utilitaires
 ; ============================================================================
-; putc : un caractère.  Quand watch <> 0 (affichage depuis le récepteur),
-; la ligne MIDI est regardée avant chaque caractère : si le clavier rejoue,
-; abort passe à 1 et la suite de l'affichage est sautée.
-putc:   push af
-        ld a,(watch)
-        or a
-        jr z,pc_out
-        ld a,(abort)
-        or a
-        jr nz,pc_skip
-        call line_active
-        jr z,pc_out
-        ld a,1
-        ld (abort),a
-pc_skip:
-        pop af
-        ret
-pc_out: pop af
-        jp TXT_OUTPUT
-
-line_active:                    ; NZ : la ligne MIDI n'est pas au repos
-        push bc
-        ld b,#f5
-        in a,(c)
-        ld bc,(la_mask)         ; C = masque, B = niveau de repos
-        and c
-        xor b
-        pop bc
-        ret
-
-setcur: push af                 ; TXT_SET_CURSOR, sauté après une interruption
-        ld a,(abort)
-        or a
-        jr nz,sc_skip
-        pop af
-        jp TXT_SET_CURSOR
-sc_skip:
-        pop af
-        ret
-
-watch_on:
-        xor a
-        ld (abort),a
-        inc a
-        ld (watch),a
-        ret
-watch_off:
-        xor a
-        ld (watch),a
-        ret
-
-prtxt:                          ; HL = texte (0 = fin, AT,colonne,ligne)
-        ld a,(hl)
-        inc hl
-        or a
-        ret z
-        cp AT
-        jr z,pr_at
-        call putc
-        jr prtxt
-pr_at:  ld d,(hl)
-        inc hl
-        ld e,(hl)
-        inc hl
-        push hl
-        ex de,hl
-        call setcur
-        pop hl
-        jr prtxt
-
-pr_spaces:                      ; B espaces
-        ld a,' '
-ps_l:   call putc
-        djnz ps_l
-        ret
-
-pr_hex: push af
-        rrca
-        rrca
-        rrca
-        rrca
-        call pr_nib
-        pop af
-pr_nib: and #0f
-        add a,'0'
-        cp '9'+1
-        jr c,pn_out
-        add a,7
-pn_out: jp putc
-
-pr_a3:  ld l,a                  ; A sur 3 caractères
-        ld h,0
-pr_dec3:                        ; HL < 1000 sur 3 caractères
-        ld e,0
-        jr pd_3
-pr_dec5:                        ; HL sur 5 caractères (espaces devant)
-        ld e,0
-        ld bc,-10000
-        call pd_dig
-        ld bc,-1000
-        call pd_dig
-pd_3:   ld bc,-100
-        call pd_dig
-        ld bc,-10
-        call pd_dig
-        ld a,l
-        add a,'0'
-        jp putc
-pd_dig: ld a,-1
-pd_l:   inc a
-        add hl,bc
-        jr c,pd_l
-        sbc hl,bc               ; (retenue à 0 ici) : on rajoute le diviseur
-        ld d,a
-        or e
-        ld a,' '
-        jr z,pd_out
-        ld e,1
-        ld a,d
-        add a,'0'
-pd_out: jp putc
-
 div16_8:                        ; HL / C -> HL, reste dans A
         xor a
         ld b,16
@@ -2195,109 +2427,101 @@ key_space:                      ; Z = ESPACE enfoncée (ligne 5, bit 7)
         bit 7,a
         ret
 
-wait_release:                   ; attendre qu'ESPACE soit relâchée
-        di
-wr_l:   call key_space
-        jr z,wr_l
-        ei
-        ret
+
+        include 'sons.asm'
+        include 'ecran.asm'
 
 ; ============================================================================
-; Textes (mode 2 : 80 colonnes)
+; Textes (mode 1 : 40 colonnes ; codes de couleur : src/ecran.asm)
 ; ============================================================================
 txt_menu:
-        db AT,1,1,"MIDITEST v1.1 - reception MIDI sur CPC, module 6N138 (VCC GND RX TX)"
-        db AT,1,3,"Branchement : RX -> CASSETTE = prise TAPE broche 4 (masse broche 2)"
-        db AT,1,4,"              RX -> BUSY     = prise imprimante broche 11 (+ une masse)"
-        db AT,1,5,"              VCC = +5 V (bloc USB), GND commun avec le CPC"
-        db AT,3,8,"1  SONDE       niveaux et fronts des 2 entrees, en direct"
-        db AT,3,10,"2  CAPTURE     enregistre 205 ms, decode les octets, trace le signal"
-        db AT,3,12,"3  RECEPTION   octets et messages MIDI en direct"
-        db AT,3,14,"4  JOUER       le clavier maitre joue sur l'AY, 8 sons chiptune"
-        db AT,3,17,"E  ENTREE      (tests 2 a 4) : "
-        db AT,3,21,"Dans un test, ESPACE revient a ce menu."
+        db AT,14,13,CYAN,"MIDITEST v1.2"
+        db AT,2,15,PAVE_C,HAUT,3," 1 ",JAUNE," SONDE",AT,16,15,BLANC,"niveaux et fronts"
+        db AT,2,17,PAVE_C,HAUT,3," 2 ",JAUNE," CAPTURE",AT,16,17,BLANC,"octets, tracé du signal"
+        db AT,2,19,PAVE_C,HAUT,3," 3 ",JAUNE," RECEPTION",AT,16,19,BLANC,"messages en direct"
+        db AT,2,21,PAVE_C,HAUT,3," 4 ",JAUNE," JOUER",AT,16,21,BLANC,"24 sons chiptune"
+        db AT,2,23,PAVE_J,HAUT,3," E ",CYAN," ENTREE"
         db 0
-txt_cas:        db "CASSETTE (prise TAPE, broche 4)   ",0
-txt_busy:       db "BUSY (prise imprimante, broche 11)",0
+txt_cas:        db "CASSETTE, prise TAPE 4",0
+txt_busy:       db "BUSY, imprimante 11   ",0
 txt_cas_s:      db "CASSETTE",0
 txt_busy_s:     db "BUSY",0
 
+txt_t_sonde:    db PAVE_J,"1",JAUNE," SONDE",0
+txt_t_capture:  db PAVE_J,"2",JAUNE," CAPTURE",0
+txt_t_recv:     db PAVE_J,"3",JAUNE," RECEPTION",0
+txt_t_play:     db PAVE_J,"4",JAUNE," JOUER",0
+
 txt_sonde:
-        db AT,1,1,"SONDE - niveaux et fronts en direct, fenetres de 105 ms      ESPACE = menu"
-        db AT,1,4,"Entree           Niveau        Fronts         Total     Activite"
-        db AT,1,7,"CASSETTE PB7"
-        db AT,1,9,"BUSY     PB6"
-        db AT,1,13,"Au repos : 0 front, niveau 1 sur l'entree reliee au RX du module."
-        db AT,1,15,"Joue des notes : les fronts augmentent sur l'entree branchee"
-        db AT,1,16,"(une note = 3 octets, environ 10 a 20 fronts)."
-        db AT,1,18,"Des fronts sans jouer : bruit (entree en l'air) ou clavier qui envoie"
-        db AT,1,19,"FE (detection active, toutes les 300 ms) ou F8 (horloge MIDI)."
+        db AT,3,6,JAUNE," CASSETTE ",AT,17,6,BLANC," prise TAPE, broche 4 "
+        db AT,3,11,JAUNE," BUSY ",AT,12,11,BLANC," imprimante, broche 11 "
+        db AT,3,7,"Niveau",AT,13,7,"Fronts",AT,28,7,"Total"
+        db AT,3,12,"Niveau",AT,13,12,"Fronts",AT,28,12,"Total"
+        db AT,1,16,"Au repos : niveau 1 et 0 front."
+        db AT,1,18,"Quand tu joues, les fronts montent sur"
+        db AT,1,19,"l'entrée branchée : 10 à 20 par note."
+        db AT,1,21,"Des fronts sans jouer : l'horloge (F8)"
+        db AT,1,22,"ou la détection active (FE) du clavier,"
+        db AT,1,23,"ou une entrée en l'air."
         db 0
 
 txt_capw:
-        db AT,1,1,"CAPTURE - joue une note ou un accord : l'enregistrement part au"
-        db AT,1,2,"premier front de l'entree choisie.                ESPACE = menu"
-        db AT,1,4,"Entree surveillee : "
+        db AT,1,7,"Joue une note ou un accord."
+        db AT,1,9,"L'enregistrement part au premier front,"
+        db AT,1,10,"et dure 0,2 seconde."
+        db AT,1,13,CYAN,"Entrée surveillée : ",JAUNE
         db 0
 txt_anal:
-        db AT,1,6,"Analyse...",0
+        db AT,1,16,PAVE_J,HAUT,21," Analyse en cours... ",0
 
 txt_res:
-        db AT,1,1,"CAPTURE - 205 ms echantillonnes toutes les 8 us"
-        db AT,30,3,"CASSETTE PB7",AT,50,3,"BUSY PB6"
-        db AT,1,4,"Niveau de repos"
-        db AT,1,5,"Fronts"
-        db AT,1,6,"Impulsion 0 min (us)"
-        db AT,1,7,"Impulsion 1 min (us)"
-        db AT,1,8,"Octets decodes"
-        db AT,1,9,"Erreurs de trame"
-        db AT,1,10,"Verdict"
-        db AT,1,12,"Octets de :"
-        db AT,1,15,"Messages :"
-        db AT,1,25,"T = trace du signal    C = nouvelle capture    ESPACE = menu"
+        db AT,22,6,CYAN,"CASSETTE",AT,36,6,"BUSY",BLANC
+        db AT,1,7,"Niveau de repos"
+        db AT,1,8,"Fronts"
+        db AT,1,9,"Plus court 0 (us)"
+        db AT,1,10,"Plus court 1 (us)"
+        db AT,1,11,"Octets décodés"
+        db AT,1,12,"Erreurs de trame"
+        db AT,1,13,"Verdict"
+        db AT,1,14,"Octets de",JAUNE
+        db AT,2,25,PAVE_C,HAUT,3," T ",BLANC," tracé",AT,14,25,PAVE_C,HAUT,3," C "
+        db BLANC," nouvelle capture"
         db 0
-txt_none:       db "aucun octet decode",0
-txt_v_rien:     db "  RIEN",0
-txt_v_ok:       db "    OK",0
-txt_v_bruit:    db " BRUIT",0
+txt_none:       db "aucun octet décodé",0
+txt_v_rien:     db "   RIEN",0
+txt_v_ok:       db "     OK",0
+txt_v_bruit:    db "  BRUIT",0
 txt_v_def:      db "DEFORME",0
 txt_dash:       db "    -",0
 txt_big:        db " >64K",0
 
 txt_trace:
-        db AT,1,1,"TRACE  haut : CASSETTE PB7   bas : BUSY PB6   1 bit MIDI = 4 pixels (32 us)"
-        db AT,1,24,"fleches gauche/droite : ecran   haut/bas : une bande      ESPACE : resultats"
+        db AT,1,1,"TRACE    haut : CASSETTE    bas : BUSY    un bit MIDI = 4 points (32 us)"
+        db AT,1,24,F_GAUCHE," ",F_DROITE," écran    ",F_HAUT," ",F_BAS," une bande    ESPACE résultats"
         db 0
 txt_t:          db "t =",0
 txt_ms:         db " ms",0
 
 txt_recv:
-        db AT,1,1,"RECEPTION - octets MIDI en direct          ESPACE = menu    entree : "
-        db AT,1,3,"Niveau de repos detecte :"
-        db AT,32,3,"(affichage apres 1 s de silence, ou RETURN)"
-        db AT,1,23,"Octets",AT,15,23,"Erreurs",AT,30,23,"FE",AT,40,23,"F8",AT,50,23,"Sautes"
+        db AT,1,22,CYAN,"Affichage : 1 s de silence, ou RETURN"
         db 0
+txt_compteurs:
+        db AT,1,24,BLANC,"Octets",AT,14,24,"Erreurs",AT,28,24,"Sautes"
+        db AT,1,25,"F8",AT,14,25,"FE",0
+txt_rep_c:      db "TAPE repos ",0
+txt_rep_b:      db "BUSY repos ",0
+
 txt_play:
-        db AT,1,1,"JOUER - chiptune sur l'AY                  ESPACE = menu    entree : "
-        db AT,1,3,"Niveau de repos detecte :"
-        db AT,1,5,"Derniere note :"
-        db AT,1,8,"Instrument : fleches haut / bas, ou programme 1 a 8 sur le clavier maitre"
-        db AT,5,10,"1 CARRE      carre pur, volume = velocite"
-        db AT,5,11,"2 OCTAVE     deux voix a l'octave"
-        db AT,5,12,"3 CHORUS     deux voix desaccordees (battements)"
-        db AT,5,13,"4 BUZZER     enveloppe en dents de scie (basse)"
-        db AT,5,14,"5 TRIANGLE   enveloppe en triangle (basse douce)"
-        db AT,5,15,"6 SYNC       carre + dents de scie"
-        db AT,5,16,"7 PINCE      carre qui s'eteint (harpe, clavecin)"
-        db AT,5,17,"8 BRUIT      bruit qui s'eteint (percussions)"
-        db AT,1,19,"Une voix : chaque note remplace la precedente."
-        db AT,1,20,"Le son part 0,5 ms apres le message. Affichage apres 1 s de silence,"
-        db AT,1,21,"ou RETURN (les octets qui arrivent pendant l'affichage sont perdus)."
-        db AT,1,23,"Octets",AT,15,23,"Erreurs",AT,30,23,"FE",AT,40,23,"F8",AT,50,23,"Sautes"
+        db AT,1,16,CYAN,"Note",AT,19,16,"Molette",AT,27,16
+        defs 6,C_H
+        db JAUNE,B_PLEIN,CYAN
+        defs 6,C_H
+        db AT,34,3,F_HAUT," ",F_BAS," ",F_GAUCHE," ",F_DROITE
+        db AT,27,4,BLANC,"changer de son"
         db 0
 
-txt_non:        db "NOTE ON   ",0
-txt_noff:       db "NOTE OFF  ",0
+txt_non:        db "NOTE ON  ",0
+txt_noff:       db "NOTE OFF ",0
 txt_vel:        db "  VEL ",0
 txt_cc:         db "CONTROLE ",0
 txt_eq:         db " = ",0
@@ -2305,7 +2529,7 @@ txt_prog:       db "PROGRAMME ",0
 txt_bend:       db "PITCH BEND ",0
 txt_at:         db "AFTERTOUCH ",0
 txt_pres:       db "PRESSION ",0
-txt_canal:      db "   CANAL ",0
+txt_canal:      db "CANAL ",0
 note_names:     db "C C#D D#E F F#G G#A A#B "
 
         include 'periods.asm'
@@ -2313,7 +2537,19 @@ note_names:     db "C C#D D#E F F#G G#A A#B "
 ; ============================================================================
 ; Variables
 ; ============================================================================
-inp_mask:       db MASK_BUSY
+inp_mask:       db MASK_BUSY    ; (la prise cassette marche mal)
+partage:        db 0            ; 1 : menu, bandeau en mode 0
+in_n:           db 0            ; interruptions depuis le retour de trame
+trames:         db 0
+do_pas:         db 0
+en_mode2:       db 0
+cur_adr:        dw ECRAN        ; où écrire le prochain caractère
+pen:            dw 0            ; son encre (stylos)
+kb_now:         ds 10,#ff
+kb_prev:        ds 10,#ff
+kb_vue:         db 0
+kb_tenue:       db #ff
+kb_rep:         db 0
 ts_outer:       db 0
 ts_level:       db 0
 ts_e7:          dw 0
@@ -2342,6 +2578,8 @@ rx_skips:       dw 0            ; octets commencés pendant un traitement
 rx_count:       dw 0
 rx_handler:     dw 0
 kc_div:         db 0
+skips_vu:       db 0            ; rx_skips quand le dernier octet est arrivé
+kc_tour:        db 3            ; clavier lu 1 appel sur 4 (3) ou sur 16 (15)
 mp_rs:          db 0
 mp_need:        db 0
 mp_cnt:         db 0
@@ -2371,19 +2609,64 @@ watch:          db 0            ; affichage surveillé (putc)
 abort:          db 0
 kp_prev:        db 0            ; touches déjà enfoncées (key_scan)
 mp_good:        dw 0            ; dernier statut sûr (et son nombre de données)
-off_mode:       db 0            ; Note Off de l'instrument (off_tab)
-inst:           db 0            ; instrument de JOUER (0 à 7)
+inst:           db 0            ; son de JOUER (0 à 23)
 inst_shown:     db 0            ; instrument marqué à l'écran
 v_per:          dw 0            ; période en cours de calcul
 la_mask:        db MASK_BUSY    ; line_active : masque (C) ...
 la_pat:         db MASK_BUSY    ;   ... et niveau de repos (B)
+tx_ptr:         dw 0            ; JOUER : texte écrit petit à petit
+tx_adr:         dw 0
+tx_pen:         dw 0
+tx_reste:       db 0
+tx_fixe:        db 0
+if_etape:       db 0            ; changement de son : étape de l'affichage
+tr_ok:          db 0
+mt_vu:          db 0
+pm_vu:          db 0            ; 1 : derrière le Pro Micro
+pl_neuf:        db 0            ; compteurs à réafficher
+inst_dem:       db 0            ; son demandé par les flèches (+ 1)
+piano_sale:     db 0            ; une touche a bougé
+tampon:         ds 8
+lourd:          db 0            ; 1 : cet appel a déjà joué une note
+occupe:         db 0            ; 0 : ni son qui bouge, ni affichage en attente
+pb_adr:         dw periods      ; molette : demi-tons entiers...
+pb_f:           db 0            ;   ... et 32es de demi-ton
+pb_sale:        db 0            ;   elle a bougé
+pb_col:         db 6            ;   sa place à l'écran (0 à 12)
+pb_vue:         db 6            ;   ... et celle dessinée (#FF : effacée)
+md_ms:          db 0            ; sons : temps écoulé
+md_t:           db 0            ;   pas depuis le début de la note
+md_n:           db 0            ;   (juste après md_t)
+md_p:           db 0
+niv_a:          db 0            ; volumes qui s'éteignent
+niv_b:          db 0
+niv_c:          db 0
+v_vol:          db 0
+ec_i:           db 0            ; écho : place dans ECHO_T
+ec_age:         db 0
+ec_vol:         ds 2            ;   volume et note des voies B et C
+ec_note:        ds 2
+me_reg:         db 0
+bt_mix:         db 0            ; batterie : la percussion en cours
+bt_bruit:       db 0
+bt_per:         dw 0
+bt_gliss:       db 0
+bt_fin:         db 0
+s_mix:          db 0            ; le son choisi (table sons)
+s_forme:        db 0
+s_per:          dw 0
+s_haut:         dw 0
+s_dep:          dw 0
+s_pas:          dw 0
+s_off:          db 0
+s_par:          dw 0
 
-        align 256
-RING:           ds 256          ; octets reçus (tampon circulaire)
-st_cas:         ds 256          ; résultats de l'analyse : cassette
-st_busy:        ds 256          ;                          BUSY
+        align 64
+tenues:         ds 16           ; un bit par touche : enfoncée...
+dessinees:      ds 16           ; ... et allumée à l'écran
+bits:           db 1,2,4,8,16,32,64,128
 end_of_program:
 
         assert end_of_program <= CAPBUF
 
-        save 'MIDITEST.BIN',start,end_of_program-start,DSK,'build/miditest.dsk'
+        save 'MIDITEST.BIN',debut,end_of_program-debut,DSK,'build/miditest.dsk'
