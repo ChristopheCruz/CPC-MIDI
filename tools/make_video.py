@@ -1,4 +1,4 @@
-"""make_video.py : la vidéo du site, tournée dans le CPC simulé.
+"""make_video.py : la vidéo du site, tournée dans le CPC simulé, dans chaque langue.
 
 L'image de lancement, le menu, puis JOUER pendant que le Pro Micro lui passe
 « Dans l'antre du roi de la montagne » (Grieg, 1875) : une note à la fois, un
@@ -6,7 +6,8 @@ son par phrase, et des percussions dans les blancs de la mélodie.  C'est le vra
 programme : l'écran est relu dans la mémoire vidéo 50 fois par seconde et le
 son refait à partir des valeurs envoyées à la puce (tools/ay_render.py).
 
-    python tools/make_video.py     # docs/assets/video/cpc-midi.mp4 (environ 2 minutes)
+    python tools/make_video.py [fr en es]    # docs/assets/video/cpc-midi-fr.mp4...
+                                             (environ 2 minutes par langue)
 
 Il faut le paquet z80, numpy, g++ et ffmpeg.
 """
@@ -25,6 +26,7 @@ import numpy as np  # noqa: E402
 import ay_render  # noqa: E402
 import gen_screen as G  # noqa: E402
 import gen_sounds as S  # noqa: E402
+import lang  # noqa: E402
 import snapshots  # noqa: E402
 import test_miditest as M  # noqa: E402
 import test_promicro as P  # noqa: E402
@@ -150,7 +152,8 @@ def tourner():
     return images, np.concatenate([silence, pcm])
 
 
-def main():
+def main(langue):
+    M.choisir(langue)
     os.makedirs(OUT, exist_ok=True)
     images, pcm = tourner()
     pcm = pcm * (0.89 / float(np.abs(pcm).max()))
@@ -161,7 +164,7 @@ def main():
             w.setsampwidth(2)
             w.setframerate(ay_render.RATE)
             w.writeframes((pcm * 32767).astype("<i2").tobytes())
-        mp4 = os.path.join(OUT, "cpc-midi.mp4")
+        mp4 = os.path.join(OUT, "cpc-midi-%s.mp4" % langue)
         ff = subprocess.Popen(
             ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H),
              "-r", "50", "-i", "-", "-i", son, "-vf", "scale=%d:%d:flags=neighbor" % (W * 2, H * 2),
@@ -173,8 +176,9 @@ def main():
         ff.stdin.close()
         if ff.wait():
             raise SystemExit("ffmpeg a échoué")
-    print("OK : docs/assets/video/cpc-midi.mp4, %.1f s, %d Ko" % (len(images) / 50, os.path.getsize(mp4) // 1024))
+    print("OK : docs/assets/video/cpc-midi-%s.mp4, %.1f s, %d Ko" % (langue, len(images) / 50, os.path.getsize(mp4) // 1024))
 
 
 if __name__ == "__main__":
-    main()
+    for une in sys.argv[1:] or ("fr",) + lang.LANGUES:
+        main(une)

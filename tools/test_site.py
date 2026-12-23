@@ -21,6 +21,7 @@ DOCS = os.path.join(ROOT, "docs")
 sys.path.insert(0, HERE)
 import gen_site as S  # noqa: E402
 import gen_sounds  # noqa: E402
+import lang as disquettes  # noqa: E402
 
 READMES = {"en": "README.md", "fr": "README.fr.md", "es": "README.es.md"}
 VIDES = {"meta", "link", "br", "img", "source", "input", "hr", "circle", "line", "path", "rect", "polygon", "use"}
@@ -167,12 +168,27 @@ class Site(unittest.TestCase):
         for lang in S.PAGES:
             sons = re.findall(r'<a class="son" href="([^"]+)"[^>]*><b>(\d+)</b> ([^<]+)</a>', self.pages[lang, 0])
             self.assertEqual([int(n) for _, n, _ in sons], list(range(1, 25)))
-            if lang == "fr":
-                self.assertEqual([nom for _, _, nom in sons], noms)
+            self.assertEqual([nom for _, _, nom in sons], [disquettes.mot(nom, lang) for nom in noms])
             for url, _, _ in sons:
                 f = os.path.join(DOCS, os.path.dirname(S.PAGES[lang][0]), url)
                 self.assertGreater(os.path.getsize(f), 20_000, url)
         self.assertEqual(lire("docs", "assets", "audio", "notes.js"), gen_sounds.notes_js())
+
+    def test_mots_de_l_ecran(self):
+        """Pages et README citent l'écran, la disquette et les captures de leur langue."""
+        mots = ("SONDE", "CAPTURE", "RECEPTION", "JOUER", "Erreurs", "Sautes", "Molette", "RIEN", "BRUIT", "DEFORME")
+        for lang in S.PAGES:
+            for t in (self.pages[lang, 0], self.pages[lang, 1], lire(READMES[lang])):
+                t = re.sub(r'<pre class="code".*?</pre>', "", t, flags=re.S)
+                for mot in mots:
+                    if disquettes.mot(mot, lang) != mot:
+                        self.assertNotRegex(t, r"\b%s\b" % mot, lang)
+                self.assertIn(disquettes.mot("JOUER", lang), t)
+                self.assertIn(S.DL + S.disque(lang), t)
+                self.assertNotIn("miditest.dsk", t)
+                self.assertEqual(set(re.findall(r"assets/img/(\w\w)/", t)), {lang})
+                self.assertLessEqual(set(re.findall(r"assets/video/cpc-midi-(\w\w)\.mp4", t)), {lang})
+            self.assertTrue(os.path.isfile(disquettes.dsk(lang)))
 
     def test_versions(self):
         self.assertIn('VERSION = "MIDITEST %s"' % S.VERSION, lire("tools", "test_miditest.py"))
@@ -187,6 +203,10 @@ class Site(unittest.TestCase):
                 bloc = t[t.index('id="cassette"'):][:900]
                 self.assertIn(non[lang], bloc.lower(), lang)
         self.assertIn(non["fr"], lire("docs", "experiences.md"))
+
+    def test_domaine(self):
+        """GitHub lit le nom de domaine dans docs/CNAME : le même que dans les pages."""
+        self.assertEqual("https://%s/" % lire("docs", "CNAME").strip(), S.BASE)
 
     def test_404(self):
         """GitHub la sert à toutes les adresses inconnues : pas de lien relatif."""
@@ -208,7 +228,7 @@ class Readme(unittest.TestCase):
             for f in images:
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, f)), (nom, f))
             suffixe = "" if lang == "fr" else "-" + lang
-            for f in ("menu", "jouer", "sonde", "capture", "trace", "reception", "cablage" + suffixe, "cassette" + suffixe):
+            for f in ["%s/%s" % (lang, x) for x in ("menu", "jouer", "sonde", "capture", "trace", "reception")] + ["cablage" + suffixe, "cassette" + suffixe]:
                 self.assertIn("docs/assets/img/%s.png" % f, images, nom)
 
     def test_liens(self):
@@ -230,11 +250,11 @@ class Readme(unittest.TestCase):
     def test_nombre_de_tests(self):
         """Les nombres annoncés sont ceux des fichiers."""
         n = {f: len(re.findall(r"^    def test_", lire("tools", f + ".py"), re.M))
-             for f in ("test_miditest", "test_loader", "test_promicro", "test_site")}
+             for f in ("test_miditest", "test_loader", "test_promicro", "test_lang", "test_site")}
         for nom in READMES.values():
             dits = {f: int(k) for f, k in re.findall(r"python tools/(test_\w+)\.py .*?\((\d+) ", lire(nom))}
             self.assertEqual(dits, n, nom)
-        cpc = n["test_miditest"] + n["test_loader"] + n["test_promicro"]
+        cpc = sum(n.values()) - n["test_site"]
         for lang in S.PAGES:
             self.assertRegex(lire("docs", S.PAGES[lang][0]), r"\b%d (tests|pruebas)" % cpc)
 

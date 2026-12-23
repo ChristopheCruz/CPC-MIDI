@@ -6,22 +6,22 @@
 <title>Tutorial de CPC-MIDI · un teclado MIDI en el Amstrad CPC 6128</title>
 <meta name="description" content="El tutorial completo de CPC-MIDI: material, programa del Pro Micro, cableado del módulo 6N138 al puerto de impresora, disco MIDITEST, pruebas paso a paso, 24 sonidos y averías comunes.">
 <meta name="theme-color" content="#000080">
-<link rel="canonical" href="https://christophecruz.github.io/CPC-MIDI/es/tutorial.html">
+<link rel="canonical" href="https://cpc-midi.slr-ai.com/es/tutorial.html">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://christophecruz.github.io/CPC-MIDI/es/tutorial.html">
+<meta property="og:url" content="https://cpc-midi.slr-ai.com/es/tutorial.html">
 <meta property="og:site_name" content="CPC-MIDI">
 <meta property="og:title" content="Tutorial de CPC-MIDI · un teclado MIDI en el Amstrad CPC 6128">
 <meta property="og:description" content="El tutorial completo de CPC-MIDI: material, programa del Pro Micro, cableado del módulo 6N138 al puerto de impresora, disco MIDITEST, pruebas paso a paso, 24 sonidos y averías comunes.">
-<meta property="og:image" content="https://christophecruz.github.io/CPC-MIDI/assets/img/og-cpc-midi.png">
+<meta property="og:image" content="https://cpc-midi.slr-ai.com/assets/img/og-cpc-midi.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="La imagen de CPC-MIDI: un sol con forma de conector MIDI sale sobre un teclado de piano">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="alternate" hreflang="en" href="https://christophecruz.github.io/CPC-MIDI/tutorial.html">
-<link rel="alternate" hreflang="fr" href="https://christophecruz.github.io/CPC-MIDI/fr/tutoriel.html">
-<link rel="alternate" hreflang="es" href="https://christophecruz.github.io/CPC-MIDI/es/tutorial.html">
-<link rel="alternate" hreflang="x-default" href="https://christophecruz.github.io/CPC-MIDI/tutorial.html">
+<link rel="alternate" hreflang="en" href="https://cpc-midi.slr-ai.com/tutorial.html">
+<link rel="alternate" hreflang="fr" href="https://cpc-midi.slr-ai.com/fr/tutoriel.html">
+<link rel="alternate" hreflang="es" href="https://cpc-midi.slr-ai.com/es/tutorial.html">
+<link rel="alternate" hreflang="x-default" href="https://cpc-midi.slr-ai.com/tutorial.html">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon.png">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/PressStart2P-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -379,7 +379,7 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <section id="disk" aria-labelledby="disk-h">
 <div class="wrap">
 <h2 id="disk-h">Paso 3: preparar el disco</h2>
-<p>Descarga <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk"><strong>miditest.dsk</strong></a>. Contiene MIDITEST v1.2 y su imagen de inicio.</p>
+<p>Descarga <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest-es.dsk"><strong>miditest-es.dsk</strong></a>. Contiene MIDITEST v1.2 y su imagen de inicio.</p>
 <ul>
 <li><strong>Gotek:</strong> pon la imagen en la memoria USB. <a href="https://github.com/ChristopheCruz/CPC-DISK/releases/latest">CPC DISK</a> la prepara por ti, en la pestaña Gotek USB.</li>
 <li><strong>Disco de 3 pulgadas:</strong> graba la imagen con tu herramienta habitual.</li>
@@ -393,12 +393,12 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <h2 id="try-h">Paso 4: escuchar, sin teclado</h2>
 <p>Mientras no llega nada del teclado, el Pro Micro toca <strong>do, mi, sol</strong> cada 4 segundos. Así compruebas la mitad del montaje antes de conectar la otra.</p>
 <div class="split wide-left">
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/menu.png" width="1344" height="864" alt="El menú de MIDITEST v1.2: la imagen del proyecto y las cuatro pruebas" loading="lazy" decoding="async"></div><figcaption><strong>El menú de MIDITEST</strong>La entrada BUSY ya está elegida.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/es/menu.png" width="1344" height="864" alt="El menú de MIDITEST v1.2: la imagen del proyecto y las cuatro pruebas" loading="lazy" decoding="async"></div><figcaption><strong>El menú de MIDITEST</strong>La entrada BUSY ya está elegida.</figcaption></figure>
 <div>
 <ol class="steps">
 <li>Alimenta el Pro Micro con el cargador USB.</li>
 <li>Enciende el CPC, pon el disco y escribe <code>RUN"MIDITEST</code>. La imagen permanece 4 segundos; una tecla pasa al menú.</li>
-<li>En el menú, elige <kbd>4</kbd> JOUER (tocar).</li>
+<li>En el menú, elige <kbd>4</kbd> TOCAR.</li>
 </ol>
 <p class="vu"><strong>Debes oír</strong> do, mi, sol cada 4 segundos. El piloto TX del Pro Micro parpadea en cada nota.</p>
 <div class="callout"><p><strong>Siempre en este orden:</strong> primero el Pro Micro, luego la prueba. MIDITEST mide el nivel de reposo de la línea al iniciar cada prueba.</p></div>
@@ -411,7 +411,7 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <div class="wrap">
 <h2 id="play-h">Paso 5: conectar el teclado y tocar</h2>
 <div class="split wide-left">
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/jouer.png" width="1344" height="864" alt="La prueba JOUER: la lista de los 24 sonidos, Vibrato elegido, última nota C 5, rueda empujada, teclas pulsadas en cian en un teclado de piano, 0 errores" loading="lazy" decoding="async"></div><figcaption><strong>La prueba JOUER</strong>Cuatro teclas pulsadas, suena la última, con el sonido Vibrato y la rueda empujada. «Erreurs» (errores) debe quedarse en 0.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/es/jouer.png" width="1344" height="864" alt="La prueba TOCAR: la lista de los 24 sonidos, Vibrato elegido, última nota C 5, rueda empujada, teclas pulsadas en cian en un teclado de piano, 0 errores" loading="lazy" decoding="async"></div><figcaption><strong>La prueba TOCAR</strong>Cuatro teclas pulsadas, suena la última, con el sonido Vibrato y la rueda empujada. «Errores» debe quedarse en 0.</figcaption></figure>
 <div>
 <ol class="steps">
 <li>Conecta la salida <strong>MIDI OUT</strong> del teclado a la entrada <strong>MIDI IN</strong> del módulo.</li>
@@ -428,34 +428,34 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 </div>
 </div>
 <h3 id="sounds">Los 24 sonidos</h3>
-<p>Se pueden escuchar todos en <a href="../es/index.html#sounds">la página de inicio</a>. El nombre en francés es el que muestra el CPC.</p>
+<p>Se pueden escuchar todos en <a href="../es/index.html#sounds">la página de inicio</a>.</p>
 <div class="table-wrap sons"><table>
 <thead><tr><th scope="col">N.º</th><th scope="col">Sonido</th><th scope="col">Lo que hace el chip</th><th scope="col">Ideal para</th></tr></thead>
 <tbody>
-<tr><td data-label="N.º" class="wrapok">1</td><td data-label="Sonido" class="wrapok"><strong>Cuadrada</strong> <span class="fr" lang="fr">Carré</span></td><td data-label="Lo que hace el chip" class="wrapok">una voz, volumen según la fuerza con la que tocas</td><td data-label="Ideal para" class="wrapok">melodías</td></tr>
-<tr><td data-label="N.º" class="wrapok">2</td><td data-label="Sonido" class="wrapok"><strong>Octava</strong> <span class="fr" lang="fr">Octave</span></td><td data-label="Lo que hace el chip" class="wrapok">dos voces, la segunda una octava más arriba</td><td data-label="Ideal para" class="wrapok">solos</td></tr>
+<tr><td data-label="N.º" class="wrapok">1</td><td data-label="Sonido" class="wrapok"><strong>Cuadrada</strong></td><td data-label="Lo que hace el chip" class="wrapok">una voz, volumen según la fuerza con la que tocas</td><td data-label="Ideal para" class="wrapok">melodías</td></tr>
+<tr><td data-label="N.º" class="wrapok">2</td><td data-label="Sonido" class="wrapok"><strong>Octava</strong></td><td data-label="Lo que hace el chip" class="wrapok">dos voces, la segunda una octava más arriba</td><td data-label="Ideal para" class="wrapok">solos</td></tr>
 <tr><td data-label="N.º" class="wrapok">3</td><td data-label="Sonido" class="wrapok"><strong>Chorus</strong></td><td data-label="Lo que hace el chip" class="wrapok">dos voces un poco desafinadas</td><td data-label="Ideal para" class="wrapok">fondos, sonidos amplios</td></tr>
 <tr><td data-label="N.º" class="wrapok">4</td><td data-label="Sonido" class="wrapok"><strong>Buzzer</strong></td><td data-label="Lo que hace el chip" class="wrapok">envolvente en diente de sierra, a la altura de la nota</td><td data-label="Ideal para" class="wrapok">bajos que gruñen</td></tr>
-<tr><td data-label="N.º" class="wrapok">5</td><td data-label="Sonido" class="wrapok"><strong>Triángulo</strong> <span class="fr" lang="fr">Triangle</span></td><td data-label="Lo que hace el chip" class="wrapok">envolvente triangular</td><td data-label="Ideal para" class="wrapok">bajos suaves</td></tr>
+<tr><td data-label="N.º" class="wrapok">5</td><td data-label="Sonido" class="wrapok"><strong>Triángulo</strong></td><td data-label="Lo que hace el chip" class="wrapok">envolvente triangular</td><td data-label="Ideal para" class="wrapok">bajos suaves</td></tr>
 <tr><td data-label="N.º" class="wrapok">6</td><td data-label="Sonido" class="wrapok"><strong>Sync</strong></td><td data-label="Lo que hace el chip" class="wrapok">cuadrada y diente de sierra a la misma altura</td><td data-label="Ideal para" class="wrapok">sonidos ricos</td></tr>
-<tr><td data-label="N.º" class="wrapok">7</td><td data-label="Sonido" class="wrapok"><strong>Punteado</strong> <span class="fr" lang="fr">Pincé</span></td><td data-label="Lo que hace el chip" class="wrapok">cuadrada que se apaga en 0,8 s</td><td data-label="Ideal para" class="wrapok">arpa, clavecín</td></tr>
-<tr><td data-label="N.º" class="wrapok">8</td><td data-label="Sonido" class="wrapok"><strong>Ruido</strong> <span class="fr" lang="fr">Bruit</span></td><td data-label="Lo que hace el chip" class="wrapok">ruido que se apaga en 0,2 s</td><td data-label="Ideal para" class="wrapok">percusión</td></tr>
+<tr><td data-label="N.º" class="wrapok">7</td><td data-label="Sonido" class="wrapok"><strong>Punteado</strong></td><td data-label="Lo que hace el chip" class="wrapok">cuadrada que se apaga en 0,8 s</td><td data-label="Ideal para" class="wrapok">arpa, clavecín</td></tr>
+<tr><td data-label="N.º" class="wrapok">8</td><td data-label="Sonido" class="wrapok"><strong>Ruido</strong></td><td data-label="Lo que hace el chip" class="wrapok">ruido que se apaga en 0,2 s</td><td data-label="Ideal para" class="wrapok">percusión</td></tr>
 <tr><td data-label="N.º" class="wrapok">9</td><td data-label="Sonido" class="wrapok"><strong>Vibrato</strong></td><td data-label="Lo que hace el chip" class="wrapok">cuadrada que empieza a temblar a los 0,2 s</td><td data-label="Ideal para" class="wrapok">melodías lentas</td></tr>
-<tr><td data-label="N.º" class="wrapok">10</td><td data-label="Sonido" class="wrapok"><strong>Eco</strong> <span class="fr" lang="fr">Écho</span></td><td data-label="Lo que hace el chip" class="wrapok">la nota, y dos repeticiones cada vez más suaves</td><td data-label="Ideal para" class="wrapok">melodías espaciadas</td></tr>
-<tr><td data-label="N.º" class="wrapok">11</td><td data-label="Sonido" class="wrapok"><strong>Bajo</strong> <span class="fr" lang="fr">Basse</span></td><td data-label="Lo que hace el chip" class="wrapok">cuadrada, y diente de sierra una octava más abajo</td><td data-label="Ideal para" class="wrapok">líneas de bajo</td></tr>
-<tr><td data-label="N.º" class="wrapok">12</td><td data-label="Sonido" class="wrapok"><strong>Órgano</strong> <span class="fr" lang="fr">Orgue</span></td><td data-label="Lo que hace el chip" class="wrapok">la nota, su octava y la quinta de encima</td><td data-label="Ideal para" class="wrapok">notas largas, himnos</td></tr>
-<tr><td data-label="N.º" class="wrapok">13</td><td data-label="Sonido" class="wrapok"><strong>Cuerdas</strong> <span class="fr" lang="fr">Cordes</span></td><td data-label="Lo que hace el chip" class="wrapok">tres voces desafinadas, volumen que sube y baja con suavidad</td><td data-label="Ideal para" class="wrapok">fondos</td></tr>
-<tr><td data-label="N.º" class="wrapok">14</td><td data-label="Sonido" class="wrapok"><strong>Campana</strong> <span class="fr" lang="fr">Cloche</span></td><td data-label="Lo que hace el chip" class="wrapok">tres parciales que se apagan, primero los agudos</td><td data-label="Ideal para" class="wrapok">carillones</td></tr>
-<tr><td data-label="N.º" class="wrapok">15</td><td data-label="Sonido" class="wrapok"><strong>Quinta</strong> <span class="fr" lang="fr">Quinte</span></td><td data-label="Lo que hace el chip" class="wrapok">nota, quinta y octava</td><td data-label="Ideal para" class="wrapok">riffs potentes</td></tr>
-<tr><td data-label="N.º" class="wrapok">16</td><td data-label="Sonido" class="wrapok"><strong>Mayor</strong> <span class="fr" lang="fr">Majeur</span></td><td data-label="Lo que hace el chip" class="wrapok">un acorde mayor por tecla</td><td data-label="Ideal para" class="wrapok">acompañamientos</td></tr>
-<tr><td data-label="N.º" class="wrapok">17</td><td data-label="Sonido" class="wrapok"><strong>Menor</strong> <span class="fr" lang="fr">Mineur</span></td><td data-label="Lo que hace el chip" class="wrapok">un acorde menor por tecla</td><td data-label="Ideal para" class="wrapok">acompañamientos</td></tr>
-<tr><td data-label="N.º" class="wrapok">18</td><td data-label="Sonido" class="wrapok"><strong>Arpegio</strong> <span class="fr" lang="fr">Arpège</span></td><td data-label="Lo que hace el chip" class="wrapok">un acorde mayor desgranado, 46 notas por segundo</td><td data-label="Ideal para" class="wrapok">el sonido chiptune por excelencia</td></tr>
-<tr><td data-label="N.º" class="wrapok">19</td><td data-label="Sonido" class="wrapok"><strong>Arp. menor</strong> <span class="fr" lang="fr">Arp. min.</span></td><td data-label="Lo que hace el chip" class="wrapok">el mismo en menor</td><td data-label="Ideal para" class="wrapok">ambientes oscuros</td></tr>
-<tr><td data-label="N.º" class="wrapok">20</td><td data-label="Sonido" class="wrapok"><strong>Arp. octava</strong> <span class="fr" lang="fr">Arp. oct.</span></td><td data-label="Lo que hace el chip" class="wrapok">la nota salta sin parar una octava</td><td data-label="Ideal para" class="wrapok">bajos bailables</td></tr>
-<tr><td data-label="N.º" class="wrapok">21</td><td data-label="Sonido" class="wrapok"><strong>Láser</strong> <span class="fr" lang="fr">Laser</span></td><td data-label="Lo que hace el chip" class="wrapok">empieza dos octavas más arriba y baja</td><td data-label="Ideal para" class="wrapok">disparos</td></tr>
-<tr><td data-label="N.º" class="wrapok">22</td><td data-label="Sonido" class="wrapok"><strong>Moneda</strong> <span class="fr" lang="fr">Pièce</span></td><td data-label="Lo que hace el chip" class="wrapok">dos notas, la segunda una cuarta más arriba</td><td data-label="Ideal para" class="wrapok">premios</td></tr>
-<tr><td data-label="N.º" class="wrapok">23</td><td data-label="Sonido" class="wrapok"><strong>Sirena</strong> <span class="fr" lang="fr">Sirène</span></td><td data-label="Lo que hace el chip" class="wrapok">sube y baja sin fin</td><td data-label="Ideal para" class="wrapok">alarmas</td></tr>
-<tr><td data-label="N.º" class="wrapok">24</td><td data-label="Sonido" class="wrapok"><strong>Batería</strong> <span class="fr" lang="fr">Batterie</span></td><td data-label="Lo que hace el chip" class="wrapok">una percusión por tecla, la misma en cada octava</td><td data-label="Ideal para" class="wrapok">ritmos</td></tr>
+<tr><td data-label="N.º" class="wrapok">10</td><td data-label="Sonido" class="wrapok"><strong>Eco</strong></td><td data-label="Lo que hace el chip" class="wrapok">la nota, y dos repeticiones cada vez más suaves</td><td data-label="Ideal para" class="wrapok">melodías espaciadas</td></tr>
+<tr><td data-label="N.º" class="wrapok">11</td><td data-label="Sonido" class="wrapok"><strong>Bajo</strong></td><td data-label="Lo que hace el chip" class="wrapok">cuadrada, y diente de sierra una octava más abajo</td><td data-label="Ideal para" class="wrapok">líneas de bajo</td></tr>
+<tr><td data-label="N.º" class="wrapok">12</td><td data-label="Sonido" class="wrapok"><strong>Órgano</strong></td><td data-label="Lo que hace el chip" class="wrapok">la nota, su octava y la quinta de encima</td><td data-label="Ideal para" class="wrapok">notas largas, himnos</td></tr>
+<tr><td data-label="N.º" class="wrapok">13</td><td data-label="Sonido" class="wrapok"><strong>Cuerdas</strong></td><td data-label="Lo que hace el chip" class="wrapok">tres voces desafinadas, volumen que sube y baja con suavidad</td><td data-label="Ideal para" class="wrapok">fondos</td></tr>
+<tr><td data-label="N.º" class="wrapok">14</td><td data-label="Sonido" class="wrapok"><strong>Campana</strong></td><td data-label="Lo que hace el chip" class="wrapok">tres parciales que se apagan, primero los agudos</td><td data-label="Ideal para" class="wrapok">carillones</td></tr>
+<tr><td data-label="N.º" class="wrapok">15</td><td data-label="Sonido" class="wrapok"><strong>Quinta</strong></td><td data-label="Lo que hace el chip" class="wrapok">nota, quinta y octava</td><td data-label="Ideal para" class="wrapok">riffs potentes</td></tr>
+<tr><td data-label="N.º" class="wrapok">16</td><td data-label="Sonido" class="wrapok"><strong>Mayor</strong></td><td data-label="Lo que hace el chip" class="wrapok">un acorde mayor por tecla</td><td data-label="Ideal para" class="wrapok">acompañamientos</td></tr>
+<tr><td data-label="N.º" class="wrapok">17</td><td data-label="Sonido" class="wrapok"><strong>Menor</strong></td><td data-label="Lo que hace el chip" class="wrapok">un acorde menor por tecla</td><td data-label="Ideal para" class="wrapok">acompañamientos</td></tr>
+<tr><td data-label="N.º" class="wrapok">18</td><td data-label="Sonido" class="wrapok"><strong>Arpegio</strong></td><td data-label="Lo que hace el chip" class="wrapok">un acorde mayor desgranado, 46 notas por segundo</td><td data-label="Ideal para" class="wrapok">el sonido chiptune por excelencia</td></tr>
+<tr><td data-label="N.º" class="wrapok">19</td><td data-label="Sonido" class="wrapok"><strong>Arp. men.</strong></td><td data-label="Lo que hace el chip" class="wrapok">el mismo en menor</td><td data-label="Ideal para" class="wrapok">ambientes oscuros</td></tr>
+<tr><td data-label="N.º" class="wrapok">20</td><td data-label="Sonido" class="wrapok"><strong>Arp. oct.</strong></td><td data-label="Lo que hace el chip" class="wrapok">la nota salta sin parar una octava</td><td data-label="Ideal para" class="wrapok">bajos bailables</td></tr>
+<tr><td data-label="N.º" class="wrapok">21</td><td data-label="Sonido" class="wrapok"><strong>Láser</strong></td><td data-label="Lo que hace el chip" class="wrapok">empieza dos octavas más arriba y baja</td><td data-label="Ideal para" class="wrapok">disparos</td></tr>
+<tr><td data-label="N.º" class="wrapok">22</td><td data-label="Sonido" class="wrapok"><strong>Moneda</strong></td><td data-label="Lo que hace el chip" class="wrapok">dos notas, la segunda una cuarta más arriba</td><td data-label="Ideal para" class="wrapok">premios</td></tr>
+<tr><td data-label="N.º" class="wrapok">23</td><td data-label="Sonido" class="wrapok"><strong>Sirena</strong></td><td data-label="Lo que hace el chip" class="wrapok">sube y baja sin fin</td><td data-label="Ideal para" class="wrapok">alarmas</td></tr>
+<tr><td data-label="N.º" class="wrapok">24</td><td data-label="Sonido" class="wrapok"><strong>Batería</strong></td><td data-label="Lo que hace el chip" class="wrapok">una percusión por tecla, la misma en cada octava</td><td data-label="Ideal para" class="wrapok">ritmos</td></tr>
 </tbody></table></div>
 <p class="note">El vibrato, los arpegios, los ecos y los deslizamientos vienen del CPC, que retoca el chip cada 7 milisegundos. Lo demás lo hace solo el AY-3-8912.</p>
 <p><strong>Las teclas del sonido Batería:</strong> do bombo, do # baqueta, re caja, re # palmada, mi caja aguda, fa tom grave, fa # charles cerrado, sol tom medio, sol # charles con pedal, la tom agudo, la # charles abierto, si platillo.</p>
@@ -466,15 +466,15 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <div class="wrap">
 <h2 id="tests-h">Las otras pruebas, para entender la señal</h2>
 <div class="split wide-left">
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/sonde.png" width="1344" height="864" alt="La prueba SONDE: 84 flancos en BUSY, ninguno en el casete" loading="lazy" decoding="async"></div></figure>
-<div><h3>1. SONDE (sonda): ¿llega la señal?</h3>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/es/sonde.png" width="1344" height="864" alt="La prueba SONDA: 84 flancos en BUSY, ninguno en el casete" loading="lazy" decoding="async"></div></figure>
+<div><h3>1. SONDA: ¿llega la señal?</h3>
 <p>MIDITEST cuenta los flancos, es decir, los cambios 0 / 1, en las dos entradas. Los de BUSY deben subir al tocar y quedarse en 0 si no.</p></div>
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/capture.png" width="1344" height="864" alt="La prueba CAPTURE: 12 bytes decodificados en BUSY, impulsos de 32 microsegundos, veredicto OK" loading="lazy" decoding="async"></div></figure>
-<div><h3>2. CAPTURE (captura): ¿está limpia?</h3>
-<p>205 ms grabados y un veredicto: OK, RIEN (nada), BRUIT (ruido) o DEFORME (deformada). Con un buen montaje, los impulsos más cortos duran 32 µs. <kbd>T</kbd> dibuja la señal.</p>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/es/capture.png" width="1344" height="864" alt="La prueba CAPTURA: 12 bytes decodificados en BUSY, impulsos de 32 microsegundos, veredicto OK" loading="lazy" decoding="async"></div></figure>
+<div><h3>2. CAPTURA: ¿está limpia?</h3>
+<p>205 ms grabados y un veredicto: OK, NADA, RUIDO o DEFORME. Con un buen montaje, los impulsos más cortos duran 32 µs. <kbd>T</kbd> dibuja la señal.</p>
 <p class="note">Los 80 sueltos son los bytes de aviso del Pro Micro. El primero a veces se lee mal (C0): la captura empieza a mitad de su primer bit.</p></div>
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/reception.png" width="1344" height="864" alt="La prueba RECEPTION: notas, modulación, rueda de tono y programa en texto claro" loading="lazy" decoding="async"></div></figure>
-<div><h3>3. RECEPTION (recepción): ¿qué dice el teclado?</h3>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/es/reception.png" width="1344" height="864" alt="La prueba RECEPCIÓN: notas, modulación, rueda de tono y programa en texto claro" loading="lazy" decoding="async"></div></figure>
+<div><h3>3. RECEPCIÓN: ¿qué dice el teclado?</h3>
 <p>Cada mensaje en texto claro: notas, controladores, rueda de tono, programas. La pantalla se actualiza tras 1 s de silencio, o al momento con <kbd>RETURN</kbd>.</p></div>
 </div>
 </div>
@@ -486,14 +486,14 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Lo que ocurre</th><th scope="col">Dónde mirar</th></tr></thead>
 <tbody>
-<tr><td data-label="Lo que ocurre" class="wrapok"><strong>No suena do, mi, sol, y el piloto TX parpadea</strong></td><td data-label="Dónde mirar" class="wrapok">La masa o el pin 11. La prueba 1 (SONDE) debe contar flancos en BUSY cada 4 segundos.</td></tr>
+<tr><td data-label="Lo que ocurre" class="wrapok"><strong>No suena do, mi, sol, y el piloto TX parpadea</strong></td><td data-label="Dónde mirar" class="wrapok">La masa o el pin 11. La prueba 1 (SONDA) debe contar flancos en BUSY cada 4 segundos.</td></tr>
 <tr><td data-label="Lo que ocurre" class="wrapok"><strong>No suena do, mi, sol, y el piloto TX sigue apagado</strong></td><td data-label="Dónde mirar" class="wrapok">Programa sin subir, o Pro Micro sin alimentar.</td></tr>
 <tr><td data-label="Lo que ocurre" class="wrapok"><strong>Do, mi, sol sigue sonando mientras tocas</strong></td><td data-label="Dónde mirar" class="wrapok">No llega nada del módulo: ¿RX va a RXI, y no a TXO? ¿5 V entre VCC y GND del módulo? ¿Cable MIDI en la salida OUT del teclado?</td></tr>
-<tr><td data-label="Lo que ocurre" class="wrapok"><strong>Los pilotos parpadean, el CPC calla o desafina</strong></td><td data-label="Dónde mirar" class="wrapok">El Pro Micro no estaba alimentado al iniciar la prueba. Vuelve al menú (<kbd>ESPACIO</kbd>) y reinicia JOUER.</td></tr>
-<tr><td data-label="Lo que ocurre" class="wrapok"><strong>«Erreurs» (errores) sube</strong></td><td data-label="Dónde mirar" class="wrapok">Falta la masa o hay mal contacto en el 11.</td></tr>
-<tr><td data-label="Lo que ocurre" class="wrapok"><strong>«Sautes» (saltados) sube</strong></td><td data-label="Dónde mirar" class="wrapok">Normal: son los bytes de aviso del Pro Micro, no notas.</td></tr>
+<tr><td data-label="Lo que ocurre" class="wrapok"><strong>Los pilotos parpadean, el CPC calla o desafina</strong></td><td data-label="Dónde mirar" class="wrapok">El Pro Micro no estaba alimentado al iniciar la prueba. Vuelve al menú (<kbd>ESPACIO</kbd>) y reinicia TOCAR.</td></tr>
+<tr><td data-label="Lo que ocurre" class="wrapok"><strong>«Errores» sube</strong></td><td data-label="Dónde mirar" class="wrapok">Falta la masa o hay mal contacto en el 11.</td></tr>
+<tr><td data-label="Lo que ocurre" class="wrapok"><strong>«Saltos» sube</strong></td><td data-label="Dónde mirar" class="wrapok">Normal: son los bytes de aviso del Pro Micro, no notas.</td></tr>
 <tr><td data-label="Lo que ocurre" class="wrapok"><strong>Falta una nota al pulsar RETURN</strong></td><td data-label="Dónde mirar" class="wrapok">Normal: el CPC redibuja sus contadores de golpe. Espera a terminar de tocar.</td></tr>
-<tr><td data-label="Lo que ocurre" class="wrapok"><strong>Todo suena un poco desafinado</strong></td><td data-label="Dónde mirar" class="wrapok">¿El cursor «Molette» (rueda) está en el centro? Si no, suelta la rueda del teclado, o reinicia JOUER.</td></tr>
+<tr><td data-label="Lo que ocurre" class="wrapok"><strong>Todo suena un poco desafinado</strong></td><td data-label="Dónde mirar" class="wrapok">¿El cursor «Rueda» está en el centro? Si no, suelta la rueda del teclado, o reinicia TOCAR.</td></tr>
 <tr><td data-label="Lo que ocurre" class="wrapok"><strong>El IDE no ve la placa</strong></td><td data-label="Dónde mirar" class="wrapok">¿Cable USB solo de carga? Si no, conecta RST a GND dos veces seguidas: la placa espera un programa durante 8 segundos, a veces en otro puerto.</td></tr>
 </tbody></table></div>
 <p>El monitor serie del IDE de Arduino también ayuda: muestra cada nota recibida del teclado. Escribe <code>c</code> para los contadores, <code>t</code> para repetir do, mi, sol.</p>
@@ -826,11 +826,12 @@ void loop() {
 </pre>
 <h3>Compilarlo todo tú mismo</h3>
 <pre>git clone https://github.com/ChristopheCruz/CPC-MIDI
-RASM=/ruta/rasm ./build.sh        # el disco (build.bat en Windows)
+RASM=/ruta/rasm ./build.sh        # los tres discos (build.bat en Windows)
 pip install z80
 python tools/test_miditest.py       # MIDITEST en un CPC simulado
 python tools/test_promicro.py       # el firmware y toda la cadena
-python tools/test_loader.py         # la pantalla de inicio</pre>
+python tools/test_loader.py         # la pantalla de inicio
+python tools/test_lang.py           # cada pantalla, en los tres idiomas</pre>
 </div>
 </section>
 

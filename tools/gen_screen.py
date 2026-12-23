@@ -17,7 +17,7 @@ couleurs parmi les 27 de la palette.
 
     python tools/gen_screen.py         écrit tout cela (avant d'assembler)
     python tools/gen_screen.py --disk  et met le chargeur (build/loader.bin) et
-                                       l'écran sur build/miditest.dsk
+                                       l'écran sur build/miditest-fr.dsk
 
 Sur la disquette : MIDITEST (le chargeur, sans extension : RUN"MIDITEST le
 trouve avant MIDITEST.BIN), MIDITEST.SCR (l'écran), MIDITEST.BIN (le programme),
@@ -392,18 +392,17 @@ def write_all():
     return packed
 
 
-def add_to_disk(packed):
+def add_to_disk(packed, dsk):
     """Le chargeur (MIDITEST) et l'écran (MIDITEST.SCR) sur la disquette."""
     import amsdsk
     with open(os.path.join(ROOT, "build", "loader.bin"), "rb") as fh:
         loader = fh.read()
-    dsk = os.path.join(ROOT, "build", "miditest.dsk")
     amsdsk.add_file(dsk, "MIDITEST", loader, load=LOADER_ADDR, exec_addr=LOADER_ADDR)
     amsdsk.add_file(dsk, "MIDITEST.SCR", packed, load=0xC000)
     with open(os.path.join(ROOT, "docs", "assets", "fonts", "OFL-PressStart2P.txt"),
               encoding="ascii") as fh:
         amsdsk.add_text(dsk, "POLICE.TXT", fh.read())     # la licence de la police
-    print("OK : MIDITEST (chargeur), MIDITEST.SCR et POLICE.TXT sur build/miditest.dsk")
+    print("OK : build/%s, avec le chargeur, MIDITEST.SCR et POLICE.TXT" % os.path.basename(dsk))
 
 
 if __name__ == "__main__":
@@ -411,4 +410,4 @@ if __name__ == "__main__":
     print("OK : build/MIDITEST.SCR (%d octets), src/loader_inks.asm, docs/assets/img/cpc-midi.png,"
           " build/BANDEAU.LZ, src/bandeau.asm" % len(packed))
     if "--disk" in sys.argv:
-        add_to_disk(packed)
+        add_to_disk(packed, os.path.join(ROOT, "build", "miditest-fr.dsk"))

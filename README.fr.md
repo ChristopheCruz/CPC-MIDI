@@ -19,7 +19,7 @@ Un module MIDI 6N138, un Arduino Pro Micro et quelques fils sur la prise imprima
 
 🇫🇷 Français · [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md)
 
-🌐 **[Le site](https://christophecruz.github.io/CPC-MIDI/fr/)** · 🎧 [Écouter les 24 sons](https://christophecruz.github.io/CPC-MIDI/fr/#sounds) · 📖 [Le tutoriel](https://christophecruz.github.io/CPC-MIDI/fr/tutoriel.html)
+🌐 **[Le site](https://cpc-midi.slr-ai.com/fr/)** · 🎧 [Écouter les 24 sons](https://cpc-midi.slr-ai.com/fr/#sounds) · 📖 [Le tutoriel](https://cpc-midi.slr-ai.com/fr/tutoriel.html)
 
 </div>
 
@@ -46,20 +46,20 @@ Un module MIDI 6N138, un Arduino Pro Micro et quelques fils sur la prise imprima
 
 1. **Firmware.** Dans l'IDE Arduino, ouvre `promicro/promicro.ino`, choisis la carte « Arduino Leonardo » et téléverse. Le fichier `.hex` prêt à l'emploi est dans la [release](https://github.com/ChristopheCruz/CPC-MIDI/releases/latest).
 2. **Câblage.** Tout éteint, suis le schéma ci-dessus.
-3. **Disquette.** Mets [`miditest.dsk`](https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk) sur ton Gotek ou sur une vraie disquette.
+3. **Disquette.** Mets [`miditest-fr.dsk`](https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest-fr.dsk) sur ton Gotek ou sur une vraie disquette. Elle existe aussi en [anglais](https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest-en.dsk) et en [espagnol](https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest-es.dsk).
 4. **Sans clavier.** Alimente d'abord le Pro Micro, puis lance `RUN"MIDITEST` et le test 4. Tu dois entendre **do mi sol** toutes les 4 secondes.
 5. **Avec le clavier.** Branche-le sur le module : do mi sol s'arrête, et le CPC joue tes notes.
 
-📖 **[Le tutoriel complet](https://christophecruz.github.io/CPC-MIDI/fr/tutoriel.html)** détaille chaque étape, avec les vérifications et les pannes. Hors ligne, ouvre `docs/fr/tutoriel.html` après avoir téléchargé le dépôt.
+📖 **[Le tutoriel complet](https://cpc-midi.slr-ai.com/fr/tutoriel.html)** détaille chaque étape, avec les vérifications et les pannes. Hors ligne, ouvre `docs/fr/tutoriel.html` après avoir téléchargé le dépôt.
 
 ## 🎹 MIDITEST
 
-| ![Le menu de MIDITEST v1.2 : l'image du projet, puis les quatre tests](docs/assets/img/menu.png) | ![Le test JOUER : 24 sons, la dernière note, la molette et un clavier de piano](docs/assets/img/jouer.png) |
+| ![Le menu de MIDITEST v1.2 : l'image du projet, puis les quatre tests](docs/assets/img/fr/menu.png) | ![Le test JOUER : 24 sons, la dernière note, la molette et un clavier de piano](docs/assets/img/fr/jouer.png) |
 |---|---|
 | **Le menu.** `1` à `4` lancent un test, `E` change d'entrée : BUSY ou cassette. | **4 JOUER.** Une note à la fois, 24 sons. Flèches, ou programmes 1 à 24. La molette de hauteur plie la note de ±2 demi-tons. |
-| ![Le test SONDE : 84 fronts sur BUSY, aucun sur la cassette](docs/assets/img/sonde.png) | ![Le test CAPTURE : 12 octets décodés sur BUSY, verdict OK](docs/assets/img/capture.png) |
+| ![Le test SONDE : 84 fronts sur BUSY, aucun sur la cassette](docs/assets/img/fr/sonde.png) | ![Le test CAPTURE : 12 octets décodés sur BUSY, verdict OK](docs/assets/img/fr/capture.png) |
 | **1 SONDE.** Le signal arrive-t-il ? Compte les fronts sur l'entrée cassette et sur BUSY. | **2 CAPTURE.** Est-il propre ? Enregistre 205 ms, décode les octets et donne un verdict. |
-| ![Le tracé du signal : un accord de huit notes sur la ligne BUSY](docs/assets/img/trace.png) | ![Le test RECEPTION : notes, modulation, molette et programme en clair](docs/assets/img/reception.png) |
+| ![Le tracé du signal : un accord de huit notes sur la ligne BUSY](docs/assets/img/fr/trace.png) | ![Le test RECEPTION : notes, modulation, molette et programme en clair](docs/assets/img/fr/reception.png) |
 | **2 CAPTURE, touche `T`.** Le signal dessiné, bit par bit : ici un accord de huit notes. | **3 RECEPTION.** Que dit le clavier ? Affiche chaque message MIDI en clair. |
 
 **Les 24 sons :** 1 carré · 2 octave · 3 chorus · 4 buzzer · 5 triangle · 6 sync · 7 pincé · 8 bruit · 9 vibrato · 10 écho · 11 basse · 12 orgue · 13 cordes · 14 cloche · 15 quinte · 16 accord majeur · 17 accord mineur · 18 arpège majeur · 19 arpège mineur · 20 arpège d'octave · 21 laser · 22 pièce · 23 sirène · 24 batterie (une percussion par touche)
@@ -108,12 +108,13 @@ La prise TAPE est faite pour le son d'un magnétophone. Le même signal passe bi
 ## 🛠️ Fabriquer et tester
 
 ```bash
-RASM=/chemin/rasm ./build.sh       # la disquette (build.bat sous Windows)
+RASM=/chemin/rasm ./build.sh       # les trois disquettes (build.bat sous Windows)
 pip install z80
 python tools/test_miditest.py      # MIDITEST sur un CPC simulé (51 tests)
 python tools/test_loader.py        # l'écran de chargement (6 tests)
 python tools/test_promicro.py      # le firmware et toute la chaîne (20 tests, demande g++)
-python tools/test_site.py          # le site et les README (15 tests)
+python tools/test_lang.py          # chaque écran, dans les trois langues (12 tests)
+python tools/test_site.py          # le site et les README (17 tests)
 python tools/gen_site.py           # refait les pages du site
 ```
 
@@ -123,9 +124,9 @@ python tools/gen_site.py           # refait les pages du site
 |---|---|
 | `promicro/` | le firmware du Pro Micro (Arduino) |
 | `src/` | MIDITEST et son chargeur (assembleur Z80, rasm) |
-| `build/` | la disquette prête à l'emploi |
+| `build/` | les disquettes prêtes à l'emploi, une par langue |
 | `docs/` | le site en trois langues, le carnet des expériences, les images |
-| `tools/` | le CPC simulé, les tests, et ce qui fabrique le site : pages, sons, vidéo, captures |
+| `tools/` | le CPC simulé, les tests, les traductions du programme (`lang.py`), et ce qui fabrique le site : pages, sons, vidéo, captures |
 
 ## 🗺️ La suite
 

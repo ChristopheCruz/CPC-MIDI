@@ -174,10 +174,11 @@ def cpc_nops(mem, pc, new_pc):
 
 def read_symbols(path):
     syms = {}
-    for line in open(path, encoding="latin-1"):
-        parts = line.split()
-        if len(parts) >= 2 and parts[1].startswith("#"):
-            syms[parts[0].upper()] = int(parts[1][1:], 16)
+    with open(path, encoding="latin-1") as fh:
+        for line in fh:
+            parts = line.split()
+            if len(parts) >= 2 and parts[1].startswith("#"):
+                syms[parts[0].upper()] = int(parts[1][1:], 16)
     return syms
 
 

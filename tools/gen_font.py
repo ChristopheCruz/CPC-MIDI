@@ -11,7 +11,8 @@ docs/assets/fonts/OFL-PressStart2P.txt et sur la disquette (POLICE.TXT).
 160 caractères : les codes 32 à 127, puis 128 à 191.  Dans un texte UTF-8, une
 lettre accentuée s'écrit #C3 suivi d'un octet de 128 à 191 : prtxt saute le #C3
 et le second octet est directement le code du caractère (#A9 = é, #89 = É...).
-Les codes 128 à 191 sans lettre française servent aux signes graphiques.
+Les codes 128 à 191 sans lettre française servent aux signes graphiques, ou
+restent vides : la disquette espagnole y met á, í, ó, ú et ñ (tools/lang.py).
 """
 import io
 import os
@@ -43,8 +44,8 @@ def grille(lignes):
     return bytes(sum(0x80 >> x for x, c in enumerate(li) if c == "#") for li in lignes)
 
 
-def relever():
-    """{code: (nom, 8 octets)} lu dans la police du site."""
+def lecteur():
+    """-> une fonction qui donne les 8 octets d'une lettre de la police du site."""
     from fontTools.ttLib import TTFont
     from PIL import Image, ImageDraw, ImageFont
     f = TTFont(WOFF)
@@ -62,6 +63,12 @@ def relever():
         d.fontmode = "1"
         d.text((0, 0), c, font=police, fill=1)
         return bytes(sum(0x80 >> x for x in range(8) if im.getpixel((x, y))) for y in range(8))
+    return lettre
+
+
+def relever():
+    """{code: (nom, 8 octets)} lu dans la police du site."""
+    lettre = lecteur()
     jeu = {n: (chr(n), lettre(chr(n))) for n in range(32, 127)}
     for c in ACCENTS:
         prefixe, code = c.encode("utf-8")

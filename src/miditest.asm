@@ -2669,4 +2669,4 @@ end_of_program:
 
         assert end_of_program <= CAPBUF
 
-        save 'MIDITEST.BIN',debut,end_of_program-debut,DSK,'build/miditest.dsk'
+        save 'MIDITEST.BIN',debut,end_of_program-debut,DSK,'build/miditest-fr.dsk'
