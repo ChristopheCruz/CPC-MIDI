@@ -5,7 +5,7 @@ le PC, tools/promicro_hote.cpp) lui envoie les notes, comme sur le vrai
 montage.  L'image est relue dans la mémoire vidéo, avec les modes et les
 encres envoyés au Gate Array : bordure comprise, 1344 x 864 points.
 
-    python tools/snapshots.py [menu sonde capture reception jouer]
+    python tools/snapshots.py [menu sonde capture trace reception jouer]
 """
 import bisect
 import os
@@ -103,8 +103,8 @@ def scene_sonde():
     return cpc
 
 
-def scene_capture():
-    ev = M.stream([0x90, 60, 100], 20_000) + M.stream([60, 0], 90_000) + M.stream([64, 90], 150_000)
+def scene_capture(ev=None):
+    ev = ev or M.stream([0x90, 60, 100], 20_000) + M.stream([60, 0], 90_000) + M.stream([64, 90], 150_000)
     sortie, _ = P.pro_micro(ev, 260_000)
     cpc = M.MidiCPC()
     cpc.to_menu()
@@ -112,6 +112,15 @@ def scene_capture():
     t0 = cpc.t
     cpc.lines[6] = M.Line([(t0 + t, o) for t, o in sortie])
     cpc.run_until("TC_KEY", 400_000_000)
+    return cpc
+
+
+def scene_trace():
+    """La touche T de CAPTURE : le signal dessiné, ici un accord de huit notes."""
+    cpc = scene_capture(M.stream([0x90] + [o for n in (48, 52, 55, 60, 64, 67, 72, 76) for o in (n, 100)], 20_000))
+    cpc.taper(M.KEY_T)
+    cpc.run_until("TR_KEY", 400_000_000)
+    cpc.run_to(cpc.t + 3 * cpc.TRAME)
     return cpc
 
 
@@ -129,7 +138,7 @@ def scene_jouer():
     return jouer("4", M.with_clock(ev, 500, 1_900_000), 2_000_000, son=8)
 
 
-SCENES = {"menu": scene_menu, "sonde": scene_sonde, "capture": scene_capture,
+SCENES = {"menu": scene_menu, "sonde": scene_sonde, "capture": scene_capture, "trace": scene_trace,
           "reception": scene_reception, "jouer": scene_jouer}
 
 if __name__ == "__main__":
