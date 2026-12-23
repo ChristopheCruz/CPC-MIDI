@@ -19,9 +19,11 @@ Un module MIDI 6N138, un Arduino Pro Micro et quelques fils sur la prise imprima
 
 🇫🇷 Français · [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md)
 
+🌐 **[Le site](https://christophecruz.github.io/CPC-MIDI/fr/)** · 🎧 [Écouter les 24 sons](https://christophecruz.github.io/CPC-MIDI/fr/#sounds) · 📖 [Le tutoriel](https://christophecruz.github.io/CPC-MIDI/fr/tutoriel.html)
+
 </div>
 
-> **Essayé sur un vrai CPC 6128** le 22 décembre 2026 : 7 294 messages reçus du clavier, aucun perdu par le Pro Micro.
+> **Essayé sur un vrai CPC 6128** le 22 décembre 2026, avec MIDITEST v1.1 : 7 294 messages reçus du clavier, aucun perdu par le Pro Micro.
 
 ## 🔌 Le montage
 
@@ -38,6 +40,7 @@ Un module MIDI 6N138, un Arduino Pro Micro et quelques fils sur la prise imprima
 
 - Le Pro Micro doit être la version **5 V / 16 MHz** : l'autre ne supporte pas les 5 V du CPC.
 - La broche 11 ne doit recevoir que le Pro Micro : retire un éventuel fil direct depuis le module.
+- Il existe un autre montage, par la prise cassette, mais [il ne marche pas](#cassette).
 
 ## 💾 Démarrer
 
@@ -47,19 +50,17 @@ Un module MIDI 6N138, un Arduino Pro Micro et quelques fils sur la prise imprima
 4. **Sans clavier.** Alimente d'abord le Pro Micro, puis lance `RUN"MIDITEST` et le test 4. Tu dois entendre **do mi sol** toutes les 4 secondes.
 5. **Avec le clavier.** Branche-le sur le module : do mi sol s'arrête, et le CPC joue tes notes.
 
-📖 **Le tutoriel complet**, avec les étapes, les vérifications et les pannes, est dans [`docs/index.html`](docs/index.html) : ouvre-le dans un navigateur après avoir téléchargé le dépôt, ou prends `cpc-midi-tutoriel.zip` dans la release.
+📖 **[Le tutoriel complet](https://christophecruz.github.io/CPC-MIDI/fr/tutoriel.html)** détaille chaque étape, avec les vérifications et les pannes. Hors ligne, ouvre `docs/fr/tutoriel.html` après avoir téléchargé le dépôt.
 
 ## 🎹 MIDITEST
 
-| ![Le menu de MIDITEST : l'image du projet, puis les quatre tests](docs/assets/img/menu.png) | ![Le test JOUER : 24 sons, la dernière note, la molette et un clavier de piano](docs/assets/img/jouer.png) |
+| ![Le menu de MIDITEST v1.2 : l'image du projet, puis les quatre tests](docs/assets/img/menu.png) | ![Le test JOUER : 24 sons, la dernière note, la molette et un clavier de piano](docs/assets/img/jouer.png) |
 |---|---|
-
-| Test | À quoi il sert |
-|---|---|
-| **1 SONDE** | Le signal arrive-t-il ? Compte les fronts sur l'entrée cassette et sur BUSY. |
-| **2 CAPTURE** | Est-il propre ? Enregistre 205 ms, décode les octets et donne un verdict. |
-| **3 RECEPTION** | Que dit le clavier ? Affiche chaque message MIDI en clair. |
-| **4 JOUER** | Une note à la fois, 24 sons : ondes simples, accords, arpèges, échos, cloches, percussions. Flèches, ou programmes 1 à 24. La molette de hauteur plie la note de ±2 demi-tons. |
+| **Le menu.** `1` à `4` lancent un test, `E` change d'entrée : BUSY ou cassette. | **4 JOUER.** Une note à la fois, 24 sons. Flèches, ou programmes 1 à 24. La molette de hauteur plie la note de ±2 demi-tons. |
+| ![Le test SONDE : 84 fronts sur BUSY, aucun sur la cassette](docs/assets/img/sonde.png) | ![Le test CAPTURE : 12 octets décodés sur BUSY, verdict OK](docs/assets/img/capture.png) |
+| **1 SONDE.** Le signal arrive-t-il ? Compte les fronts sur l'entrée cassette et sur BUSY. | **2 CAPTURE.** Est-il propre ? Enregistre 205 ms, décode les octets et donne un verdict. |
+| ![Le tracé du signal : un accord de huit notes sur la ligne BUSY](docs/assets/img/trace.png) | ![Le test RECEPTION : notes, modulation, molette et programme en clair](docs/assets/img/reception.png) |
+| **2 CAPTURE, touche `T`.** Le signal dessiné, bit par bit : ici un accord de huit notes. | **3 RECEPTION.** Que dit le clavier ? Affiche chaque message MIDI en clair. |
 
 **Les 24 sons :** 1 carré · 2 octave · 3 chorus · 4 buzzer · 5 triangle · 6 sync · 7 pincé · 8 bruit · 9 vibrato · 10 écho · 11 basse · 12 orgue · 13 cordes · 14 cloche · 15 quinte · 16 accord majeur · 17 accord mineur · 18 arpège majeur · 19 arpège mineur · 20 arpège d'octave · 21 laser · 22 pièce · 23 sirène · 24 batterie (une percussion par touche)
 
@@ -87,6 +88,23 @@ Six essais ont mené à ce montage. Chacun a son tag, avec le code et la disquet
 
 ➡️ [Le carnet des expériences](docs/experiences.md)
 
+<a id="cassette"></a>
+
+### 📼 Le montage par la prise cassette
+
+> 🔴 **Ce montage ne marche pas.** Il est conservé parmi les essais : ne le construis pas pour jouer.
+
+![Schéma du montage cassette, marqué « ne marche pas » : clavier MIDI, module 6N138 alimenté par un chargeur USB, prise TAPE du CPC 6128](docs/assets/img/cassette.png)
+
+| De | Vers | |
+|---|---|---|
+| chargeur USB **5 V** | module **VCC** | 5 V |
+| chargeur USB **0 V** | module **GND** | masse |
+| module **GND** | CPC, prise TAPE **2** | masse |
+| module **RX** | CPC, prise TAPE **4** (DATA IN), par 4,7 kΩ | les notes passent mal |
+
+La prise TAPE est faite pour le son d'un magnétophone. Le même signal passe bien par BUSY, sur la prise imprimante. MIDITEST sait encore écouter la cassette : `E` au menu choisit cette entrée, et SONDE et CAPTURE montrent toujours les deux côte à côte.
+
 ## 🛠️ Fabriquer et tester
 
 ```bash
@@ -94,7 +112,9 @@ RASM=/chemin/rasm ./build.sh       # la disquette (build.bat sous Windows)
 pip install z80
 python tools/test_miditest.py      # MIDITEST sur un CPC simulé (51 tests)
 python tools/test_loader.py        # l'écran de chargement (6 tests)
-python tools/test_promicro.py      # le firmware et toute la chaîne (21 tests, demande g++)
+python tools/test_promicro.py      # le firmware et toute la chaîne (20 tests, demande g++)
+python tools/test_site.py          # le site et les README (15 tests)
+python tools/gen_site.py           # refait les pages du site
 ```
 
 ## 📁 Organisation
@@ -104,8 +124,8 @@ python tools/test_promicro.py      # le firmware et toute la chaîne (21 tests, 
 | `promicro/` | le firmware du Pro Micro (Arduino) |
 | `src/` | MIDITEST et son chargeur (assembleur Z80, rasm) |
 | `build/` | la disquette prête à l'emploi |
-| `docs/` | le tutoriel, le carnet des expériences, les images |
-| `tools/` | le CPC simulé, les tests, l'écran de chargement, les captures |
+| `docs/` | le site en trois langues, le carnet des expériences, les images |
+| `tools/` | le CPC simulé, les tests, et ce qui fabrique le site : pages, sons, vidéo, captures |
 
 ## 🗺️ La suite
 
@@ -115,4 +135,4 @@ Voir aussi [SEQ-16](https://github.com/ChristopheCruz/CPC-SEQ-16), le séquenceu
 
 ## 📜 Licence
 
-[MIT](LICENSE). Les polices du tutoriel (Press Start 2P, VT323) sont sous licence [OFL](docs/assets/fonts), comme celle de MIDITEST, tirée de Press Start 2P. Amstrad, Schneider, CPC et Arduino sont des marques de leurs propriétaires respectifs.
+[MIT](LICENSE). Les polices du site (Press Start 2P, VT323) sont sous licence [OFL](docs/assets/fonts), comme celle de MIDITEST, tirée de Press Start 2P. Amstrad, Schneider, CPC et Arduino sont des marques de leurs propriétaires respectifs.

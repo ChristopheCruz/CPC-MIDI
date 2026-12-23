@@ -1,0 +1,214 @@
+<svg viewBox="0 0 760 492">
+<defs><marker id="fl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0H2V1H4V2H6V3H8V5H6V6H4V7H2V8H0z" fill="context-stroke"/></marker></defs>
+<text x="24" y="28" class="n">CLAVIER MIDI</text>
+<rect x="24" y="42" width="196" height="74" class="coque"/>
+<rect x="31" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="44" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="57" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="70" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="83" y="64" width="12" height="46" fill="#00ffff"/>
+<rect x="96" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="109" y="64" width="12" height="46" fill="#ffff00"/>
+<rect x="122" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="135" y="64" width="12" height="46" fill="#ff8080"/>
+<rect x="148" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="161" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="174" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="187" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="200" y="64" width="12" height="46" fill="#f4f4ff"/>
+<rect x="39" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="52" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="78" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="91" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="104" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="130" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="143" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="169" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="182" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="195" y="64" width="8" height="27" fill="#00002c"/>
+<rect x="32" y="49" width="8" height="8" fill="#ff8080"/><rect x="46" y="49" width="8" height="8" fill="#ffff00"/>
+<path d="M84 116V262" class="gaine"/>
+<text x="98" y="150">câble MIDI</text><text x="98" y="168" class="d">OUT vers IN</text>
+<text x="98" y="206" class="n">MODULE 6N138</text>
+<rect x="24" y="218" width="190" height="184" class="pcb"/>
+<circle cx="84" cy="304" r="43" class="puce rond"/>
+<rect x="54" y="300" width="8" height="8" fill="#ffff00"/>
+<rect x="61" y="281" width="8" height="8" fill="#ffff00"/>
+<rect x="80" y="273" width="8" height="8" fill="#ffff00"/>
+<rect x="99" y="281" width="8" height="8" fill="#ffff00"/>
+<rect x="106" y="300" width="8" height="8" fill="#ffff00"/>
+<rect x="78" y="340" width="12" height="8" fill="#6a6ae8"/>
+<text x="84" y="378" text-anchor="middle">MIDI IN</text>
+<rect x="132" y="234" width="48" height="30" class="puce"/><text x="156" y="254" text-anchor="middle" class="s">6N138</text>
+<rect x="208" y="282" width="12" height="12" class="pin"/>
+<text x="201" y="293" text-anchor="end">VCC</text>
+<rect x="208" y="308" width="12" height="12" class="pin"/>
+<text x="201" y="319" text-anchor="end">GND</text>
+<rect x="208" y="334" width="12" height="12" class="pin"/>
+<text x="201" y="345" text-anchor="end">RX</text>
+<rect x="208" y="360" width="12" height="12" class="pin off"/>
+<text x="201" y="371" text-anchor="end" class="off">TX</text>
+<text x="391" y="28" text-anchor="middle" class="n">PRO MICRO 5 V</text>
+<rect x="330" y="56" width="122" height="336" class="pcb"/>
+<rect x="370" y="380" width="42" height="28" fill="#c8c8dc" stroke="#8a8a9a" stroke-width="2"/>
+<rect x="363" y="172" width="56" height="54" class="puce"/><text x="391" y="204" text-anchor="middle">32U4</text>
+<rect x="324" y="74" width="12" height="12" class="pin off"/>
+<text x="343" y="85" text-anchor="start" class="off">10</text>
+<rect x="446" y="74" width="12" height="12" class="pin off"/>
+<text x="439" y="85" text-anchor="end" class="off">9</text>
+<rect x="324" y="100" width="12" height="12" class="pin off"/>
+<text x="343" y="111" text-anchor="start" class="off">16</text>
+<rect x="446" y="100" width="12" height="12" class="pin off"/>
+<text x="439" y="111" text-anchor="end" class="off">8</text>
+<rect x="324" y="126" width="12" height="12" class="pin off"/>
+<text x="343" y="137" text-anchor="start" class="off">14</text>
+<rect x="446" y="126" width="12" height="12" class="pin off"/>
+<text x="439" y="137" text-anchor="end" class="off">7</text>
+<rect x="324" y="152" width="12" height="12" class="pin off"/>
+<text x="343" y="163" text-anchor="start" class="off">15</text>
+<rect x="446" y="152" width="12" height="12" class="pin off"/>
+<text x="439" y="163" text-anchor="end" class="off">6</text>
+<rect x="324" y="178" width="12" height="12" class="pin off"/>
+<text x="343" y="189" text-anchor="start" class="off">A0</text>
+<rect x="446" y="178" width="12" height="12" class="pin off"/>
+<text x="439" y="189" text-anchor="end" class="off">5</text>
+<rect x="324" y="204" width="12" height="12" class="pin off"/>
+<text x="343" y="215" text-anchor="start" class="off">A1</text>
+<rect x="446" y="204" width="12" height="12" class="pin off"/>
+<text x="439" y="215" text-anchor="end" class="off">4</text>
+<rect x="324" y="230" width="12" height="12" class="pin off"/>
+<text x="343" y="241" text-anchor="start" class="off">A2</text>
+<rect x="446" y="230" width="12" height="12" class="pin off"/>
+<text x="439" y="241" text-anchor="end" class="off">3</text>
+<rect x="324" y="256" width="12" height="12" class="pin off"/>
+<text x="343" y="267" text-anchor="start" class="off">A3</text>
+<rect x="446" y="256" width="12" height="12" class="pin"/>
+<text x="439" y="267" text-anchor="end">2</text>
+<rect x="324" y="282" width="12" height="12" class="pin"/>
+<text x="343" y="293" text-anchor="start">VCC</text>
+<rect x="446" y="282" width="12" height="12" class="pin"/>
+<text x="439" y="293" text-anchor="end">GND</text>
+<rect x="324" y="308" width="12" height="12" class="pin off"/>
+<text x="343" y="319" text-anchor="start" class="off">RST</text>
+<rect x="446" y="308" width="12" height="12" class="pin off"/>
+<text x="439" y="319" text-anchor="end" class="off">GND</text>
+<rect x="324" y="334" width="12" height="12" class="pin"/>
+<text x="343" y="345" text-anchor="start">GND</text>
+<rect x="446" y="334" width="12" height="12" class="pin"/>
+<text x="439" y="345" text-anchor="end">RXI</text>
+<rect x="324" y="360" width="12" height="12" class="pin off"/>
+<text x="343" y="371" text-anchor="start" class="off">RAW</text>
+<rect x="446" y="360" width="12" height="12" class="pin"/>
+<text x="439" y="371" text-anchor="end">TXO</text>
+<path d="M391 408V436" class="gaine"/>
+<rect x="322" y="436" width="138" height="40" class="coque"/><text x="391" y="461" text-anchor="middle">chargeur USB</text>
+<text x="736" y="28" text-anchor="end" class="n">CPC 6128</text>
+<rect x="548" y="42" width="188" height="86" class="coque"/>
+<rect x="554" y="47" width="176" height="6" fill="#1c1c26"/><rect x="556" y="48" width="34" height="4" fill="#ececff"/><rect x="592" y="48" width="6" height="4" fill="#ff4040"/><rect x="599" y="48" width="6" height="4" fill="#40ff80"/><rect x="606" y="48" width="6" height="4" fill="#4080ff"/>
+<rect x="556" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="566" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="60" width="8" height="10" fill="#8a8a9e"/>
+<rect x="556" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="566" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="72" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="556" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="566" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="84" width="8" height="10" fill="#8a8a9e"/>
+<rect x="556" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="566" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="576" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="586" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="596" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="606" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="616" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="626" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="636" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="646" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="656" y="96" width="8" height="10" fill="#8a8a9e"/>
+<rect x="666" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="586" y="108" width="62" height="10" fill="#8a8a9e"/>
+<rect x="680" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="60" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="72" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="84" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="96" width="8" height="10" fill="#c8c8dc"/>
+<rect x="680" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="690" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="700" y="108" width="8" height="10" fill="#c8c8dc"/>
+<rect x="714" y="58" width="16" height="62" fill="#1c1c26"/><rect x="719" y="62" width="4" height="44" fill="#00002c"/><rect x="725" y="110" width="4" height="6" fill="#ff4040"/>
+<path d="M668 128V218" stroke="#8a8a9a" stroke-width="40"/>
+<path d="M654 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<path d="M661 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<path d="M668 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<path d="M675 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<path d="M682 130V216" stroke="#5a5a6a" stroke-width="1"/>
+<rect x="600" y="218" width="136" height="184" class="puce"/>
+<rect x="594" y="256" width="12" height="12" class="pin off"/>
+<text x="613" y="267" class="off">1 STROBE</text>
+<rect x="594" y="282" width="12" height="12" class="pin"/>
+<text x="613" y="293">19-26 masse</text>
+<rect x="594" y="360" width="12" height="12" class="pin"/>
+<text x="613" y="371">11 BUSY</text>
+<text x="668" y="324" text-anchor="middle" class="d">prise imprimante</text><text x="668" y="342" text-anchor="middle" class="d">34 contacts</text>
+<path d="M324 288H221" class="halo"/>
+<path d="M324 288H221" class="fil v5" marker-end="url(#fl)"/>
+<path d="M324 340H276V314H221" class="halo"/>
+<path d="M324 340H276V314H221" class="fil gnd"/>
+<path d="M220 340H250V353H476V340H459" class="halo"/>
+<path d="M331 353H451" class="halo p"/>
+<path d="M220 340H250V353H476V340H459" class="fil rx" marker-end="url(#fl)"/>
+<path d="M458 288H594" class="halo"/>
+<path d="M458 288H594" class="fil gnd"/>
+<path d="M458 366H593" class="halo"/>
+<path d="M458 366H593" class="fil tx" marker-end="url(#fl)"/>
+<path d="M594 262H459" class="halo"/>
+<path d="M594 262H459" class="fil st" marker-end="url(#fl)"/>
+<text x="272" y="278" text-anchor="middle" class="tv5">5 V</text>
+<text x="272" y="376" text-anchor="middle" class="trx">notes du</text><text x="272" y="393" text-anchor="middle" class="trx">clavier</text>
+<rect x="500" y="253" width="54" height="18" fill="#e8d2a0"/>
+<rect x="510" y="253" width="6" height="18" fill="#e0b800"/>
+<rect x="521" y="253" width="6" height="18" fill="#8020c0"/>
+<rect x="532" y="253" width="6" height="18" fill="#7b3f14"/>
+<text x="527" y="247" text-anchor="middle" class="tst">470 Ω</text>
+<rect x="500" y="357" width="54" height="18" fill="#e8d2a0"/>
+<rect x="510" y="357" width="6" height="18" fill="#e0b800"/>
+<rect x="521" y="357" width="6" height="18" fill="#8020c0"/>
+<rect x="532" y="357" width="6" height="18" fill="#7b3f14"/>
+<text x="527" y="351" text-anchor="middle" class="ttx">470 Ω</text>
+<text x="527" y="394" text-anchor="middle" class="ttx">notes triées</text>
+<text x="527" y="226" text-anchor="middle" class="d">pour plus tard</text>
+</svg>

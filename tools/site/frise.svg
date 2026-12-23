@@ -1,0 +1,40 @@
+<svg viewBox="0 0 760 246">
+<path d="M92 34V206" class="gr"/><text x="92" y="224" text-anchor="middle" class="d">0</text>
+<path d="M149 34V206" class="gr"/><text x="149" y="224" text-anchor="middle" class="d">2</text>
+<path d="M206 34V206" class="gr"/><text x="206" y="224" text-anchor="middle" class="d">4</text>
+<path d="M264 34V206" class="gr"/><text x="264" y="224" text-anchor="middle" class="d">6</text>
+<path d="M321 34V206" class="gr"/><text x="321" y="224" text-anchor="middle" class="d">8</text>
+<path d="M378 34V206" class="gr"/><text x="378" y="224" text-anchor="middle" class="d">10</text>
+<path d="M435 34V206" class="gr"/><text x="435" y="224" text-anchor="middle" class="d">12</text>
+<path d="M492 34V206" class="gr"/><text x="492" y="224" text-anchor="middle" class="d">14</text>
+<path d="M550 34V206" class="gr"/><text x="550" y="224" text-anchor="middle" class="d">16</text>
+<path d="M607 34V206" class="gr"/><text x="607" y="224" text-anchor="middle" class="d">18</text>
+<path d="M664 34V206" class="gr"/><text x="664" y="224" text-anchor="middle" class="d">20</text>
+<path d="M721 34V206" class="gr"/><text x="721" y="224" text-anchor="middle" class="d">22</text>
+<text x="748" y="242" text-anchor="end" class="d">millisecondes</text>
+<text x="10" y="76" class="trx">Clavier</text><text x="10" y="93" class="d">reçu</text><text x="10" y="164" class="ttx">CPC</text><text x="10" y="181" class="d">envoyé</text>
+<path d="M92 92H744" class="ax"/>
+<rect x="92.7" y="60" width="16.9" height="32" class="bj"/>
+<rect x="178.5" y="60" width="26.1" height="32" class="be"/>
+<rect x="206.0" y="60" width="16.9" height="32" class="be"/>
+<rect x="292.9" y="60" width="7.8" height="32" class="bj"/>
+<rect x="378.7" y="60" width="16.9" height="32" class="bj"/>
+<rect x="578.9" y="60" width="16.9" height="32" class="be"/>
+<rect x="664.7" y="60" width="16.9" height="32" class="bj"/>
+<path d="M92 180H744" class="ax"/>
+<rect x="206.5" y="148" width="7.8" height="32" class="br"/>
+<rect x="274.0" y="148" width="26.1" height="32" class="bx"/>
+<rect x="359.8" y="148" width="26.1" height="32" class="bx"/>
+<rect x="597.5" y="148" width="7.8" height="32" class="br"/>
+<rect x="664.4" y="148" width="26.1" height="32" class="bx"/>
+<text x="200.7" y="52" text-anchor="middle" class="trx">do + mi</text>
+<text x="586.8" y="52" text-anchor="middle" class="trx">do relâché</text>
+<text x="296.5" y="52" text-anchor="middle" class="d">horloge</text>
+<text x="398.0" y="52" text-anchor="middle" class="d">time code</text>
+<text x="207.8" y="140" text-anchor="middle" class="d">réveil</text>
+<text x="287.9" y="140" text-anchor="middle" class="ttx">do</text>
+<text x="373.7" y="140" text-anchor="middle" class="ttx">mi</text>
+<text x="595.4" y="140" text-anchor="middle" class="d">réveil</text>
+<text x="681.2" y="140" text-anchor="middle" class="ttx">do relâché</text>
+<path d="M301 186V193H359V186" class="acc"/><text x="330" y="209" text-anchor="middle">2 ms</text>
+</svg>

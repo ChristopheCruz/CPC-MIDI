@@ -1,6 +1,6 @@
 # Carnet des expériences
 
-Six essais, du 24 novembre au 22 décembre 2026, pour jouer sur un Amstrad CPC 6128 avec un clavier MIDI. Le dernier marche, et c'est celui du tutoriel (`docs/index.html`). Les autres sont gardés ici : chaque étape a son tag, avec le code et la disquette de l'époque.
+Six essais, du 24 novembre au 22 décembre 2026, pour jouer sur un Amstrad CPC 6128 avec un clavier MIDI. Le dernier marche, et c'est celui du [tutoriel](https://christophecruz.github.io/CPC-MIDI/fr/tutoriel.html). Les autres sont gardés ici : chaque étape a son tag, avec le code et la disquette de l'époque.
 
 | | Essai | Sur le vrai CPC | Code | Disquette |
 |---|---|---|---|---|
@@ -9,7 +9,7 @@ Six essais, du 24 novembre au 22 décembre 2026, pour jouer sur un Amstrad CPC 6
 | 3 | Huit sons chiptune | 🔴 beaucoup d'erreurs | [`exp-3`](https://github.com/ChristopheCruz/CPC-MIDI/tree/exp-3) | [`.dsk`](https://github.com/ChristopheCruz/CPC-MIDI/raw/exp-3/build/miditest.dsk) |
 | 4 | Lire les octets même pendant le traitement | 🔴 ne marche pas | [`exp-4`](https://github.com/ChristopheCruz/CPC-MIDI/tree/exp-4) | [`.dsk`](https://github.com/ChristopheCruz/CPC-MIDI/raw/exp-4/build/miditest.dsk) |
 | 5 | MIDITEST v1.1, retour à ce qui marchait | 🟠 limité en jeu rapide (simulation) | [`exp-5`](https://github.com/ChristopheCruz/CPC-MIDI/tree/exp-5) | [`.dsk`](https://github.com/ChristopheCruz/CPC-MIDI/raw/exp-5/build/miditest.dsk) |
-| 6 | Un Pro Micro entre le module et le CPC | 🟢 **ça marche** | [`v1.1`](https://github.com/ChristopheCruz/CPC-MIDI/tree/v1.1) | [release](https://github.com/ChristopheCruz/CPC-MIDI/releases/latest) |
+| 6 | Un Pro Micro entre le module et le CPC | 🟢 **ça marche** | [`v1.1`](https://github.com/ChristopheCruz/CPC-MIDI/tree/v1.1) | [release](https://github.com/ChristopheCruz/CPC-MIDI/releases/tag/v1.1) |
 
 ## 1. Le module directement sur le CPC
 
@@ -17,11 +17,19 @@ Six essais, du 24 novembre au 22 décembre 2026, pour jouer sur un Amstrad CPC 6
 
 **L'idée.** Le CPC n'a pas de liaison série. MIDITEST lit donc le signal bit par bit, à 31 250 bauds : un bit dure 32 µs, soit 32 NOP. Le module 6N138 peut entrer par la prise cassette (DATA IN, port B du PPI, bit 7) ou par la ligne BUSY de la prise imprimante (bit 6).
 
-**Le résultat.** Des notes sortent, mais beaucoup de Note On et de Note Off manquent. La prise cassette marche mal, BUSY bien.
+**Le résultat.** Des notes sortent par BUSY, mais beaucoup de Note On et de Note Off manquent. Par la prise cassette, ça ne marche pas.
 
 **La cause.** Afficher un message par le firmware prend 10 à 60 ms, et le CPC n'écoute pas pendant ce temps.
 
 **Ce qu'on a appris.** BUSY est la bonne entrée. Il ne faut jamais afficher pendant qu'on joue.
+
+### Le montage cassette
+
+> 🔴 **Ce montage ne marche pas.** Il est conservé ici parmi les essais : ne le construis pas pour jouer.
+
+![Schéma du montage cassette, marqué « ne marche pas » : clavier MIDI, module 6N138 alimenté par un chargeur USB, prise TAPE du CPC 6128](assets/img/cassette.png)
+
+Le module est alimenté par un chargeur USB, sa masse va sur la broche 2 de la prise TAPE, et sa sortie RX sur la broche 4 (DATA IN), par une résistance de 4,7 kΩ. La prise TAPE est faite pour le son d'un magnétophone, et les documents ne disent pas comment son entrée réagit à un signal comme le MIDI ; la cause exacte n'a pas été cherchée. MIDITEST sait encore l'écouter, pour les curieux : `E` au menu choisit cette entrée, et SONDE et CAPTURE montrent toujours les deux côte à côte.
 
 ## 2. Décoder d'abord, afficher ensuite
 
@@ -79,7 +87,7 @@ Le clavier simulé est plus sévère que le vrai : l'étape 2 marchait mieux que
 
 ## 6. Un Pro Micro entre le module et le CPC
 
-*22 décembre · tag `v1.1`, [release](https://github.com/ChristopheCruz/CPC-MIDI/releases/latest)*
+*22 décembre · tag `v1.1`, [release](https://github.com/ChristopheCruz/CPC-MIDI/releases/tag/v1.1)*
 
 **L'idée.** Le Pro Micro reçoit le MIDI avec une vraie liaison série, jette l'horloge, garde les notes en mémoire et les envoie une par une sur BUSY. MIDITEST v1.1 ne change pas.
 
@@ -102,7 +110,7 @@ L'octet de réveil est un statut Note Off sans données (80) : il n'a aucun effe
 
 ## Ensuite : MIDITEST v1.2
 
-*23 décembre*
+*23 décembre · tag `v1.2`, [release](https://github.com/ChristopheCruz/CPC-MIDI/releases/tag/v1.2)*
 
 **Ce qui change.** L'image du projet au lancement et en haut du menu, un affichage dans le même style, 24 sons au lieu de 8, et la molette de hauteur. Le récepteur, le décodeur MIDI et le firmware du Pro Micro sont ceux de la v1.1 : le code machine est le même.
 
@@ -119,4 +127,5 @@ L'octet de réveil est un statut Note Off sans données (80) : il n'a aucun effe
 - **`tools/cpcsim.py`** : un CPC simulé (Z80, PPI, AY, durées des instructions en NOP, interruptions du firmware), repris de [SEQ-16](https://github.com/ChristopheCruz/CPC-SEQ-16).
 - **`tools/test_miditest.py`** : MIDITEST face à un signal MIDI au microseconde près.
 - **`tools/promicro_hote.cpp`, `tools/test_promicro.py`** : le firmware du Pro Micro compilé pour le PC, puis toute la chaîne jusqu'à MIDITEST.
-- **`docs/archives/banc-essai.html`** : le guide des étapes 1 à 5, avec les branchements directs sur la cassette et sur BUSY.
+- **`tools/ay_render.py`, `tools/gen_sounds.py`, `tools/make_video.py`** : le son de la puce refait à partir de ce que MIDITEST lui envoie, pour écouter les 24 sons sur le [site](https://christophecruz.github.io/CPC-MIDI/fr/#sounds).
+- **`docs/archives/banc-essai.html`** : le guide des étapes 1 à 5, avec les branchements directs sur la cassette (qui ne marche pas) et sur BUSY.

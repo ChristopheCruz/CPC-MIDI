@@ -10,5 +10,5 @@ if exist build\miditest.dsk del build\miditest.dsk
 "%RASM%" src\miditest.asm -fq -o build\miditest -s -sq || exit /b 1
 "%RASM%" src\loader.asm || exit /b 1
 python tools\gen_screen.py --disk || exit /b 1
-copy /y promicro\promicro.ino docs\promicro.txt >nul
+python tools\gen_site.py || exit /b 1
 echo OK : build\miditest.dsk

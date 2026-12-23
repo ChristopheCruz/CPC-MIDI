@@ -1,0 +1,39 @@
+<svg viewBox="0 0 760 216">
+<rect x="20" y="52" width="720" height="108" class="puce"/>
+<rect x="33" y="62" width="30" height="38" class="cst"/><text x="48" y="45" text-anchor="middle" class="tst">1</text>
+<rect x="33" y="112" width="30" height="38" class="cgnd"/><text x="48" y="178" text-anchor="middle">19</text>
+<rect x="74" y="62" width="30" height="38" class="c0"/><text x="89" y="45" text-anchor="middle" class="off">2</text>
+<rect x="74" y="112" width="30" height="38" class="cgnd"/><text x="89" y="178" text-anchor="middle">20</text>
+<rect x="115" y="62" width="30" height="38" class="c0"/><text x="130" y="45" text-anchor="middle" class="off">3</text>
+<rect x="115" y="112" width="30" height="38" class="cgnd"/><text x="130" y="178" text-anchor="middle">21</text>
+<rect x="156" y="62" width="30" height="38" class="c0"/><text x="171" y="45" text-anchor="middle" class="off">4</text>
+<rect x="156" y="112" width="30" height="38" class="cgnd"/><text x="171" y="178" text-anchor="middle">22</text>
+<rect x="197" y="62" width="30" height="38" class="c0"/><text x="212" y="45" text-anchor="middle" class="off">5</text>
+<rect x="197" y="112" width="30" height="38" class="cgnd"/><text x="212" y="178" text-anchor="middle">23</text>
+<rect x="238" y="62" width="30" height="38" class="c0"/><text x="253" y="45" text-anchor="middle" class="off">6</text>
+<rect x="238" y="112" width="30" height="38" class="cgnd"/><text x="253" y="178" text-anchor="middle">24</text>
+<rect x="279" y="62" width="30" height="38" class="c0"/><text x="294" y="45" text-anchor="middle" class="off">7</text>
+<rect x="279" y="112" width="30" height="38" class="cgnd"/><text x="294" y="178" text-anchor="middle">25</text>
+<rect x="320" y="62" width="30" height="38" class="c0"/><text x="335" y="45" text-anchor="middle" class="off">8</text>
+<rect x="320" y="112" width="30" height="38" class="cgnd"/><text x="335" y="178" text-anchor="middle">26</text>
+<rect x="361" y="62" width="30" height="38" class="c0"/><text x="376" y="45" text-anchor="middle" class="off">9</text>
+<rect x="361" y="112" width="30" height="38" class="c0"/><text x="376" y="178" text-anchor="middle" class="off">27</text>
+<rect x="402" y="62" width="30" height="38" class="c0"/><text x="417" y="45" text-anchor="middle" class="off">10</text>
+<rect x="402" y="112" width="30" height="38" class="c0"/><text x="417" y="178" text-anchor="middle" class="off">28</text>
+<rect x="443" y="62" width="30" height="38" class="ctx"/><text x="458" y="45" text-anchor="middle" class="ttx">11</text>
+<rect x="443" y="112" width="30" height="38" class="c0"/><text x="458" y="178" text-anchor="middle" class="off">29</text>
+<rect x="484" y="62" width="30" height="38" class="c0"/><text x="499" y="45" text-anchor="middle" class="off">12</text>
+<rect x="484" y="112" width="30" height="38" class="c0"/><text x="499" y="178" text-anchor="middle" class="off">30</text>
+<rect x="525" y="62" width="30" height="38" class="c0"/><text x="540" y="45" text-anchor="middle" class="off">13</text>
+<rect x="525" y="112" width="30" height="38" class="c0"/><text x="540" y="178" text-anchor="middle" class="off">31</text>
+<rect x="566" y="62" width="30" height="38" class="c0"/><text x="581" y="45" text-anchor="middle" class="off">14</text>
+<rect x="566" y="112" width="30" height="38" class="c0"/><text x="581" y="178" text-anchor="middle" class="off">32</text>
+<rect x="607" y="62" width="30" height="38" class="c0"/><text x="622" y="45" text-anchor="middle" class="off">15</text>
+<rect x="607" y="112" width="30" height="38" class="c0"/><text x="622" y="178" text-anchor="middle" class="off">33</text>
+<rect x="648" y="62" width="30" height="38" class="c0"/><text x="663" y="45" text-anchor="middle" class="off">16</text>
+<rect x="648" y="112" width="30" height="38" class="c0"/><text x="663" y="178" text-anchor="middle" class="off">34</text>
+<rect x="689" y="62" width="30" height="38" class="c0"/><text x="704" y="45" text-anchor="middle" class="off">17</text>
+<rect x="689" y="112" width="30" height="38" class="c0"/><text x="704" y="178" text-anchor="middle" class="off">35</text>
+<text x="48" y="18" text-anchor="middle" class="tst">STROBE</text><text x="458" y="18" text-anchor="middle" class="ttx">BUSY</text>
+<path d="M33 188V195H350V188" class="acc"/><text x="191" y="212" text-anchor="middle">masse : une seule suffit</text>
+</svg>
