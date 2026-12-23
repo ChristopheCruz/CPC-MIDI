@@ -1,6 +1,6 @@
 # Carnet des expériences
 
-Six essais, du 24 novembre au 22 décembre 2026, pour jouer sur un Amstrad CPC 6128 avec un clavier MIDI. Le dernier marche, et c'est celui du [tutoriel](https://christophecruz.github.io/CPC-MIDI/fr/tutoriel.html). Les autres sont gardés ici : chaque étape a son tag, avec le code et la disquette de l'époque.
+Six essais, du 24 novembre au 22 décembre 2026, pour jouer sur un Amstrad CPC 6128 avec un clavier MIDI. Le dernier marche, et c'est celui du [tutoriel](https://cpc-midi.slr-ai.com/fr/tutoriel.html). Les autres sont gardés ici : chaque étape a son tag, avec le code et la disquette de l'époque.
 
 | | Essai | Sur le vrai CPC | Code | Disquette |
 |---|---|---|---|---|
@@ -127,5 +127,5 @@ L'octet de réveil est un statut Note Off sans données (80) : il n'a aucun effe
 - **`tools/cpcsim.py`** : un CPC simulé (Z80, PPI, AY, durées des instructions en NOP, interruptions du firmware), repris de [SEQ-16](https://github.com/ChristopheCruz/CPC-SEQ-16).
 - **`tools/test_miditest.py`** : MIDITEST face à un signal MIDI au microseconde près.
 - **`tools/promicro_hote.cpp`, `tools/test_promicro.py`** : le firmware du Pro Micro compilé pour le PC, puis toute la chaîne jusqu'à MIDITEST.
-- **`tools/ay_render.py`, `tools/gen_sounds.py`, `tools/make_video.py`** : le son de la puce refait à partir de ce que MIDITEST lui envoie, pour écouter les 24 sons sur le [site](https://christophecruz.github.io/CPC-MIDI/fr/#sounds).
+- **`tools/ay_render.py`, `tools/gen_sounds.py`, `tools/make_video.py`** : le son de la puce refait à partir de ce que MIDITEST lui envoie, pour écouter les 24 sons sur le [site](https://cpc-midi.slr-ai.com/fr/#sounds).
 - **`docs/archives/banc-essai.html`** : le guide des étapes 1 à 5, avec les branchements directs sur la cassette (qui ne marche pas) et sur BUSY.

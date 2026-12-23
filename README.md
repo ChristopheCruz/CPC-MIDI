@@ -19,7 +19,7 @@ A 6N138 MIDI module, an Arduino Pro Micro and a few wires on the printer port. T
 
 🇬🇧 English · [🇫🇷 Français](README.fr.md) · [🇪🇸 Español](README.es.md)
 
-🌐 **[The website](https://christophecruz.github.io/CPC-MIDI/)** · 🎧 [Hear the 24 sounds](https://christophecruz.github.io/CPC-MIDI/#sounds) · 📖 [The tutorial](https://christophecruz.github.io/CPC-MIDI/tutorial.html)
+🌐 **[The website](https://cpc-midi.slr-ai.com/)** · 🎧 [Hear the 24 sounds](https://cpc-midi.slr-ai.com/#sounds) · 📖 [The tutorial](https://cpc-midi.slr-ai.com/tutorial.html)
 
 </div>
 
@@ -50,7 +50,7 @@ A 6N138 MIDI module, an Arduino Pro Micro and a few wires on the printer port. T
 4. **Without the keyboard.** Power the Pro Micro first, then run `RUN"MIDITEST` and choose test 4. You should hear **C, E, G** every 4 seconds.
 5. **With the keyboard.** Plug it into the module: the test notes stop, and the CPC plays yours.
 
-📖 **[The full tutorial](https://christophecruz.github.io/CPC-MIDI/tutorial.html)** details every step, with the checks and the fixes. Offline, open `docs/tutorial.html` after downloading the repository.
+📖 **[The full tutorial](https://cpc-midi.slr-ai.com/tutorial.html)** details every step, with the checks and the fixes. Offline, open `docs/tutorial.html` after downloading the repository.
 
 ## 🎹 MIDITEST
 
@@ -115,7 +115,7 @@ pip install z80
 python tools/test_miditest.py      # MIDITEST on a simulated CPC (51 tests)
 python tools/test_loader.py        # the loading screen (6 tests)
 python tools/test_promicro.py      # the firmware and the whole chain (20 tests, needs g++)
-python tools/test_site.py          # the website and the READMEs (15 tests)
+python tools/test_site.py          # the website and the READMEs (16 tests)
 python tools/gen_site.py           # rebuilds the website's pages
 ```
 

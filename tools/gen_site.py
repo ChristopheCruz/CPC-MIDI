@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DOCS = os.path.join(ROOT, "docs")
 
-BASE = "https://christophecruz.github.io/CPC-MIDI/"      # l'adresse du site
+BASE = "https://cpc-midi.slr-ai.com/"          # l'adresse du site (et docs/CNAME)
 GH = "https://github.com/ChristopheCruz/CPC-MIDI"
 REL = GH + "/releases/latest"
 DL = REL + "/download/"

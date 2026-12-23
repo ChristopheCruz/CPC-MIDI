@@ -188,6 +188,10 @@ class Site(unittest.TestCase):
                 self.assertIn(non[lang], bloc.lower(), lang)
         self.assertIn(non["fr"], lire("docs", "experiences.md"))
 
+    def test_domaine(self):
+        """GitHub lit le nom de domaine dans docs/CNAME : le même que dans les pages."""
+        self.assertEqual("https://%s/" % lire("docs", "CNAME").strip(), S.BASE)
+
     def test_404(self):
         """GitHub la sert à toutes les adresses inconnues : pas de lien relatif."""
         p = Page(lire("docs", "404.html"))

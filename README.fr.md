@@ -19,7 +19,7 @@ Un module MIDI 6N138, un Arduino Pro Micro et quelques fils sur la prise imprima
 
 🇫🇷 Français · [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md)
 
-🌐 **[Le site](https://christophecruz.github.io/CPC-MIDI/fr/)** · 🎧 [Écouter les 24 sons](https://christophecruz.github.io/CPC-MIDI/fr/#sounds) · 📖 [Le tutoriel](https://christophecruz.github.io/CPC-MIDI/fr/tutoriel.html)
+🌐 **[Le site](https://cpc-midi.slr-ai.com/fr/)** · 🎧 [Écouter les 24 sons](https://cpc-midi.slr-ai.com/fr/#sounds) · 📖 [Le tutoriel](https://cpc-midi.slr-ai.com/fr/tutoriel.html)
 
 </div>
 
@@ -50,7 +50,7 @@ Un module MIDI 6N138, un Arduino Pro Micro et quelques fils sur la prise imprima
 4. **Sans clavier.** Alimente d'abord le Pro Micro, puis lance `RUN"MIDITEST` et le test 4. Tu dois entendre **do mi sol** toutes les 4 secondes.
 5. **Avec le clavier.** Branche-le sur le module : do mi sol s'arrête, et le CPC joue tes notes.
 
-📖 **[Le tutoriel complet](https://christophecruz.github.io/CPC-MIDI/fr/tutoriel.html)** détaille chaque étape, avec les vérifications et les pannes. Hors ligne, ouvre `docs/fr/tutoriel.html` après avoir téléchargé le dépôt.
+📖 **[Le tutoriel complet](https://cpc-midi.slr-ai.com/fr/tutoriel.html)** détaille chaque étape, avec les vérifications et les pannes. Hors ligne, ouvre `docs/fr/tutoriel.html` après avoir téléchargé le dépôt.
 
 ## 🎹 MIDITEST
 
@@ -113,7 +113,7 @@ pip install z80
 python tools/test_miditest.py      # MIDITEST sur un CPC simulé (51 tests)
 python tools/test_loader.py        # l'écran de chargement (6 tests)
 python tools/test_promicro.py      # le firmware et toute la chaîne (20 tests, demande g++)
-python tools/test_site.py          # le site et les README (15 tests)
+python tools/test_site.py          # le site et les README (16 tests)
 python tools/gen_site.py           # refait les pages du site
 ```
 
