@@ -1,11 +1,11 @@
-"""snapshots.py : les captures d'écran de MIDITEST (docs/assets/img/).
+"""snapshots.py : les captures d'écran de MIDITEST, par langue (docs/assets/img/fr/...).
 
 MIDITEST tourne dans le CPC simulé, et le programme du Pro Micro (compilé pour
 le PC, tools/promicro_hote.cpp) lui envoie les notes, comme sur le vrai
 montage.  L'image est relue dans la mémoire vidéo, avec les modes et les
 encres envoyés au Gate Array : bordure comprise, 1344 x 864 points.
 
-    python tools/snapshots.py [menu sonde capture trace reception jouer]
+    python tools/snapshots.py [fr en es] [menu sonde capture trace reception jouer]
 """
 import bisect
 import os
@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import gen_screen as G  # noqa: E402
+import lang  # noqa: E402
 import test_miditest as M  # noqa: E402
 import test_promicro as P  # noqa: E402
 
@@ -142,7 +143,10 @@ SCENES = {"menu": scene_menu, "sonde": scene_sonde, "capture": scene_capture, "t
           "reception": scene_reception, "jouer": scene_jouer}
 
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True)
-    for nom in sys.argv[1:] or SCENES:
-        ecrire_png(os.path.join(OUT, nom + ".png"), SCENES[nom]())
-        print("OK : docs/assets/img/%s.png" % nom)
+    toutes = ("fr",) + lang.LANGUES
+    for langue in [a for a in sys.argv[1:] if a in toutes] or toutes:
+        M.choisir(langue)
+        os.makedirs(os.path.join(OUT, langue), exist_ok=True)
+        for nom in [a for a in sys.argv[1:] if a not in toutes] or SCENES:
+            ecrire_png(os.path.join(OUT, langue, nom + ".png"), SCENES[nom]())
+            print("OK : docs/assets/img/%s/%s.png" % (langue, nom))

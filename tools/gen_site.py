@@ -8,7 +8,9 @@ les trois langues au même endroit, par tr(français, anglais, espagnol) : en
 changer un, c'est voir les deux autres.  Les schémas sont dans tools/site/, le
 programme du Pro Micro est pris dans promicro/, l'heure des notes et les sons
 viennent de tools/gen_sounds.py, la vidéo de tools/make_video.py, les captures
-de tools/snapshots.py.  tools/test_site.py vérifie que les pages sont à jour.
+de tools/snapshots.py.  Les mots de l'écran du CPC sont cités par cpc() : ceux de
+la disquette dans la langue de la page (tools/lang.py).  tools/test_site.py
+vérifie que les pages sont à jour.
 """
 import html
 import os
@@ -21,6 +23,8 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DOCS = os.path.join(ROOT, "docs")
+sys.path.insert(0, HERE)
+import lang as disquettes  # noqa: E402
 
 BASE = "https://cpc-midi.slr-ai.com/"          # l'adresse du site (et docs/CNAME)
 GH = "https://github.com/ChristopheCruz/CPC-MIDI"
@@ -42,6 +46,16 @@ L = "fr"                                      # langue en cours
 def tr(fr, en, es):
     """Le texte dans la langue en cours, avec ses espaces insécables."""
     return typo({"fr": fr, "en": en, "es": es}[L])
+
+
+def cpc(francais):
+    """Un mot de l'écran de MIDITEST, comme sur la disquette de la langue en cours."""
+    return disquettes.mot(francais, L)
+
+
+def disque(langue):
+    """Le nom du fichier de la disquette."""
+    return "miditest-%s.dsk" % langue
 
 
 def typo(s):
@@ -100,9 +114,9 @@ def cartes(*lignes):
 def ecran(p, nom, alt, titre="", texte="", tot=False):
     """Une capture d'écran de MIDITEST (tools/snapshots.py), dans son cadre."""
     legende = "<figcaption>%s%s</figcaption>" % (titre and "<strong>%s</strong>" % titre, texte) if titre or texte else ""
-    return ('<figure class="crt-fig"><div class="crt"><img class="net" src="%sassets/img/%s.png" width="1344" height="864" '
+    return ('<figure class="crt-fig"><div class="crt"><img class="net" src="%sassets/img/%s/%s.png" width="1344" height="864" '
             'alt="%s"%s decoding="async"></div>%s</figure>\n'
-            % (p, nom, E(alt), "" if tot else ' loading="lazy"', legende))
+            % (p, L, nom, E(alt), "" if tot else ' loading="lazy"', legende))
 
 
 # --- les schémas ----------------------------------------------------------------------
@@ -177,82 +191,82 @@ def sons():
     def ici(fr, en, es):
         return tr(fr + " pour cette page", en + ", written for this page", es + " para esta página")
     return [
-        (tr("Carré", "Square", "Cuadrada"),
+        (cpc("Carré"),
          tr("une voie, volume selon la force de frappe", "one voice, volume follows how hard you play", "una voz, volumen según la fuerza con la que tocas"),
          tr("mélodies", "melodies", "melodías"), tr("Beethoven, Ode à la joie", "Beethoven, Ode to Joy", "Beethoven, Himno a la alegría")),
-        (tr("Octave", "Octave", "Octava"),
+        (cpc("Octave"),
          tr("deux voies, la deuxième une octave au-dessus", "two voices, the second one octave up", "dos voces, la segunda una octava más arriba"),
          tr("solos", "leads", "solos"), tr("Rossini, Guillaume Tell", "Rossini, William Tell", "Rossini, Guillermo Tell")),
-        (tr("Chorus", "Chorus", "Chorus"),
+        (cpc("Chorus"),
          tr("deux voies un peu désaccordées", "two slightly detuned voices", "dos voces un poco desafinadas"),
          tr("nappes, sons larges", "pads, wide sounds", "fondos, sonidos amplios"), "Greensleeves"),
-        (tr("Buzzer", "Buzzer", "Buzzer"),
+        (cpc("Buzzer"),
          tr("enveloppe en dents de scie, à la hauteur de la note", "sawtooth envelope at the pitch of the note", "envolvente en diente de sierra, a la altura de la nota"),
          tr("basses qui grognent", "growling basses", "bajos que gruñen"),
          ici("une basse, écrite", "a bass line", "un bajo, escrito")),
-        (tr("Triangle", "Triangle", "Triángulo"),
+        (cpc("Triangle"),
          tr("enveloppe en triangle", "triangle envelope", "envolvente triangular"),
          tr("basses douces", "soft basses", "bajos suaves"), tr("Frère Jacques", "Frère Jacques", "Frère Jacques")),
-        (tr("Sync", "Sync", "Sync"),
+        (cpc("Sync"),
          tr("carré et dents de scie à la même hauteur", "square and sawtooth at the same pitch", "cuadrada y diente de sierra a la misma altura"),
          tr("sons riches", "rich sounds", "sonidos ricos"),
          tr("Bach, Toccata et fugue en ré mineur", "Bach, Toccata and Fugue in D minor", "Bach, Tocata y fuga en re menor")),
-        (tr("Pincé", "Pluck", "Punteado"),
+        (cpc("Pincé"),
          tr("carré qui s’éteint en 0,8 s", "square that fades in 0.8 s", "cuadrada que se apaga en 0,8 s"),
          tr("harpe, clavecin", "harp, harpsichord", "arpa, clavecín"),
          tr("Bach, premier prélude du Clavier bien tempéré", "Bach, first prelude of The Well-Tempered Clavier", "Bach, primer preludio de El clave bien temperado")),
-        (tr("Bruit", "Noise", "Ruido"),
+        (cpc("Bruit"),
          tr("bruit qui s’éteint en 0,2 s", "noise that fades in 0.2 s", "ruido que se apaga en 0,2 s"),
          tr("percussions", "percussion", "percusión"), ici("un rythme, écrit", "a beat", "un ritmo, escrito")),
-        (tr("Vibrato", "Vibrato", "Vibrato"),
+        (cpc("Vibrato"),
          tr("carré qui se met à trembler après 0,2 s", "square that starts to quiver after 0.2 s", "cuadrada que empieza a temblar a los 0,2 s"),
          tr("mélodies lentes", "slow melodies", "melodías lentas"),
          tr("Tchaïkovski, Le Lac des cygnes ; la molette amène la dernière note", "Tchaikovsky, Swan Lake; the pitch wheel brings in the last note", "Chaikovski, El lago de los cisnes; la rueda trae la última nota")),
-        (tr("Écho", "Echo", "Eco"),
+        (cpc("Écho"),
          tr("la note, puis deux répétitions de plus en plus douces", "the note, then two softer and softer repeats", "la nota, y dos repeticiones cada vez más suaves"),
          tr("mélodies aérées", "airy melodies", "melodías espaciadas"), tr("Satie, Gymnopédie n° 1", "Satie, Gymnopédie No. 1", "Satie, Gymnopédie n.º 1")),
-        (tr("Basse", "Bass", "Bajo"),
+        (cpc("Basse"),
          tr("carré, et dents de scie une octave dessous", "square, with a sawtooth one octave below", "cuadrada, y diente de sierra una octava más abajo"),
          tr("lignes de basse", "bass lines", "líneas de bajo"), ici("une ligne funk, écrite", "a funk line", "una línea funk, escrita")),
-        (tr("Orgue", "Organ", "Órgano"),
+        (cpc("Orgue"),
          tr("la note, son octave et la quinte du dessus", "the note, its octave and the fifth above", "la nota, su octava y la quinta de encima"),
          tr("accords tenus, hymnes", "held notes, hymns", "notas largas, himnos"), "Amazing Grace"),
-        (tr("Cordes", "Strings", "Cuerdas"),
+        (cpc("Cordes"),
          tr("trois voies désaccordées, volume qui monte puis redescend en douceur", "three detuned voices, volume that rises then falls gently", "tres voces desafinadas, volumen que sube y baja con suavidad"),
          tr("nappes", "pads", "fondos"), tr("Dvořák, Symphonie du Nouveau Monde", "Dvořák, New World Symphony", "Dvořák, Sinfonía del Nuevo Mundo")),
-        (tr("Cloche", "Bell", "Campana"),
+        (cpc("Cloche"),
          tr("trois partiels qui s’éteignent, les aigus d’abord", "three partials that fade, the high ones first", "tres parciales que se apagan, primero los agudos"),
          tr("carillons", "chimes", "carillones"), tr("le carillon de Westminster", "the Westminster chimes", "el carillón de Westminster")),
-        (tr("Quinte", "Fifth", "Quinta"),
+        (cpc("Quinte"),
          tr("note, quinte et octave", "note, fifth and octave", "nota, quinta y octava"),
          tr("riffs puissants", "power riffs", "riffs potentes"), tr("Beethoven, Cinquième symphonie", "Beethoven, Fifth Symphony", "Beethoven, Quinta sinfonía")),
-        (tr("Majeur", "Major", "Mayor"),
+        (cpc("Majeur"),
          tr("un accord majeur par touche", "one major chord per key", "un acorde mayor por tecla"),
          tr("accompagnements", "backing", "acompañamientos"), ici("une suite d’accords, écrite", "a chord progression", "una serie de acordes, escrita")),
-        (tr("Mineur", "Minor", "Menor"),
+        (cpc("Mineur"),
          tr("un accord mineur par touche", "one minor chord per key", "un acorde menor por tecla"),
          tr("accompagnements", "backing", "acompañamientos"), tr("Chopin, Marche funèbre", "Chopin, Funeral March", "Chopin, Marcha fúnebre")),
-        (tr("Arpège", "Arpeggio", "Arpegio"),
+        (cpc("Arpège"),
          tr("un accord majeur égrené, 46 notes par seconde", "a major chord broken into 46 notes per second", "un acorde mayor desgranado, 46 notas por segundo"),
          tr("le son chiptune par excellence", "the chiptune sound", "el sonido chiptune por excelencia"),
          ici("une suite d’accords, écrite", "a chord progression", "una serie de acordes, escrita")),
-        (tr("Arp. min.", "Minor arp.", "Arp. menor"),
+        (cpc("Arp. min."),
          tr("le même en mineur", "the same in minor", "el mismo en menor"),
          tr("ambiances sombres", "dark moods", "ambientes oscuros"),
          ici("une suite d’accords, écrite", "a chord progression", "una serie de acordes, escrita")),
-        (tr("Arp. oct.", "Octave arp.", "Arp. octava"),
+        (cpc("Arp. oct."),
          tr("la note saute sans cesse d’une octave", "the note keeps jumping one octave", "la nota salta sin parar una octava"),
          tr("basses dansantes", "dance basses", "bajos bailables"), ici("une basse de danse, écrite", "a dance bass", "un bajo de baile, escrito")),
-        (tr("Laser", "Laser", "Láser"),
+        (cpc("Laser"),
          tr("part deux octaves au-dessus et glisse vers le grave", "starts two octaves up and slides down", "empieza dos octavas más arriba y baja"),
          tr("tirs", "shots", "disparos"), tr("une bataille spatiale", "a space battle", "una batalla espacial")),
-        (tr("Pièce", "Coin", "Moneda"),
+        (cpc("Pièce"),
          tr("deux notes, la deuxième une quarte au-dessus", "two notes, the second one a fourth up", "dos notas, la segunda una cuarta más arriba"),
          tr("bonus", "bonuses", "premios"), tr("une poignée de pièces", "a handful of coins", "un puñado de monedas")),
-        (tr("Sirène", "Siren", "Sirena"),
+        (cpc("Sirène"),
          tr("monte et descend sans fin", "goes up and down forever", "sube y baja sin fin"),
          tr("alarmes", "alarms", "alarmas"), tr("deux notes tenues", "two held notes", "dos notas mantenidas")),
-        (tr("Batterie", "Drum kit", "Batería"),
+        (cpc("Batterie"),
          tr("une percussion par touche, la même à chaque octave", "one drum per key, the same in every octave", "una percusión por tecla, la misma en cada octava"),
          tr("rythmes", "beats", "ritmos"), ici("un rythme, écrit", "a beat", "un ritmo, escrito")),
     ]
@@ -280,7 +294,7 @@ def accueil(p):
 <p>%s</p>
 <div class="actions">
 <a class="btn" href="%s">%s<small>%s</small></a>
-<a class="btn ghost" href="%smiditest.dsk">%s<small>miditest.dsk · %s</small></a>
+<a class="btn ghost" href="%s">%s<small>%s · %s</small></a>
 </div>
 <p class="ready" aria-label='%s'>Ready<br>RUN"MIDITEST<br><span class="cursor" aria-hidden="true"></span></p>
 </div>
@@ -295,22 +309,23 @@ def accueil(p):
           "A MIDI module, an Arduino Pro Micro and a few wires on the printer port. The CPC plays your notes on its sound chip, with 24 chiptune sounds and pitch bend.",
           "Un módulo MIDI, un Arduino Pro Micro y unos cables en el puerto de impresora. El CPC toca tus notas en su chip de sonido, con 24 sonidos chiptune y rueda de tono."),
        tuto, tr("Le construire", "Build it", "Constrúyelo"), tr("tutoriel pas à pas", "step-by-step tutorial", "tutorial paso a paso"),
-       DL, tr("Télécharger", "Download", "Descargar"), VERSION,
+       DL + disque(L), tr("Télécharger", "Download", "Descargar"), disque(L), VERSION,
        E(tr('Tape RUN"MIDITEST puis RETURN', 'Type RUN"MIDITEST then RETURN', 'Escribe RUN"MIDITEST y pulsa RETURN')).replace("&quot;", '"'), p,
        E(tr("L’image de lancement de CPC-MIDI : un soleil en forme de prise MIDI se lève sur un clavier de piano",
             "The CPC-MIDI launch picture: a sun shaped like a MIDI socket rises over a piano keyboard",
             "La imagen de inicio de CPC-MIDI: un sol con forma de conector MIDI sale sobre un teclado de piano")))
 
     # la vidéo et les sons
+    video = p + "assets/video/cpc-midi-%s.mp4" % L
     c += section("video", tr("Le CPC joue Grieg", "The CPC plays Grieg", "El CPC toca a Grieg"),
         "<p>%s</p>\n" % tr("« Dans l’antre du roi de la montagne », une note à la fois et un son par phrase, avec des percussions dans les blancs.",
                            "“In the Hall of the Mountain King”, one note at a time and one sound per phrase, with drums in the gaps.",
                            "«En la gruta del rey de la montaña», una nota a la vez y un sonido por frase, con percusión en los huecos.") +
         '<figure class="crt-fig video"><div class="crt crt-video"><video controls preload="none" playsinline width="1344" height="864" '
-        'poster="%sassets/img/jouer.png" aria-label="%s"><source src="%sassets/video/cpc-midi.mp4" type="video/mp4">%s</video></div>'
+        'poster="%sassets/img/%s/jouer.png" aria-label="%s"><source src="%s" type="video/mp4">%s</video></div>'
         "<figcaption>%s</figcaption></figure>\n" % (
-            p, E(tr("Vidéo : MIDITEST joue Grieg", "Video: MIDITEST plays Grieg", "Vídeo: MIDITEST toca a Grieg")), p,
-            lien(p + "assets/video/cpc-midi.mp4", tr("Télécharger la vidéo (MP4)", "Download the video (MP4)", "Descargar el vídeo (MP4)")),
+            p, L, E(tr("Vidéo : MIDITEST joue Grieg", "Video: MIDITEST plays Grieg", "Vídeo: MIDITEST toca a Grieg")), video,
+            lien(video, tr("Télécharger la vidéo (MP4)", "Download the video (MP4)", "Descargar el vídeo (MP4)")),
             tr("Filmé dans un CPC simulé qui fait tourner le vrai programme : l’image vient de sa mémoire vidéo, le son des valeurs envoyées à la puce.",
                "Filmed in a simulated CPC running the real program: the picture comes from its video memory, the sound from the values sent to the chip.",
                "Grabado en un CPC simulado que ejecuta el programa real: la imagen viene de su memoria de vídeo, el sonido de los valores enviados al chip.")))
@@ -384,9 +399,9 @@ def accueil(p):
 
     # les écrans
     c += section("screens", tr("Les écrans de MIDITEST", "MIDITEST’s screens", "Las pantallas de MIDITEST"),
-        "<p>%s</p>\n" % tr("Quatre tests, du signal brut jusqu’au jeu.",
-                           "Four tests, from the raw signal to playing. The program’s screens are in French.",
-                           "Cuatro pruebas, de la señal en bruto hasta tocar. Las pantallas del programa están en francés.") +
+        "<p>%s</p>\n" % tr("Quatre tests, du signal brut jusqu’au jeu. Le programme existe aussi en anglais et en espagnol.",
+                           "Four tests, from the raw signal to playing. The program also comes in French and Spanish.",
+                           "Cuatro pruebas, de la señal en bruto hasta tocar. El programa existe también en inglés y en francés.") +
         '<div class="gallery">\n' +
         ecran(p, "menu", tr("Le menu de MIDITEST v1.2 : l’image du projet, puis les quatre tests", "The MIDITEST v1.2 menu: the project’s picture, then the four tests",
                             "El menú de MIDITEST v1.2: la imagen del proyecto y las cuatro pruebas"),
@@ -394,42 +409,45 @@ def accueil(p):
               tr("<kbd>1</kbd> à <kbd>4</kbd> lancent un test, <kbd>E</kbd> change d’entrée : BUSY ou cassette.",
                  "<kbd>1</kbd> to <kbd>4</kbd> start a test, <kbd>E</kbd> changes the input: BUSY or cassette.",
                  "<kbd>1</kbd> a <kbd>4</kbd> inician una prueba, <kbd>E</kbd> cambia la entrada: BUSY o casete.")) +
-        ecran(p, "jouer", tr("Le test JOUER : la liste des 24 sons, la dernière note, la molette, un clavier de piano et ses touches tenues",
-                             "The JOUER test: the list of 24 sounds, the last note, the pitch wheel, a piano keyboard and the held keys",
-                             "La prueba JOUER: la lista de los 24 sonidos, la última nota, la rueda de tono, un teclado de piano y las teclas pulsadas"),
-              tr("4 · JOUER", "4 · JOUER (play)", "4 · JOUER (tocar)"),
+        ecran(p, "jouer", tr("Le test %s : la liste des 24 sons, la dernière note, la molette, un clavier de piano et ses touches tenues",
+                             "The %s test: the list of 24 sounds, the last note, the pitch wheel, a piano keyboard and the held keys",
+                             "La prueba %s: la lista de los 24 sonidos, la última nota, la rueda de tono, un teclado de piano y las teclas pulsadas") % cpc("JOUER"),
+              "4 · " + cpc("JOUER"),
               tr("24 sons, la molette de hauteur, et les touches que tu tiens.", "24 sounds, the pitch wheel, and the keys you hold.",
                  "24 sonidos, la rueda de tono y las teclas que mantienes.")) +
-        ecran(p, "sonde", tr("Le test SONDE : 84 fronts sur BUSY, aucun sur la cassette", "The SONDE test: 84 edges on BUSY, none on the cassette input",
-                             "La prueba SONDE: 84 flancos en BUSY, ninguno en el casete"),
-              tr("1 · SONDE", "1 · SONDE (probe)", "1 · SONDE (sonda)"),
+        ecran(p, "sonde", tr("Le test %s : 84 fronts sur BUSY, aucun sur la cassette", "The %s test: 84 edges on BUSY, none on the cassette input",
+                             "La prueba %s: 84 flancos en BUSY, ninguno en el casete") % cpc("SONDE"),
+              "1 · " + cpc("SONDE"),
               tr("Le signal arrive-t-il ? Les changements 0 / 1 sont comptés sur les deux entrées.",
                  "Is there a signal? The 0 / 1 changes are counted on both inputs.",
                  "¿Llega la señal? Se cuentan los cambios 0 / 1 en las dos entradas.")) +
-        ecran(p, "capture", tr("Le test CAPTURE : 12 octets décodés sur BUSY, impulsions de 32 microsecondes, verdict OK",
-                               "The CAPTURE test: 12 bytes decoded on BUSY, 32-microsecond pulses, verdict OK",
-                               "La prueba CAPTURE: 12 bytes decodificados en BUSY, impulsos de 32 microsegundos, veredicto OK"),
-              tr("2 · CAPTURE", "2 · CAPTURE", "2 · CAPTURE (captura)"),
+        ecran(p, "capture", tr("Le test %s : 12 octets décodés sur BUSY, impulsions de 32 microsecondes, verdict OK",
+                               "The %s test: 12 bytes decoded on BUSY, 32-microsecond pulses, verdict OK",
+                               "La prueba %s: 12 bytes decodificados en BUSY, impulsos de 32 microsegundos, veredicto OK") % cpc("CAPTURE"),
+              "2 · " + cpc("CAPTURE"),
               tr("Est-il propre ? 205 ms enregistrées, décodées, avec un verdict.", "Is it clean? 205 ms recorded, decoded, with a verdict.",
                  "¿Está limpia? 205 ms grabados, decodificados y con veredicto.")) +
         ecran(p, "trace", tr("Le tracé du signal : un accord de huit notes sur la ligne BUSY", "The signal drawn: an eight-note chord on the BUSY line",
                              "El trazado de la señal: un acorde de ocho notas en la línea BUSY"),
-              tr("2 · CAPTURE, touche T", "2 · CAPTURE, T key", "2 · CAPTURE, tecla T"),
+              "2 · " + cpc("CAPTURE") + tr(", touche T", ", T key", ", tecla T"),
               tr("Le signal dessiné, bit par bit : ici un accord de huit notes.", "The signal, drawn bit by bit: here an eight-note chord.",
                  "La señal, dibujada bit a bit: aquí un acorde de ocho notas.")) +
-        ecran(p, "reception", tr("Le test RECEPTION : notes, modulation, molette et programme affichés en clair", "The RECEPTION test: notes, modulation, pitch wheel and program in plain text",
-                                 "La prueba RECEPTION: notas, modulación, rueda de tono y programa en texto claro"),
-              tr("3 · RECEPTION", "3 · RECEPTION", "3 · RECEPTION (recepción)"),
+        ecran(p, "reception", tr("Le test %s : notes, modulation, molette et programme affichés en clair", "The %s test: notes, modulation, pitch wheel and program in plain text",
+                                 "La prueba %s: notas, modulación, rueda de tono y programa en texto claro") % cpc("RECEPTION"),
+              "3 · " + cpc("RECEPTION"),
               tr("Que dit le clavier ? Chaque message MIDI en clair.", "What does the keyboard say? Every MIDI message in plain text.",
                  "¿Qué dice el teclado? Cada mensaje MIDI en texto claro.")) + "</div>\n")
 
     # télécharger
+    autres = tuple(lien(DL + disque(x), tr(*nom)) for x, nom in (
+        ("fr", ("français", "French", "francés")), ("en", ("anglais", "English", "inglés")), ("es", ("espagnol", "Spanish", "español"))) if x != L)
     c += section("download", tr("Télécharger", "Download", "Descargar"),
         table((tr("Fichier", "File", "Archivo"), tr("À quoi il sert", "What it is for", "Para qué sirve")),
-              [("<strong>%s</strong>" % lien(DL + "miditest.dsk", "miditest.dsk"),
-                tr("La disquette du CPC : MIDITEST %s et son image de lancement. Pour un lecteur Gotek, une vraie disquette ou un émulateur." % VERSION,
-                   "The CPC disk: MIDITEST %s and its launch picture. For a Gotek drive, a real disk or an emulator." % VERSION,
-                   "El disco del CPC: MIDITEST %s y su imagen de inicio. Para un Gotek, un disco real o un emulador." % VERSION)),
+              [("<strong>%s</strong>" % lien(DL + disque(L), disque(L)),
+                tr("La disquette du CPC, en français : MIDITEST %s et son image de lancement. Pour un lecteur Gotek, une vraie disquette ou un émulateur. Elle existe aussi en %s et en %s.",
+                   "The CPC disk, in English: MIDITEST %s and its launch picture. For a Gotek drive, a real disk or an emulator. It also comes in %s and %s.",
+                   "El disco del CPC, en español: MIDITEST %s y su imagen de inicio. Para un Gotek, un disco real o un emulador. También existe en %s y en %s.")
+                % ((VERSION,) + autres)),
                ("<strong>%s</strong>" % lien(DL + FIRMWARE + ".zip", FIRMWARE + ".zip"),
                 tr("Le programme du Pro Micro, à ouvrir dans l’IDE Arduino.", "The Pro Micro program, to open in the Arduino IDE.",
                    "El programa del Pro Micro, para abrirlo en el IDE de Arduino.")),
@@ -495,15 +513,16 @@ def accueil(p):
             "<strong>Este montaje no funciona.</strong> Se conserva entre las pruebas: no lo construyas para tocar.") +
         schema_cassette() +
         "<p>%s</p>\n" % tr(
-            "La prise TAPE du CPC est faite pour le son d’un magnétophone. Sur le vrai CPC, les notes y passent mal, alors que le même signal passe bien par BUSY. MIDITEST sait encore l’écouter : <kbd>E</kbd> au menu choisit cette entrée, et les tests SONDE et CAPTURE montrent toujours les deux côte à côte.",
-            "The CPC’s TAPE socket was made for the sound of a tape recorder. On the real CPC the notes do not get through it properly, while the same signal gets through BUSY. MIDITEST can still listen to it: <kbd>E</kbd> in the menu selects this input, and the SONDE and CAPTURE tests always show both side by side.",
-            "La toma TAPE del CPC está hecha para el sonido de un magnetófono. En el CPC real las notas no pasan bien por ella, mientras que la misma señal sí pasa por BUSY. MIDITEST todavía puede escucharla: <kbd>E</kbd> en el menú elige esta entrada, y las pruebas SONDE y CAPTURE muestran siempre las dos juntas."))
+            "La prise TAPE du CPC est faite pour le son d’un magnétophone. Sur le vrai CPC, les notes y passent mal, alors que le même signal passe bien par BUSY. MIDITEST sait encore l’écouter : <kbd>E</kbd> au menu choisit cette entrée, et les tests %s et %s montrent toujours les deux côte à côte.",
+            "The CPC’s TAPE socket was made for the sound of a tape recorder. On the real CPC the notes do not get through it properly, while the same signal gets through BUSY. MIDITEST can still listen to it: <kbd>E</kbd> in the menu selects this input, and the %s and %s tests always show both side by side.",
+            "La toma TAPE del CPC está hecha para el sonido de un magnetófono. En el CPC real las notas no pasan bien por ella, mientras que la misma señal sí pasa por BUSY. MIDITEST todavía puede escucharla: <kbd>E</kbd> en el menú elige esta entrada, y las pruebas %s y %s muestran siempre las dos juntas.")
+        % (cpc("SONDE"), cpc("CAPTURE")))
 
     # développeurs, suite, remerciements
     c += section("dev", tr("Pour les développeurs", "For developers", "Para desarrolladores"),
-        "<p>%s</p>\n" % tr("Le programme du CPC est écrit en assembleur Z80 (%s), celui du Pro Micro pour l’IDE Arduino. Les 77 tests tournent sur PC, dans un CPC simulé relié au vrai programme du Pro Micro.",
-                           "The CPC program is written in Z80 assembly (%s), the Pro Micro’s for the Arduino IDE. The 77 tests run on a PC, in a simulated CPC wired to the real Pro Micro program.",
-                           "El programa del CPC está escrito en ensamblador Z80 (%s), el del Pro Micro para el IDE de Arduino. Las 77 pruebas se ejecutan en un PC, en un CPC simulado conectado al programa real del Pro Micro.")
+        "<p>%s</p>\n" % tr("Le programme du CPC est écrit en assembleur Z80 (%s), celui du Pro Micro pour l’IDE Arduino. Les 89 tests tournent sur PC, dans un CPC simulé relié au vrai programme du Pro Micro.",
+                           "The CPC program is written in Z80 assembly (%s), the Pro Micro’s for the Arduino IDE. The 89 tests run on a PC, in a simulated CPC wired to the real Pro Micro program.",
+                           "El programa del CPC está escrito en ensamblador Z80 (%s), el del Pro Micro para el IDE de Arduino. Las 89 pruebas se ejecutan en un PC, en un CPC simulado conectado al programa real del Pro Micro.")
         % lien("https://github.com/EdouardBERGE/rasm", "rasm") + commandes() +
         "<h3>%s</h3>\n<p>%s</p>\n" % (
             tr("La suite", "What’s next", "Lo que viene"),
@@ -530,12 +549,14 @@ RASM=%s ./build.sh        # %s
 pip install z80
 python tools/test_miditest.py       # %s
 python tools/test_promicro.py       # %s
-python tools/test_loader.py         # %s</pre>
+python tools/test_loader.py         # %s
+python tools/test_lang.py           # %s</pre>
 """ % (GH, tr("/chemin/rasm", "/path/to/rasm", "/ruta/rasm"),
-       tr("la disquette (build.bat sous Windows)", "the disk (build.bat on Windows)", "el disco (build.bat en Windows)"),
+       tr("les trois disquettes (build.bat sous Windows)", "the three disks (build.bat on Windows)", "los tres discos (build.bat en Windows)"),
        tr("MIDITEST sur un CPC simulé", "MIDITEST on a simulated CPC", "MIDITEST en un CPC simulado"),
        tr("le firmware, puis toute la chaîne", "the firmware, then the whole chain", "el firmware y toda la cadena"),
-       tr("l'écran de lancement", "the launch screen", "la pantalla de inicio"))
+       tr("l'écran de lancement", "the launch screen", "la pantalla de inicio"),
+       tr("chaque écran, dans les trois langues", "every screen, in the three languages", "cada pantalla, en los tres idiomas"))
 
 
 # --- le tutoriel ------------------------------------------------------------------------------
@@ -691,7 +712,7 @@ def tutoriel(p):
     # 3. la disquette
     c += section("disk", tr("Étape 3 : préparer la disquette", "Step 3: prepare the disk", "Paso 3: preparar el disco"),
         "<p>%s</p>\n" % tr("Télécharge %s. Elle contient MIDITEST %s et son image de lancement.", "Download %s. It holds MIDITEST %s and its launch picture.",
-                          "Descarga %s. Contiene MIDITEST %s y su imagen de inicio.") % (lien(DL + "miditest.dsk", "<strong>miditest.dsk</strong>"), VERSION) +
+                          "Descarga %s. Contiene MIDITEST %s y su imagen de inicio.") % (lien(DL + disque(L), "<strong>%s</strong>" % disque(L)), VERSION) +
         liste(tr("<strong>Lecteur Gotek :</strong> mets l’image sur la clé USB. %s prépare la clé pour toi, onglet Gotek USB.",
                  "<strong>Gotek drive:</strong> put the image on the USB stick. %s prepares the stick for you, in its Gotek USB tab.",
                  "<strong>Gotek:</strong> pon la imagen en la memoria USB. %s la prepara por ti, en la pestaña Gotek USB.")
@@ -717,7 +738,7 @@ def tutoriel(p):
                tr('Allume le CPC, mets la disquette et tape <code>RUN"MIDITEST</code>. L’image reste affichée 4 secondes ; une touche fait passer au menu.',
                   'Switch the CPC on, insert the disk and type <code>RUN"MIDITEST</code>. The picture stays for 4 seconds; any key skips to the menu.',
                   'Enciende el CPC, pon el disco y escribe <code>RUN"MIDITEST</code>. La imagen permanece 4 segundos; una tecla pasa al menú.'),
-               tr("Au menu, choisis <kbd>4</kbd> JOUER.", "In the menu, choose <kbd>4</kbd> JOUER (play).", "En el menú, elige <kbd>4</kbd> JOUER (tocar).")) +
+               tr("Au menu, choisis <kbd>4</kbd> %s.", "In the menu, choose <kbd>4</kbd> %s.", "En el menú, elige <kbd>4</kbd> %s.") % cpc("JOUER")) +
         '<p class="vu">%s</p>\n<div class="callout"><p>%s</p></div>\n</div>\n</div>\n' % (
             tr("<strong>Tu dois entendre</strong> do mi sol toutes les 4 secondes. Le voyant TX du Pro Micro clignote à chaque note.",
                "<strong>You should hear</strong> C, E, G every 4 seconds. The Pro Micro’s TX light blinks on each note.",
@@ -727,21 +748,17 @@ def tutoriel(p):
                "<strong>Siempre en este orden:</strong> primero el Pro Micro, luego la prueba. MIDITEST mide el nivel de reposo de la línea al iniciar cada prueba.")))
 
     # 5. jouer
-    noms_fr = ["Carré", "Octave", "Chorus", "Buzzer", "Triangle", "Sync", "Pincé", "Bruit", "Vibrato", "Écho", "Basse", "Orgue", "Cordes", "Cloche",
-               "Quinte", "Majeur", "Mineur", "Arpège", "Arp. min.", "Arp. oct.", "Laser", "Pièce", "Sirène", "Batterie"]
-    lignes = []
-    for i, (nom, quoi, pour, _) in enumerate(sons()):
-        cote = "" if nom == noms_fr[i] else ' <span class="fr" lang="fr">%s</span>' % noms_fr[i]
-        lignes.append((str(i + 1), "<strong>%s</strong>%s" % (nom, cote), quoi, pour))
+    lignes = [(str(i), "<strong>%s</strong>" % nom, quoi, pour) for i, (nom, quoi, pour, _) in enumerate(sons(), 1)]
     c += section("play", tr("Étape 5 : brancher le clavier et jouer", "Step 5: plug in the keyboard and play", "Paso 5: conectar el teclado y tocar"),
         '<div class="split wide-left">\n' +
-        ecran(p, "jouer", tr("Le test JOUER : la liste des 24 sons, Vibrato choisi, dernière note C 5, molette poussée, touches tenues en cyan sur un clavier de piano, 0 erreur",
-                             "The JOUER test: the list of 24 sounds, Vibrato selected, last note C 5, pitch wheel pushed, held keys in cyan on a piano keyboard, 0 errors",
-                             "La prueba JOUER: la lista de los 24 sonidos, Vibrato elegido, última nota C 5, rueda empujada, teclas pulsadas en cian en un teclado de piano, 0 errores"),
-              tr("Le test JOUER", "The JOUER test", "La prueba JOUER"),
-              tr("Quatre touches tenues, la dernière sonne, avec le son Vibrato et la molette poussée. « Erreurs » doit rester à 0.",
-                 "Four held keys, the last one sounds, with the Vibrato sound and the pitch wheel pushed. “Erreurs” (errors) must stay at 0.",
-                 "Cuatro teclas pulsadas, suena la última, con el sonido Vibrato y la rueda empujada. «Erreurs» (errores) debe quedarse en 0.")) +
+        ecran(p, "jouer", tr("Le test %s : la liste des 24 sons, Vibrato choisi, dernière note C 5, molette poussée, touches tenues en cyan sur un clavier de piano, 0 erreur",
+                             "The %s test: the list of 24 sounds, Vibrato selected, last note C 5, pitch wheel pushed, held keys in cyan on a piano keyboard, 0 errors",
+                             "La prueba %s: la lista de los 24 sonidos, Vibrato elegido, última nota C 5, rueda empujada, teclas pulsadas en cian en un teclado de piano, 0 errores")
+              % cpc("JOUER"),
+              tr("Le test %s", "The %s test", "La prueba %s") % cpc("JOUER"),
+              tr("Quatre touches tenues, la dernière sonne, avec le son Vibrato et la molette poussée. « %s » doit rester à 0.",
+                 "Four held keys, the last one sounds, with the Vibrato sound and the pitch wheel pushed. “%s” must stay at 0.",
+                 "Cuatro teclas pulsadas, suena la última, con el sonido Vibrato y la rueda empujada. «%s» debe quedarse en 0.") % cpc("Erreurs")) +
         "<div>\n" +
         etapes(tr("Relie la sortie <strong>MIDI OUT</strong> du clavier à l’entrée <strong>MIDI IN</strong> du module.", "Connect the keyboard’s <strong>MIDI OUT</strong> to the module’s <strong>MIDI IN</strong>.",
                   "Conecta la salida <strong>MIDI OUT</strong> del teclado a la entrada <strong>MIDI IN</strong> del módulo."),
@@ -765,7 +782,7 @@ def tutoriel(p):
         "</div>\n</div>\n" +
         '<h3 id="sounds">%s</h3>\n<p>%s</p>\n' % (
             tr("Les 24 sons", "The 24 sounds", "Los 24 sonidos"),
-            tr("Ils sont tous à écouter sur %s.", "You can hear them all on %s. The French name is the one shown on the CPC.", "Se pueden escuchar todos en %s. El nombre en francés es el que muestra el CPC.")
+            tr("Ils sont tous à écouter sur %s.", "You can hear them all on %s.", "Se pueden escuchar todos en %s.")
             % lien(accueil_ + "#sounds", tr("la page d’accueil", "the home page", "la página de inicio"))) +
         table((tr("N°", "No.", "N.º"), tr("Son", "Sound", "Sonido"), tr("Ce que fait la puce", "What the chip does", "Lo que hace el chip"), tr("Idéal pour", "Good for", "Ideal para")),
               lignes, "sons") +
@@ -780,28 +797,29 @@ def tutoriel(p):
     # les autres tests
     c += section("tests", tr("Les autres tests, pour comprendre le signal", "The other tests, to understand the signal", "Las otras pruebas, para entender la señal"),
         '<div class="split wide-left">\n' +
-        ecran(p, "sonde", tr("Le test SONDE : 84 fronts sur BUSY, aucun sur la cassette", "The SONDE test: 84 edges on BUSY, none on the cassette input",
-                             "La prueba SONDE: 84 flancos en BUSY, ninguno en el casete")) +
+        ecran(p, "sonde", tr("Le test %s : 84 fronts sur BUSY, aucun sur la cassette", "The %s test: 84 edges on BUSY, none on the cassette input",
+                             "La prueba %s: 84 flancos en BUSY, ninguno en el casete") % cpc("SONDE")) +
         "<div><h3>%s</h3>\n<p>%s</p></div>\n" % (
-            tr("1. SONDE : le signal arrive-t-il ?", "1. SONDE (probe): is there a signal?", "1. SONDE (sonda): ¿llega la señal?"),
+            tr("1. %s : le signal arrive-t-il ?", "1. %s: is there a signal?", "1. %s: ¿llega la señal?") % cpc("SONDE"),
             tr("MIDITEST compte les fronts, c’est-à-dire les changements 0 / 1, sur les deux entrées. Ceux de BUSY doivent augmenter quand tu joues, et rester à 0 sinon.",
                "MIDITEST counts the edges, that is, the 0 / 1 changes, on both inputs. Those of BUSY must go up when you play, and stay at 0 otherwise.",
                "MIDITEST cuenta los flancos, es decir, los cambios 0 / 1, en las dos entradas. Los de BUSY deben subir al tocar y quedarse en 0 si no.")) +
-        ecran(p, "capture", tr("Le test CAPTURE : 12 octets décodés sur BUSY, impulsions de 32 microsecondes, verdict OK",
-                               "The CAPTURE test: 12 bytes decoded on BUSY, 32-microsecond pulses, verdict OK",
-                               "La prueba CAPTURE: 12 bytes decodificados en BUSY, impulsos de 32 microsegundos, veredicto OK")) +
+        ecran(p, "capture", tr("Le test %s : 12 octets décodés sur BUSY, impulsions de 32 microsecondes, verdict OK",
+                               "The %s test: 12 bytes decoded on BUSY, 32-microsecond pulses, verdict OK",
+                               "La prueba %s: 12 bytes decodificados en BUSY, impulsos de 32 microsegundos, veredicto OK") % cpc("CAPTURE")) +
         '<div><h3>%s</h3>\n<p>%s</p>\n<p class="note">%s</p></div>\n' % (
-            tr("2. CAPTURE : est-il propre ?", "2. CAPTURE: is it clean?", "2. CAPTURE (captura): ¿está limpia?"),
-            tr("205 ms enregistrées, puis un verdict : OK, RIEN, BRUIT ou DEFORME. Avec un bon montage, les impulsions les plus courtes font 32 µs. <kbd>T</kbd> dessine le signal.",
-               "205 ms recorded, then a verdict: OK, RIEN (nothing), BRUIT (noise) or DEFORME (distorted). With a good setup the shortest pulses last 32 µs. <kbd>T</kbd> draws the signal.",
-               "205 ms grabados y un veredicto: OK, RIEN (nada), BRUIT (ruido) o DEFORME (deformada). Con un buen montaje, los impulsos más cortos duran 32 µs. <kbd>T</kbd> dibuja la señal."),
+            tr("2. %s : est-il propre ?", "2. %s: is it clean?", "2. %s: ¿está limpia?") % cpc("CAPTURE"),
+            tr("205 ms enregistrées, puis un verdict : OK, %s, %s ou %s. Avec un bon montage, les impulsions les plus courtes font 32 µs. <kbd>T</kbd> dessine le signal.",
+               "205 ms recorded, then a verdict: OK, %s, %s or %s. With a good setup the shortest pulses last 32 µs. <kbd>T</kbd> draws the signal.",
+               "205 ms grabados y un veredicto: OK, %s, %s o %s. Con un buen montaje, los impulsos más cortos duran 32 µs. <kbd>T</kbd> dibuja la señal.")
+            % (cpc("RIEN"), cpc("BRUIT"), cpc("DEFORME")),
             tr("Les 80 isolés sont les octets de réveil du Pro Micro. Le tout premier est parfois lu de travers (C0) : la capture démarre au milieu de son premier bit.",
                "The lone 80s are the Pro Micro’s wake-up bytes. The very first one is sometimes misread (C0): the capture starts in the middle of its first bit.",
                "Los 80 sueltos son los bytes de aviso del Pro Micro. El primero a veces se lee mal (C0): la captura empieza a mitad de su primer bit.")) +
-        ecran(p, "reception", tr("Le test RECEPTION : notes, modulation, molette et programme affichés en clair", "The RECEPTION test: notes, modulation, pitch wheel and program in plain text",
-                                 "La prueba RECEPTION: notas, modulación, rueda de tono y programa en texto claro")) +
+        ecran(p, "reception", tr("Le test %s : notes, modulation, molette et programme affichés en clair", "The %s test: notes, modulation, pitch wheel and program in plain text",
+                                 "La prueba %s: notas, modulación, rueda de tono y programa en texto claro") % cpc("RECEPTION")) +
         "<div><h3>%s</h3>\n<p>%s</p></div>\n</div>\n" % (
-            tr("3. RECEPTION : que dit le clavier ?", "3. RECEPTION: what does the keyboard say?", "3. RECEPTION (recepción): ¿qué dice el teclado?"),
+            tr("3. %s : que dit le clavier ?", "3. %s: what does the keyboard say?", "3. %s: ¿qué dice el teclado?") % cpc("RECEPTION"),
             tr("Chaque message en clair : notes, contrôleurs, molette, programmes. L’écran se met à jour après 1 s de silence, ou tout de suite avec <kbd>RETURN</kbd>.",
                "Every message in plain text: notes, controllers, pitch wheel, programs. The screen updates after 1 s of silence, or at once with <kbd>RETURN</kbd>.",
                "Cada mensaje en texto claro: notas, controladores, rueda de tono, programas. La pantalla se actualiza tras 1 s de silencio, o al momento con <kbd>RETURN</kbd>.")))
@@ -811,9 +829,9 @@ def tutoriel(p):
         table((tr("Ce qui se passe", "What happens", "Lo que ocurre"), tr("Où regarder", "Where to look", "Dónde mirar")), [
             ("<strong>%s</strong>" % a, b) for a, b in (
                 (tr("Pas de do mi sol, le voyant TX clignote", "No C, E, G, and the TX light blinks", "No suena do, mi, sol, y el piloto TX parpadea"),
-                 tr("La masse ou la broche 11. Le test 1 (SONDE) doit compter des fronts sur BUSY toutes les 4 secondes.",
-                    "Ground or pin 11. Test 1 (SONDE) should count edges on BUSY every 4 seconds.",
-                    "La masa o el pin 11. La prueba 1 (SONDE) debe contar flancos en BUSY cada 4 segundos.")),
+                 tr("La masse ou la broche 11. Le test 1 (%s) doit compter des fronts sur BUSY toutes les 4 secondes.",
+                    "Ground or pin 11. Test 1 (%s) should count edges on BUSY every 4 seconds.",
+                    "La masa o el pin 11. La prueba 1 (%s) debe contar flancos en BUSY cada 4 segundos.") % cpc("SONDE")),
                 (tr("Pas de do mi sol, le voyant TX reste éteint", "No C, E, G, and the TX light stays off", "No suena do, mi, sol, y el piloto TX sigue apagado"),
                  tr("Programme non téléversé, ou Pro Micro non alimenté.", "Program not uploaded, or Pro Micro not powered.", "Programa sin subir, o Pro Micro sin alimentar.")),
                 (tr("Do mi sol continue quand tu joues", "C, E, G goes on while you play", "Do, mi, sol sigue sonando mientras tocas"),
@@ -821,21 +839,21 @@ def tutoriel(p):
                     "Nothing comes from the module: does RX go to RXI, and not to TXO? 5 V between the module’s VCC and GND? MIDI cable in the keyboard’s OUT socket?",
                     "No llega nada del módulo: ¿RX va a RXI, y no a TXO? ¿5 V entre VCC y GND del módulo? ¿Cable MIDI en la salida OUT del teclado?")),
                 (tr("Les voyants clignotent, le CPC reste muet ou joue faux", "The lights blink, the CPC stays silent or plays wrong notes", "Los pilotos parpadean, el CPC calla o desafina"),
-                 tr("Le Pro Micro n’était pas alimenté au lancement du test. Reviens au menu (<kbd>ESPACE</kbd>) et relance JOUER.",
-                    "The Pro Micro was not powered when the test started. Go back to the menu (<kbd>SPACE</kbd>) and start JOUER again.",
-                    "El Pro Micro no estaba alimentado al iniciar la prueba. Vuelve al menú (<kbd>ESPACIO</kbd>) y reinicia JOUER.")),
-                (tr("« Erreurs » monte", "“Erreurs” (errors) goes up", "«Erreurs» (errores) sube"),
+                 tr("Le Pro Micro n’était pas alimenté au lancement du test. Reviens au menu (<kbd>ESPACE</kbd>) et relance %s.",
+                    "The Pro Micro was not powered when the test started. Go back to the menu (<kbd>SPACE</kbd>) and start %s again.",
+                    "El Pro Micro no estaba alimentado al iniciar la prueba. Vuelve al menú (<kbd>ESPACIO</kbd>) y reinicia %s.") % cpc("JOUER")),
+                (tr("« %s » monte", "“%s” goes up", "«%s» sube") % cpc("Erreurs"),
                  tr("Masse absente ou mauvais contact sur la 11.", "Missing ground, or a bad contact on pin 11.", "Falta la masa o hay mal contacto en el 11.")),
-                (tr("« Sautes » monte", "“Sautes” (skipped) goes up", "«Sautes» (saltados) sube"),
+                (tr("« %s » monte", "“%s” goes up", "«%s» sube") % cpc("Sautes"),
                  tr("Normal : ce sont les octets de réveil du Pro Micro, pas des notes.", "Normal: these are the Pro Micro’s wake-up bytes, not notes.",
                     "Normal: son los bytes de aviso del Pro Micro, no notas.")),
                 (tr("Une note manque quand tu appuies sur RETURN", "A note is missing when you press RETURN", "Falta una nota al pulsar RETURN"),
                  tr("Normal : le CPC redessine ses compteurs d’un coup. Attends d’avoir fini de jouer.", "Normal: the CPC redraws its counters in one go. Wait until you have finished playing.",
                     "Normal: el CPC redibuja sus contadores de golpe. Espera a terminar de tocar.")),
                 (tr("Tout sonne un peu faux", "Everything sounds slightly out of tune", "Todo suena un poco desafinado"),
-                 tr("Le curseur « Molette » est-il au milieu ? Sinon, remets la molette du clavier au repos, ou relance JOUER.",
-                    "Is the “Molette” (wheel) cursor in the middle? If not, let the keyboard’s wheel go back to rest, or start JOUER again.",
-                    "¿El cursor «Molette» (rueda) está en el centro? Si no, suelta la rueda del teclado, o reinicia JOUER.")),
+                 tr("Le curseur « %s » est-il au milieu ? Sinon, remets la molette du clavier au repos, ou relance %s.",
+                    "Is the “%s” cursor in the middle? If not, let the keyboard’s wheel go back to rest, or start %s again.",
+                    "¿El cursor «%s» está en el centro? Si no, suelta la rueda del teclado, o reinicia %s.") % (cpc("Molette"), cpc("JOUER"))),
                 (tr("L’IDE ne voit pas la carte", "The IDE does not see the board", "El IDE no ve la placa"),
                  tr("Câble USB prévu seulement pour la charge ? Sinon, relie RST à GND deux fois de suite : la carte attend un programme pendant 8 secondes, parfois sur un autre port.",
                     "Charge-only USB cable? If not, connect RST to GND twice in a row: the board waits for a program for 8 seconds, sometimes on another port.",

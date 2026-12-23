@@ -379,7 +379,7 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <section id="disk" aria-labelledby="disk-h">
 <div class="wrap">
 <h2 id="disk-h">Step 3: prepare the disk</h2>
-<p>Download <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk"><strong>miditest.dsk</strong></a>. It holds MIDITEST v1.2 and its launch picture.</p>
+<p>Download <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest-en.dsk"><strong>miditest-en.dsk</strong></a>. It holds MIDITEST v1.2 and its launch picture.</p>
 <ul>
 <li><strong>Gotek drive:</strong> put the image on the USB stick. <a href="https://github.com/ChristopheCruz/CPC-DISK/releases/latest">CPC DISK</a> prepares the stick for you, in its Gotek USB tab.</li>
 <li><strong>3-inch disk:</strong> write the image with your usual tool.</li>
@@ -393,12 +393,12 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <h2 id="try-h">Step 4: listen, without the keyboard</h2>
 <p>As long as nothing comes from the keyboard, the Pro Micro plays <strong>C, E, G</strong> every 4 seconds. This lets you check half of the setup before plugging in the other half.</p>
 <div class="split wide-left">
-<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/menu.png" width="1344" height="864" alt="The MIDITEST v1.2 menu: the project’s picture, then the four tests" loading="lazy" decoding="async"></div><figcaption><strong>The MIDITEST menu</strong>The BUSY input is already selected.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/en/menu.png" width="1344" height="864" alt="The MIDITEST v1.2 menu: the project’s picture, then the four tests" loading="lazy" decoding="async"></div><figcaption><strong>The MIDITEST menu</strong>The BUSY input is already selected.</figcaption></figure>
 <div>
 <ol class="steps">
 <li>Power the Pro Micro with the USB charger.</li>
 <li>Switch the CPC on, insert the disk and type <code>RUN"MIDITEST</code>. The picture stays for 4 seconds; any key skips to the menu.</li>
-<li>In the menu, choose <kbd>4</kbd> JOUER (play).</li>
+<li>In the menu, choose <kbd>4</kbd> PLAY.</li>
 </ol>
 <p class="vu"><strong>You should hear</strong> C, E, G every 4 seconds. The Pro Micro’s TX light blinks on each note.</p>
 <div class="callout"><p><strong>Always in this order:</strong> the Pro Micro first, then the test. MIDITEST measures the idle level of the line when each test starts.</p></div>
@@ -411,7 +411,7 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <div class="wrap">
 <h2 id="play-h">Step 5: plug in the keyboard and play</h2>
 <div class="split wide-left">
-<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/jouer.png" width="1344" height="864" alt="The JOUER test: the list of 24 sounds, Vibrato selected, last note C 5, pitch wheel pushed, held keys in cyan on a piano keyboard, 0 errors" loading="lazy" decoding="async"></div><figcaption><strong>The JOUER test</strong>Four held keys, the last one sounds, with the Vibrato sound and the pitch wheel pushed. “Erreurs” (errors) must stay at 0.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/en/jouer.png" width="1344" height="864" alt="The PLAY test: the list of 24 sounds, Vibrato selected, last note C 5, pitch wheel pushed, held keys in cyan on a piano keyboard, 0 errors" loading="lazy" decoding="async"></div><figcaption><strong>The PLAY test</strong>Four held keys, the last one sounds, with the Vibrato sound and the pitch wheel pushed. “Errors” must stay at 0.</figcaption></figure>
 <div>
 <ol class="steps">
 <li>Connect the keyboard’s <strong>MIDI OUT</strong> to the module’s <strong>MIDI IN</strong>.</li>
@@ -428,34 +428,34 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 </div>
 </div>
 <h3 id="sounds">The 24 sounds</h3>
-<p>You can hear them all on <a href="index.html#sounds">the home page</a>. The French name is the one shown on the CPC.</p>
+<p>You can hear them all on <a href="index.html#sounds">the home page</a>.</p>
 <div class="table-wrap sons"><table>
 <thead><tr><th scope="col">No.</th><th scope="col">Sound</th><th scope="col">What the chip does</th><th scope="col">Good for</th></tr></thead>
 <tbody>
-<tr><td data-label="No." class="wrapok">1</td><td data-label="Sound" class="wrapok"><strong>Square</strong> <span class="fr" lang="fr">Carré</span></td><td data-label="What the chip does" class="wrapok">one voice, volume follows how hard you play</td><td data-label="Good for" class="wrapok">melodies</td></tr>
+<tr><td data-label="No." class="wrapok">1</td><td data-label="Sound" class="wrapok"><strong>Square</strong></td><td data-label="What the chip does" class="wrapok">one voice, volume follows how hard you play</td><td data-label="Good for" class="wrapok">melodies</td></tr>
 <tr><td data-label="No." class="wrapok">2</td><td data-label="Sound" class="wrapok"><strong>Octave</strong></td><td data-label="What the chip does" class="wrapok">two voices, the second one octave up</td><td data-label="Good for" class="wrapok">leads</td></tr>
 <tr><td data-label="No." class="wrapok">3</td><td data-label="Sound" class="wrapok"><strong>Chorus</strong></td><td data-label="What the chip does" class="wrapok">two slightly detuned voices</td><td data-label="Good for" class="wrapok">pads, wide sounds</td></tr>
 <tr><td data-label="No." class="wrapok">4</td><td data-label="Sound" class="wrapok"><strong>Buzzer</strong></td><td data-label="What the chip does" class="wrapok">sawtooth envelope at the pitch of the note</td><td data-label="Good for" class="wrapok">growling basses</td></tr>
 <tr><td data-label="No." class="wrapok">5</td><td data-label="Sound" class="wrapok"><strong>Triangle</strong></td><td data-label="What the chip does" class="wrapok">triangle envelope</td><td data-label="Good for" class="wrapok">soft basses</td></tr>
 <tr><td data-label="No." class="wrapok">6</td><td data-label="Sound" class="wrapok"><strong>Sync</strong></td><td data-label="What the chip does" class="wrapok">square and sawtooth at the same pitch</td><td data-label="Good for" class="wrapok">rich sounds</td></tr>
-<tr><td data-label="No." class="wrapok">7</td><td data-label="Sound" class="wrapok"><strong>Pluck</strong> <span class="fr" lang="fr">Pincé</span></td><td data-label="What the chip does" class="wrapok">square that fades in 0.8 s</td><td data-label="Good for" class="wrapok">harp, harpsichord</td></tr>
-<tr><td data-label="No." class="wrapok">8</td><td data-label="Sound" class="wrapok"><strong>Noise</strong> <span class="fr" lang="fr">Bruit</span></td><td data-label="What the chip does" class="wrapok">noise that fades in 0.2 s</td><td data-label="Good for" class="wrapok">percussion</td></tr>
+<tr><td data-label="No." class="wrapok">7</td><td data-label="Sound" class="wrapok"><strong>Pluck</strong></td><td data-label="What the chip does" class="wrapok">square that fades in 0.8 s</td><td data-label="Good for" class="wrapok">harp, harpsichord</td></tr>
+<tr><td data-label="No." class="wrapok">8</td><td data-label="Sound" class="wrapok"><strong>Noise</strong></td><td data-label="What the chip does" class="wrapok">noise that fades in 0.2 s</td><td data-label="Good for" class="wrapok">percussion</td></tr>
 <tr><td data-label="No." class="wrapok">9</td><td data-label="Sound" class="wrapok"><strong>Vibrato</strong></td><td data-label="What the chip does" class="wrapok">square that starts to quiver after 0.2 s</td><td data-label="Good for" class="wrapok">slow melodies</td></tr>
-<tr><td data-label="No." class="wrapok">10</td><td data-label="Sound" class="wrapok"><strong>Echo</strong> <span class="fr" lang="fr">Écho</span></td><td data-label="What the chip does" class="wrapok">the note, then two softer and softer repeats</td><td data-label="Good for" class="wrapok">airy melodies</td></tr>
-<tr><td data-label="No." class="wrapok">11</td><td data-label="Sound" class="wrapok"><strong>Bass</strong> <span class="fr" lang="fr">Basse</span></td><td data-label="What the chip does" class="wrapok">square, with a sawtooth one octave below</td><td data-label="Good for" class="wrapok">bass lines</td></tr>
-<tr><td data-label="No." class="wrapok">12</td><td data-label="Sound" class="wrapok"><strong>Organ</strong> <span class="fr" lang="fr">Orgue</span></td><td data-label="What the chip does" class="wrapok">the note, its octave and the fifth above</td><td data-label="Good for" class="wrapok">held notes, hymns</td></tr>
-<tr><td data-label="No." class="wrapok">13</td><td data-label="Sound" class="wrapok"><strong>Strings</strong> <span class="fr" lang="fr">Cordes</span></td><td data-label="What the chip does" class="wrapok">three detuned voices, volume that rises then falls gently</td><td data-label="Good for" class="wrapok">pads</td></tr>
-<tr><td data-label="No." class="wrapok">14</td><td data-label="Sound" class="wrapok"><strong>Bell</strong> <span class="fr" lang="fr">Cloche</span></td><td data-label="What the chip does" class="wrapok">three partials that fade, the high ones first</td><td data-label="Good for" class="wrapok">chimes</td></tr>
-<tr><td data-label="No." class="wrapok">15</td><td data-label="Sound" class="wrapok"><strong>Fifth</strong> <span class="fr" lang="fr">Quinte</span></td><td data-label="What the chip does" class="wrapok">note, fifth and octave</td><td data-label="Good for" class="wrapok">power riffs</td></tr>
-<tr><td data-label="No." class="wrapok">16</td><td data-label="Sound" class="wrapok"><strong>Major</strong> <span class="fr" lang="fr">Majeur</span></td><td data-label="What the chip does" class="wrapok">one major chord per key</td><td data-label="Good for" class="wrapok">backing</td></tr>
-<tr><td data-label="No." class="wrapok">17</td><td data-label="Sound" class="wrapok"><strong>Minor</strong> <span class="fr" lang="fr">Mineur</span></td><td data-label="What the chip does" class="wrapok">one minor chord per key</td><td data-label="Good for" class="wrapok">backing</td></tr>
-<tr><td data-label="No." class="wrapok">18</td><td data-label="Sound" class="wrapok"><strong>Arpeggio</strong> <span class="fr" lang="fr">Arpège</span></td><td data-label="What the chip does" class="wrapok">a major chord broken into 46 notes per second</td><td data-label="Good for" class="wrapok">the chiptune sound</td></tr>
-<tr><td data-label="No." class="wrapok">19</td><td data-label="Sound" class="wrapok"><strong>Minor arp.</strong> <span class="fr" lang="fr">Arp. min.</span></td><td data-label="What the chip does" class="wrapok">the same in minor</td><td data-label="Good for" class="wrapok">dark moods</td></tr>
-<tr><td data-label="No." class="wrapok">20</td><td data-label="Sound" class="wrapok"><strong>Octave arp.</strong> <span class="fr" lang="fr">Arp. oct.</span></td><td data-label="What the chip does" class="wrapok">the note keeps jumping one octave</td><td data-label="Good for" class="wrapok">dance basses</td></tr>
+<tr><td data-label="No." class="wrapok">10</td><td data-label="Sound" class="wrapok"><strong>Echo</strong></td><td data-label="What the chip does" class="wrapok">the note, then two softer and softer repeats</td><td data-label="Good for" class="wrapok">airy melodies</td></tr>
+<tr><td data-label="No." class="wrapok">11</td><td data-label="Sound" class="wrapok"><strong>Bass</strong></td><td data-label="What the chip does" class="wrapok">square, with a sawtooth one octave below</td><td data-label="Good for" class="wrapok">bass lines</td></tr>
+<tr><td data-label="No." class="wrapok">12</td><td data-label="Sound" class="wrapok"><strong>Organ</strong></td><td data-label="What the chip does" class="wrapok">the note, its octave and the fifth above</td><td data-label="Good for" class="wrapok">held notes, hymns</td></tr>
+<tr><td data-label="No." class="wrapok">13</td><td data-label="Sound" class="wrapok"><strong>Strings</strong></td><td data-label="What the chip does" class="wrapok">three detuned voices, volume that rises then falls gently</td><td data-label="Good for" class="wrapok">pads</td></tr>
+<tr><td data-label="No." class="wrapok">14</td><td data-label="Sound" class="wrapok"><strong>Bell</strong></td><td data-label="What the chip does" class="wrapok">three partials that fade, the high ones first</td><td data-label="Good for" class="wrapok">chimes</td></tr>
+<tr><td data-label="No." class="wrapok">15</td><td data-label="Sound" class="wrapok"><strong>Fifth</strong></td><td data-label="What the chip does" class="wrapok">note, fifth and octave</td><td data-label="Good for" class="wrapok">power riffs</td></tr>
+<tr><td data-label="No." class="wrapok">16</td><td data-label="Sound" class="wrapok"><strong>Major</strong></td><td data-label="What the chip does" class="wrapok">one major chord per key</td><td data-label="Good for" class="wrapok">backing</td></tr>
+<tr><td data-label="No." class="wrapok">17</td><td data-label="Sound" class="wrapok"><strong>Minor</strong></td><td data-label="What the chip does" class="wrapok">one minor chord per key</td><td data-label="Good for" class="wrapok">backing</td></tr>
+<tr><td data-label="No." class="wrapok">18</td><td data-label="Sound" class="wrapok"><strong>Arpeggio</strong></td><td data-label="What the chip does" class="wrapok">a major chord broken into 46 notes per second</td><td data-label="Good for" class="wrapok">the chiptune sound</td></tr>
+<tr><td data-label="No." class="wrapok">19</td><td data-label="Sound" class="wrapok"><strong>Min. arp.</strong></td><td data-label="What the chip does" class="wrapok">the same in minor</td><td data-label="Good for" class="wrapok">dark moods</td></tr>
+<tr><td data-label="No." class="wrapok">20</td><td data-label="Sound" class="wrapok"><strong>Oct. arp.</strong></td><td data-label="What the chip does" class="wrapok">the note keeps jumping one octave</td><td data-label="Good for" class="wrapok">dance basses</td></tr>
 <tr><td data-label="No." class="wrapok">21</td><td data-label="Sound" class="wrapok"><strong>Laser</strong></td><td data-label="What the chip does" class="wrapok">starts two octaves up and slides down</td><td data-label="Good for" class="wrapok">shots</td></tr>
-<tr><td data-label="No." class="wrapok">22</td><td data-label="Sound" class="wrapok"><strong>Coin</strong> <span class="fr" lang="fr">Pièce</span></td><td data-label="What the chip does" class="wrapok">two notes, the second one a fourth up</td><td data-label="Good for" class="wrapok">bonuses</td></tr>
-<tr><td data-label="No." class="wrapok">23</td><td data-label="Sound" class="wrapok"><strong>Siren</strong> <span class="fr" lang="fr">Sirène</span></td><td data-label="What the chip does" class="wrapok">goes up and down forever</td><td data-label="Good for" class="wrapok">alarms</td></tr>
-<tr><td data-label="No." class="wrapok">24</td><td data-label="Sound" class="wrapok"><strong>Drum kit</strong> <span class="fr" lang="fr">Batterie</span></td><td data-label="What the chip does" class="wrapok">one drum per key, the same in every octave</td><td data-label="Good for" class="wrapok">beats</td></tr>
+<tr><td data-label="No." class="wrapok">22</td><td data-label="Sound" class="wrapok"><strong>Coin</strong></td><td data-label="What the chip does" class="wrapok">two notes, the second one a fourth up</td><td data-label="Good for" class="wrapok">bonuses</td></tr>
+<tr><td data-label="No." class="wrapok">23</td><td data-label="Sound" class="wrapok"><strong>Siren</strong></td><td data-label="What the chip does" class="wrapok">goes up and down forever</td><td data-label="Good for" class="wrapok">alarms</td></tr>
+<tr><td data-label="No." class="wrapok">24</td><td data-label="Sound" class="wrapok"><strong>Drum kit</strong></td><td data-label="What the chip does" class="wrapok">one drum per key, the same in every octave</td><td data-label="Good for" class="wrapok">beats</td></tr>
 </tbody></table></div>
 <p class="note">Vibrato, arpeggios, echoes and slides come from the CPC, which updates the chip every 7 milliseconds. The rest, the AY-3-8912 does by itself.</p>
 <p><strong>The keys of the Drum kit sound:</strong> C bass drum, C# stick, D snare, D# hand clap, E high snare, F low tom, F# closed hi-hat, G mid tom, G# pedal hi-hat, A high tom, A# open hi-hat, B cymbal.</p>
@@ -466,15 +466,15 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <div class="wrap">
 <h2 id="tests-h">The other tests, to understand the signal</h2>
 <div class="split wide-left">
-<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/sonde.png" width="1344" height="864" alt="The SONDE test: 84 edges on BUSY, none on the cassette input" loading="lazy" decoding="async"></div></figure>
-<div><h3>1. SONDE (probe): is there a signal?</h3>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/en/sonde.png" width="1344" height="864" alt="The PROBE test: 84 edges on BUSY, none on the cassette input" loading="lazy" decoding="async"></div></figure>
+<div><h3>1. PROBE: is there a signal?</h3>
 <p>MIDITEST counts the edges, that is, the 0 / 1 changes, on both inputs. Those of BUSY must go up when you play, and stay at 0 otherwise.</p></div>
-<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/capture.png" width="1344" height="864" alt="The CAPTURE test: 12 bytes decoded on BUSY, 32-microsecond pulses, verdict OK" loading="lazy" decoding="async"></div></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/en/capture.png" width="1344" height="864" alt="The CAPTURE test: 12 bytes decoded on BUSY, 32-microsecond pulses, verdict OK" loading="lazy" decoding="async"></div></figure>
 <div><h3>2. CAPTURE: is it clean?</h3>
-<p>205 ms recorded, then a verdict: OK, RIEN (nothing), BRUIT (noise) or DEFORME (distorted). With a good setup the shortest pulses last 32 µs. <kbd>T</kbd> draws the signal.</p>
+<p>205 ms recorded, then a verdict: OK, NOTHING, NOISE or GARBLED. With a good setup the shortest pulses last 32 µs. <kbd>T</kbd> draws the signal.</p>
 <p class="note">The lone 80s are the Pro Micro’s wake-up bytes. The very first one is sometimes misread (C0): the capture starts in the middle of its first bit.</p></div>
-<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/reception.png" width="1344" height="864" alt="The RECEPTION test: notes, modulation, pitch wheel and program in plain text" loading="lazy" decoding="async"></div></figure>
-<div><h3>3. RECEPTION: what does the keyboard say?</h3>
+<figure class="crt-fig"><div class="crt"><img class="net" src="assets/img/en/reception.png" width="1344" height="864" alt="The RECEIVE test: notes, modulation, pitch wheel and program in plain text" loading="lazy" decoding="async"></div></figure>
+<div><h3>3. RECEIVE: what does the keyboard say?</h3>
 <p>Every message in plain text: notes, controllers, pitch wheel, programs. The screen updates after 1 s of silence, or at once with <kbd>RETURN</kbd>.</p></div>
 </div>
 </div>
@@ -486,14 +486,14 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">What happens</th><th scope="col">Where to look</th></tr></thead>
 <tbody>
-<tr><td data-label="What happens" class="wrapok"><strong>No C, E, G, and the TX light blinks</strong></td><td data-label="Where to look" class="wrapok">Ground or pin 11. Test 1 (SONDE) should count edges on BUSY every 4 seconds.</td></tr>
+<tr><td data-label="What happens" class="wrapok"><strong>No C, E, G, and the TX light blinks</strong></td><td data-label="Where to look" class="wrapok">Ground or pin 11. Test 1 (PROBE) should count edges on BUSY every 4 seconds.</td></tr>
 <tr><td data-label="What happens" class="wrapok"><strong>No C, E, G, and the TX light stays off</strong></td><td data-label="Where to look" class="wrapok">Program not uploaded, or Pro Micro not powered.</td></tr>
 <tr><td data-label="What happens" class="wrapok"><strong>C, E, G goes on while you play</strong></td><td data-label="Where to look" class="wrapok">Nothing comes from the module: does RX go to RXI, and not to TXO? 5 V between the module’s VCC and GND? MIDI cable in the keyboard’s OUT socket?</td></tr>
-<tr><td data-label="What happens" class="wrapok"><strong>The lights blink, the CPC stays silent or plays wrong notes</strong></td><td data-label="Where to look" class="wrapok">The Pro Micro was not powered when the test started. Go back to the menu (<kbd>SPACE</kbd>) and start JOUER again.</td></tr>
-<tr><td data-label="What happens" class="wrapok"><strong>“Erreurs” (errors) goes up</strong></td><td data-label="Where to look" class="wrapok">Missing ground, or a bad contact on pin 11.</td></tr>
-<tr><td data-label="What happens" class="wrapok"><strong>“Sautes” (skipped) goes up</strong></td><td data-label="Where to look" class="wrapok">Normal: these are the Pro Micro’s wake-up bytes, not notes.</td></tr>
+<tr><td data-label="What happens" class="wrapok"><strong>The lights blink, the CPC stays silent or plays wrong notes</strong></td><td data-label="Where to look" class="wrapok">The Pro Micro was not powered when the test started. Go back to the menu (<kbd>SPACE</kbd>) and start PLAY again.</td></tr>
+<tr><td data-label="What happens" class="wrapok"><strong>“Errors” goes up</strong></td><td data-label="Where to look" class="wrapok">Missing ground, or a bad contact on pin 11.</td></tr>
+<tr><td data-label="What happens" class="wrapok"><strong>“Skips” goes up</strong></td><td data-label="Where to look" class="wrapok">Normal: these are the Pro Micro’s wake-up bytes, not notes.</td></tr>
 <tr><td data-label="What happens" class="wrapok"><strong>A note is missing when you press RETURN</strong></td><td data-label="Where to look" class="wrapok">Normal: the CPC redraws its counters in one go. Wait until you have finished playing.</td></tr>
-<tr><td data-label="What happens" class="wrapok"><strong>Everything sounds slightly out of tune</strong></td><td data-label="Where to look" class="wrapok">Is the “Molette” (wheel) cursor in the middle? If not, let the keyboard’s wheel go back to rest, or start JOUER again.</td></tr>
+<tr><td data-label="What happens" class="wrapok"><strong>Everything sounds slightly out of tune</strong></td><td data-label="Where to look" class="wrapok">Is the “Wheel” cursor in the middle? If not, let the keyboard’s wheel go back to rest, or start PLAY again.</td></tr>
 <tr><td data-label="What happens" class="wrapok"><strong>The IDE does not see the board</strong></td><td data-label="Where to look" class="wrapok">Charge-only USB cable? If not, connect RST to GND twice in a row: the board waits for a program for 8 seconds, sometimes on another port.</td></tr>
 </tbody></table></div>
 <p>The Arduino IDE’s serial monitor helps too: it shows every note received from the keyboard. Type <code>c</code> for the counters, <code>t</code> to replay C, E, G.</p>
@@ -826,11 +826,12 @@ void loop() {
 </pre>
 <h3>Build everything yourself</h3>
 <pre>git clone https://github.com/ChristopheCruz/CPC-MIDI
-RASM=/path/to/rasm ./build.sh        # the disk (build.bat on Windows)
+RASM=/path/to/rasm ./build.sh        # the three disks (build.bat on Windows)
 pip install z80
 python tools/test_miditest.py       # MIDITEST on a simulated CPC
 python tools/test_promicro.py       # the firmware, then the whole chain
-python tools/test_loader.py         # the launch screen</pre>
+python tools/test_loader.py         # the launch screen
+python tools/test_lang.py           # every screen, in the three languages</pre>
 </div>
 </section>
 

@@ -242,5 +242,4 @@ html:not(.js) .juke-piano,html:not(.js) .juke-info{display:none}
 /* ---------- tutoriel : tête de page, montage qui ne marche pas, nom affiché par le CPC ---------- */
 .hero.court{padding:2.5rem 0 2rem}
 .callout.non{border-left-color:#ff5050;background:#3a0018}
-.sons .fr{display:block;color:var(--muted);font-size:.9rem}
 @media (min-width:601px){.fichiers td:first-child{white-space:nowrap}}

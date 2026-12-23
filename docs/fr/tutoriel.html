@@ -379,7 +379,7 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <section id="disk" aria-labelledby="disk-h">
 <div class="wrap">
 <h2 id="disk-h">Étape 3 : préparer la disquette</h2>
-<p>Télécharge <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk"><strong>miditest.dsk</strong></a>. Elle contient MIDITEST v1.2 et son image de lancement.</p>
+<p>Télécharge <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest-fr.dsk"><strong>miditest-fr.dsk</strong></a>. Elle contient MIDITEST v1.2 et son image de lancement.</p>
 <ul>
 <li><strong>Lecteur Gotek :</strong> mets l’image sur la clé USB. <a href="https://github.com/ChristopheCruz/CPC-DISK/releases/latest">CPC DISK</a> prépare la clé pour toi, onglet Gotek USB.</li>
 <li><strong>Disquette 3 pouces :</strong> écris l’image avec ton outil habituel.</li>
@@ -393,7 +393,7 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <h2 id="try-h">Étape 4 : écouter, sans clavier</h2>
 <p>Tant que rien n’arrive du clavier, le Pro Micro joue <strong>do mi sol</strong> toutes les 4 secondes. Tu vérifies ainsi la moitié du montage avant de brancher l’autre.</p>
 <div class="split wide-left">
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/menu.png" width="1344" height="864" alt="Le menu de MIDITEST v1.2 : l’image du projet, puis les quatre tests" loading="lazy" decoding="async"></div><figcaption><strong>Le menu de MIDITEST</strong>L’entrée BUSY est déjà choisie.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/fr/menu.png" width="1344" height="864" alt="Le menu de MIDITEST v1.2 : l’image du projet, puis les quatre tests" loading="lazy" decoding="async"></div><figcaption><strong>Le menu de MIDITEST</strong>L’entrée BUSY est déjà choisie.</figcaption></figure>
 <div>
 <ol class="steps">
 <li>Alimente le Pro Micro avec le chargeur USB.</li>
@@ -411,7 +411,7 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <div class="wrap">
 <h2 id="play-h">Étape 5 : brancher le clavier et jouer</h2>
 <div class="split wide-left">
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/jouer.png" width="1344" height="864" alt="Le test JOUER : la liste des 24 sons, Vibrato choisi, dernière note C 5, molette poussée, touches tenues en cyan sur un clavier de piano, 0 erreur" loading="lazy" decoding="async"></div><figcaption><strong>Le test JOUER</strong>Quatre touches tenues, la dernière sonne, avec le son Vibrato et la molette poussée. « Erreurs » doit rester à 0.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/fr/jouer.png" width="1344" height="864" alt="Le test JOUER : la liste des 24 sons, Vibrato choisi, dernière note C 5, molette poussée, touches tenues en cyan sur un clavier de piano, 0 erreur" loading="lazy" decoding="async"></div><figcaption><strong>Le test JOUER</strong>Quatre touches tenues, la dernière sonne, avec le son Vibrato et la molette poussée. « Erreurs » doit rester à 0.</figcaption></figure>
 <div>
 <ol class="steps">
 <li>Relie la sortie <strong>MIDI OUT</strong> du clavier à l’entrée <strong>MIDI IN</strong> du module.</li>
@@ -466,14 +466,14 @@ arduino-cli upload -b arduino:avr:leonardo -p COM10 -i promicro-v1.1.hex</pre>
 <div class="wrap">
 <h2 id="tests-h">Les autres tests, pour comprendre le signal</h2>
 <div class="split wide-left">
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/sonde.png" width="1344" height="864" alt="Le test SONDE : 84 fronts sur BUSY, aucun sur la cassette" loading="lazy" decoding="async"></div></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/fr/sonde.png" width="1344" height="864" alt="Le test SONDE : 84 fronts sur BUSY, aucun sur la cassette" loading="lazy" decoding="async"></div></figure>
 <div><h3>1. SONDE : le signal arrive-t-il ?</h3>
 <p>MIDITEST compte les fronts, c’est-à-dire les changements 0 / 1, sur les deux entrées. Ceux de BUSY doivent augmenter quand tu joues, et rester à 0 sinon.</p></div>
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/capture.png" width="1344" height="864" alt="Le test CAPTURE : 12 octets décodés sur BUSY, impulsions de 32 microsecondes, verdict OK" loading="lazy" decoding="async"></div></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/fr/capture.png" width="1344" height="864" alt="Le test CAPTURE : 12 octets décodés sur BUSY, impulsions de 32 microsecondes, verdict OK" loading="lazy" decoding="async"></div></figure>
 <div><h3>2. CAPTURE : est-il propre ?</h3>
 <p>205 ms enregistrées, puis un verdict : OK, RIEN, BRUIT ou DEFORME. Avec un bon montage, les impulsions les plus courtes font 32 µs. <kbd>T</kbd> dessine le signal.</p>
 <p class="note">Les 80 isolés sont les octets de réveil du Pro Micro. Le tout premier est parfois lu de travers (C0) : la capture démarre au milieu de son premier bit.</p></div>
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/reception.png" width="1344" height="864" alt="Le test RECEPTION : notes, modulation, molette et programme affichés en clair" loading="lazy" decoding="async"></div></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/fr/reception.png" width="1344" height="864" alt="Le test RECEPTION : notes, modulation, molette et programme affichés en clair" loading="lazy" decoding="async"></div></figure>
 <div><h3>3. RECEPTION : que dit le clavier ?</h3>
 <p>Chaque message en clair : notes, contrôleurs, molette, programmes. L’écran se met à jour après 1 s de silence, ou tout de suite avec <kbd>RETURN</kbd>.</p></div>
 </div>
@@ -826,11 +826,12 @@ void loop() {
 </pre>
 <h3>Tout refaire soi-même</h3>
 <pre>git clone https://github.com/ChristopheCruz/CPC-MIDI
-RASM=/chemin/rasm ./build.sh        # la disquette (build.bat sous Windows)
+RASM=/chemin/rasm ./build.sh        # les trois disquettes (build.bat sous Windows)
 pip install z80
 python tools/test_miditest.py       # MIDITEST sur un CPC simulé
 python tools/test_promicro.py       # le firmware, puis toute la chaîne
-python tools/test_loader.py         # l'écran de lancement</pre>
+python tools/test_loader.py         # l'écran de lancement
+python tools/test_lang.py           # chaque écran, dans les trois langues</pre>
 </div>
 </section>
 

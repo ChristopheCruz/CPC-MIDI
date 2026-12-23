@@ -120,6 +120,8 @@ L'octet de réveil est un statut Note Off sans données (80) : il n'a aucun effe
 
 **Un défaut trouvé au passage.** MIDITEST dessine ses compteurs après une seconde de silence. Si le réveil du Pro Micro commençait pile pendant le dernier appel d'avant, long d'un dixième de milliseconde environ, le CPC le sautait, croyait la ligne calme, dessinait, et ratait la note. La v1.1 l'avait aussi. La v1.2 ne dessine plus quand un octet vient d'être sauté.
 
+**Trois disquettes.** Le même programme existe en français, en anglais et en espagnol. Seuls les textes changent : le code reste aux mêmes adresses, et le récepteur est le même à l'octet près.
+
 **Ce qui reste.** `RETURN` redessine les compteurs d'un coup : une note peut manquer si on joue à ce moment-là.
 
 ## Les outils de mesure
@@ -127,5 +129,6 @@ L'octet de réveil est un statut Note Off sans données (80) : il n'a aucun effe
 - **`tools/cpcsim.py`** : un CPC simulé (Z80, PPI, AY, durées des instructions en NOP, interruptions du firmware), repris de [SEQ-16](https://github.com/ChristopheCruz/CPC-SEQ-16).
 - **`tools/test_miditest.py`** : MIDITEST face à un signal MIDI au microseconde près.
 - **`tools/promicro_hote.cpp`, `tools/test_promicro.py`** : le firmware du Pro Micro compilé pour le PC, puis toute la chaîne jusqu'à MIDITEST.
+- **`tools/lang.py`, `tools/test_lang.py`** : les traductions de MIDITEST, et la vérification de chaque écran dans les trois langues.
 - **`tools/ay_render.py`, `tools/gen_sounds.py`, `tools/make_video.py`** : le son de la puce refait à partir de ce que MIDITEST lui envoie, pour écouter les 24 sons sur le [site](https://cpc-midi.slr-ai.com/fr/#sounds).
 - **`docs/archives/banc-essai.html`** : le guide des étapes 1 à 5, avec les branchements directs sur la cassette (qui ne marche pas) et sur BUSY.

@@ -54,7 +54,7 @@
 <p>Un módulo MIDI, un Arduino Pro Micro y unos cables en el puerto de impresora. El CPC toca tus notas en su chip de sonido, con 24 sonidos chiptune y rueda de tono.</p>
 <div class="actions">
 <a class="btn" href="../es/tutorial.html">Constrúyelo<small>tutorial paso a paso</small></a>
-<a class="btn ghost" href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk">Descargar<small>miditest.dsk · v1.2</small></a>
+<a class="btn ghost" href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest-es.dsk">Descargar<small>miditest-es.dsk · v1.2</small></a>
 </div>
 <p class="ready" aria-label='Escribe RUN"MIDITEST y pulsa RETURN'>Ready<br>RUN"MIDITEST<br><span class="cursor" aria-hidden="true"></span></p>
 </div>
@@ -66,7 +66,7 @@
 <div class="wrap">
 <h2 id="video-h">El CPC toca a Grieg</h2>
 <p>«En la gruta del rey de la montaña», una nota a la vez y un sonido por frase, con percusión en los huecos.</p>
-<figure class="crt-fig video"><div class="crt crt-video"><video controls preload="none" playsinline width="1344" height="864" poster="../assets/img/jouer.png" aria-label="Vídeo: MIDITEST toca a Grieg"><source src="../assets/video/cpc-midi.mp4" type="video/mp4"><a href="../assets/video/cpc-midi.mp4">Descargar el vídeo (MP4)</a></video></div><figcaption>Grabado en un CPC simulado que ejecuta el programa real: la imagen viene de su memoria de vídeo, el sonido de los valores enviados al chip.</figcaption></figure>
+<figure class="crt-fig video"><div class="crt crt-video"><video controls preload="none" playsinline width="1344" height="864" poster="../assets/img/es/jouer.png" aria-label="Vídeo: MIDITEST toca a Grieg"><source src="../assets/video/cpc-midi-es.mp4" type="video/mp4"><a href="../assets/video/cpc-midi-es.mp4">Descargar el vídeo (MP4)</a></video></div><figcaption>Grabado en un CPC simulado que ejecuta el programa real: la imagen viene de su memoria de vídeo, el sonido de los valores enviados al chip.</figcaption></figure>
 </div>
 </section>
 
@@ -94,8 +94,8 @@
 <li><a class="son" href="../assets/audio/16.mp3" data-n="16" data-quoi="un acorde mayor por tecla" data-air="una serie de acordes, escrita para esta página"><b>16</b> Mayor</a></li>
 <li><a class="son" href="../assets/audio/17.mp3" data-n="17" data-quoi="un acorde menor por tecla" data-air="Chopin, Marcha fúnebre"><b>17</b> Menor</a></li>
 <li><a class="son" href="../assets/audio/18.mp3" data-n="18" data-quoi="un acorde mayor desgranado, 46 notas por segundo" data-air="una serie de acordes, escrita para esta página"><b>18</b> Arpegio</a></li>
-<li><a class="son" href="../assets/audio/19.mp3" data-n="19" data-quoi="el mismo en menor" data-air="una serie de acordes, escrita para esta página"><b>19</b> Arp. menor</a></li>
-<li><a class="son" href="../assets/audio/20.mp3" data-n="20" data-quoi="la nota salta sin parar una octava" data-air="un bajo de baile, escrito para esta página"><b>20</b> Arp. octava</a></li>
+<li><a class="son" href="../assets/audio/19.mp3" data-n="19" data-quoi="el mismo en menor" data-air="una serie de acordes, escrita para esta página"><b>19</b> Arp. men.</a></li>
+<li><a class="son" href="../assets/audio/20.mp3" data-n="20" data-quoi="la nota salta sin parar una octava" data-air="un bajo de baile, escrito para esta página"><b>20</b> Arp. oct.</a></li>
 <li><a class="son" href="../assets/audio/21.mp3" data-n="21" data-quoi="empieza dos octavas más arriba y baja" data-air="una batalla espacial"><b>21</b> Láser</a></li>
 <li><a class="son" href="../assets/audio/22.mp3" data-n="22" data-quoi="dos notas, la segunda una cuarta más arriba" data-air="un puñado de monedas"><b>22</b> Moneda</a></li>
 <li><a class="son" href="../assets/audio/23.mp3" data-n="23" data-quoi="sube y baja sin fin" data-air="dos notas mantenidas"><b>23</b> Sirena</a></li>
@@ -359,14 +359,14 @@
 <section id="screens" aria-labelledby="screens-h">
 <div class="wrap">
 <h2 id="screens-h">Las pantallas de MIDITEST</h2>
-<p>Cuatro pruebas, de la señal en bruto hasta tocar. Las pantallas del programa están en francés.</p>
+<p>Cuatro pruebas, de la señal en bruto hasta tocar. El programa existe también en inglés y en francés.</p>
 <div class="gallery">
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/menu.png" width="1344" height="864" alt="El menú de MIDITEST v1.2: la imagen del proyecto y las cuatro pruebas" loading="lazy" decoding="async"></div><figcaption><strong>El menú</strong><kbd>1</kbd> a <kbd>4</kbd> inician una prueba, <kbd>E</kbd> cambia la entrada: BUSY o casete.</figcaption></figure>
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/jouer.png" width="1344" height="864" alt="La prueba JOUER: la lista de los 24 sonidos, la última nota, la rueda de tono, un teclado de piano y las teclas pulsadas" loading="lazy" decoding="async"></div><figcaption><strong>4 · JOUER (tocar)</strong>24 sonidos, la rueda de tono y las teclas que mantienes.</figcaption></figure>
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/sonde.png" width="1344" height="864" alt="La prueba SONDE: 84 flancos en BUSY, ninguno en el casete" loading="lazy" decoding="async"></div><figcaption><strong>1 · SONDE (sonda)</strong>¿Llega la señal? Se cuentan los cambios 0 / 1 en las dos entradas.</figcaption></figure>
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/capture.png" width="1344" height="864" alt="La prueba CAPTURE: 12 bytes decodificados en BUSY, impulsos de 32 microsegundos, veredicto OK" loading="lazy" decoding="async"></div><figcaption><strong>2 · CAPTURE (captura)</strong>¿Está limpia? 205 ms grabados, decodificados y con veredicto.</figcaption></figure>
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/trace.png" width="1344" height="864" alt="El trazado de la señal: un acorde de ocho notas en la línea BUSY" loading="lazy" decoding="async"></div><figcaption><strong>2 · CAPTURE, tecla T</strong>La señal, dibujada bit a bit: aquí un acorde de ocho notas.</figcaption></figure>
-<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/reception.png" width="1344" height="864" alt="La prueba RECEPTION: notas, modulación, rueda de tono y programa en texto claro" loading="lazy" decoding="async"></div><figcaption><strong>3 · RECEPTION (recepción)</strong>¿Qué dice el teclado? Cada mensaje MIDI en texto claro.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/es/menu.png" width="1344" height="864" alt="El menú de MIDITEST v1.2: la imagen del proyecto y las cuatro pruebas" loading="lazy" decoding="async"></div><figcaption><strong>El menú</strong><kbd>1</kbd> a <kbd>4</kbd> inician una prueba, <kbd>E</kbd> cambia la entrada: BUSY o casete.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/es/jouer.png" width="1344" height="864" alt="La prueba TOCAR: la lista de los 24 sonidos, la última nota, la rueda de tono, un teclado de piano y las teclas pulsadas" loading="lazy" decoding="async"></div><figcaption><strong>4 · TOCAR</strong>24 sonidos, la rueda de tono y las teclas que mantienes.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/es/sonde.png" width="1344" height="864" alt="La prueba SONDA: 84 flancos en BUSY, ninguno en el casete" loading="lazy" decoding="async"></div><figcaption><strong>1 · SONDA</strong>¿Llega la señal? Se cuentan los cambios 0 / 1 en las dos entradas.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/es/capture.png" width="1344" height="864" alt="La prueba CAPTURA: 12 bytes decodificados en BUSY, impulsos de 32 microsegundos, veredicto OK" loading="lazy" decoding="async"></div><figcaption><strong>2 · CAPTURA</strong>¿Está limpia? 205 ms grabados, decodificados y con veredicto.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/es/trace.png" width="1344" height="864" alt="El trazado de la señal: un acorde de ocho notas en la línea BUSY" loading="lazy" decoding="async"></div><figcaption><strong>2 · CAPTURA, tecla T</strong>La señal, dibujada bit a bit: aquí un acorde de ocho notas.</figcaption></figure>
+<figure class="crt-fig"><div class="crt"><img class="net" src="../assets/img/es/reception.png" width="1344" height="864" alt="La prueba RECEPCIÓN: notas, modulación, rueda de tono y programa en texto claro" loading="lazy" decoding="async"></div><figcaption><strong>3 · RECEPCIÓN</strong>¿Qué dice el teclado? Cada mensaje MIDI en texto claro.</figcaption></figure>
 </div>
 </div>
 </section>
@@ -377,7 +377,7 @@
 <div class="table-wrap fichiers"><table>
 <thead><tr><th scope="col">Archivo</th><th scope="col">Para qué sirve</th></tr></thead>
 <tbody>
-<tr><td data-label="Archivo" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest.dsk">miditest.dsk</a></strong></td><td data-label="Para qué sirve" class="wrapok">El disco del CPC: MIDITEST v1.2 y su imagen de inicio. Para un Gotek, un disco real o un emulador.</td></tr>
+<tr><td data-label="Archivo" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest-es.dsk">miditest-es.dsk</a></strong></td><td data-label="Para qué sirve" class="wrapok">El disco del CPC, en español: MIDITEST v1.2 y su imagen de inicio. Para un Gotek, un disco real o un emulador. También existe en <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest-fr.dsk">francés</a> y en <a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/miditest-en.dsk">inglés</a>.</td></tr>
 <tr><td data-label="Archivo" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.zip">promicro-v1.1.zip</a></strong></td><td data-label="Para qué sirve" class="wrapok">El programa del Pro Micro, para abrirlo en el IDE de Arduino.</td></tr>
 <tr><td data-label="Archivo" class="wrapok"><strong><a href="https://github.com/ChristopheCruz/CPC-MIDI/releases/latest/download/promicro-v1.1.hex">promicro-v1.1.hex</a></strong></td><td data-label="Para qué sirve" class="wrapok">El mismo, ya compilado, para arduino-cli.</td></tr>
 </tbody></table></div>
@@ -560,20 +560,21 @@
 <text x="403" y="450" text-anchor="middle">conservado entre las pruebas</text>
 </svg>
 </div><figcaption>El montaje por casete, tal como se probó en noviembre.</figcaption></figure>
-<p>La toma TAPE del CPC está hecha para el sonido de un magnetófono. En el CPC real las notas no pasan bien por ella, mientras que la misma señal sí pasa por BUSY. MIDITEST todavía puede escucharla: <kbd>E</kbd> en el menú elige esta entrada, y las pruebas SONDE y CAPTURE muestran siempre las dos juntas.</p>
+<p>La toma TAPE del CPC está hecha para el sonido de un magnetófono. En el CPC real las notas no pasan bien por ella, mientras que la misma señal sí pasa por BUSY. MIDITEST todavía puede escucharla: <kbd>E</kbd> en el menú elige esta entrada, y las pruebas SONDA y CAPTURA muestran siempre las dos juntas.</p>
 </div>
 </section>
 
 <section id="dev" aria-labelledby="dev-h">
 <div class="wrap">
 <h2 id="dev-h">Para desarrolladores</h2>
-<p>El programa del CPC está escrito en ensamblador Z80 (<a href="https://github.com/EdouardBERGE/rasm">rasm</a>), el del Pro Micro para el IDE de Arduino. Las 77 pruebas se ejecutan en un PC, en un CPC simulado conectado al programa real del Pro Micro.</p>
+<p>El programa del CPC está escrito en ensamblador Z80 (<a href="https://github.com/EdouardBERGE/rasm">rasm</a>), el del Pro Micro para el IDE de Arduino. Las 89 pruebas se ejecutan en un PC, en un CPC simulado conectado al programa real del Pro Micro.</p>
 <pre>git clone https://github.com/ChristopheCruz/CPC-MIDI
-RASM=/ruta/rasm ./build.sh        # el disco (build.bat en Windows)
+RASM=/ruta/rasm ./build.sh        # los tres discos (build.bat en Windows)
 pip install z80
 python tools/test_miditest.py       # MIDITEST en un CPC simulado
 python tools/test_promicro.py       # el firmware y toda la cadena
-python tools/test_loader.py         # la pantalla de inicio</pre>
+python tools/test_loader.py         # la pantalla de inicio
+python tools/test_lang.py           # cada pantalla, en los tres idiomas</pre>
 <h3>Lo que viene</h3>
 <p>Un <strong>sintetizador chiptune</strong> para el CPC, tocado desde el teclado MIDI. Con el cable STROBE, el CPC vendrá a buscar las notas cuando esté listo y dedicará todo su tiempo al sonido.</p>
 </div>
