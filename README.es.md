@@ -19,13 +19,15 @@ Un módulo MIDI 6N138, un Arduino Pro Micro y unos cables en el puerto de impres
 
 🇪🇸 Español · [🇬🇧 English](README.md) · [🇫🇷 Français](README.fr.md)
 
+🌐 **[El sitio web](https://christophecruz.github.io/CPC-MIDI/es/)** · 🎧 [Escuchar los 24 sonidos](https://christophecruz.github.io/CPC-MIDI/es/#sounds) · 📖 [El tutorial](https://christophecruz.github.io/CPC-MIDI/es/tutorial.html)
+
 </div>
 
 > **Probado en un CPC 6128 real** el 22 de diciembre de 2026: 7.294 mensajes recibidos del teclado, ninguno perdido por el Pro Micro.
 
 ## 🔌 El montaje
 
-![Esquema de cableado: teclado MIDI, módulo 6N138, Pro Micro y puerto de impresora del CPC 6128 (textos en francés)](docs/assets/img/cablage.png)
+![Esquema de cableado: teclado MIDI, módulo 6N138, Pro Micro y puerto de impresora del CPC 6128](docs/assets/img/cablage-es.png)
 
 | De | A | |
 |---|---|---|
@@ -33,11 +35,12 @@ Un módulo MIDI 6N138, un Arduino Pro Micro y unos cables en el puerto de impres
 | Pro Micro **GND** | módulo **GND** | masa |
 | módulo **RX** | Pro Micro **RXI** (pin 0) | notas recibidas, sin cruzar |
 | Pro Micro **GND** | CPC, un pin del **19 al 26** | masa, imprescindible |
-| Pro Micro **TXO** (pin 1) | CPC **11** (BUSY), con 470 Ω | notas ordenadas |
+| Pro Micro **TXO** (pin 1) | CPC **11** (BUSY), con 470 Ω | notas limpias |
 | CPC **1** (STROBE), con 470 Ω | Pro Micro **2** | opcional, para el futuro sintetizador |
 
 - El Pro Micro debe ser la versión de **5 V / 16 MHz**: la otra no soporta los 5 V del CPC.
-- El pin 11 solo debe recibir el Pro Micro: quita cualquier cable directo desde el módulo.
+- Al pin 11 solo debe llegar la señal del Pro Micro: quita cualquier cable directo desde el módulo.
+- Hay otro montaje, por la toma de casete, pero [no funciona](#cassette).
 
 ## 💾 Primeros pasos
 
@@ -47,21 +50,19 @@ Un módulo MIDI 6N138, un Arduino Pro Micro y unos cables en el puerto de impres
 4. **Sin teclado.** Alimenta primero el Pro Micro, después ejecuta `RUN"MIDITEST` y elige la prueba 4. Debes oír **do, mi, sol** cada 4 segundos.
 5. **Con el teclado.** Conéctalo al módulo: las notas de prueba se paran y el CPC toca las tuyas.
 
-📖 **El tutorial completo** (en francés), con cada paso, comprobación y solución, está en [`docs/index.html`](docs/index.html): ábrelo en un navegador tras descargar el repositorio, o usa `cpc-midi-tutoriel.zip` de la release.
+📖 **[El tutorial completo](https://christophecruz.github.io/CPC-MIDI/es/tutorial.html)** detalla cada paso, con las comprobaciones y las averías. Sin conexión, abre `docs/es/tutorial.html` tras descargar el repositorio.
 
 ## 🎹 MIDITEST
 
 Las pantallas del programa están en francés.
 
-| ![El menú de MIDITEST: la imagen del proyecto y las cuatro pruebas](docs/assets/img/menu.png) | ![La prueba JOUER: 24 sonidos, la última nota, la rueda de tono y un teclado de piano](docs/assets/img/jouer.png) |
+| ![El menú de MIDITEST v1.2: la imagen del proyecto y las cuatro pruebas](docs/assets/img/menu.png) | ![La prueba JOUER: 24 sonidos, la última nota, la rueda de tono y un teclado de piano](docs/assets/img/jouer.png) |
 |---|---|
-
-| Prueba | Para qué sirve |
-|---|---|
-| **1 SONDE** (sonda) | ¿Llega la señal? Cuenta los flancos en las entradas de casete y BUSY. |
-| **2 CAPTURE** (captura) | ¿Está limpia? Graba 205 ms, decodifica los bytes y da un veredicto. |
-| **3 RECEPTION** (recepción) | ¿Qué dice el teclado? Muestra cada mensaje MIDI en texto claro. |
-| **4 JOUER** (tocar) | Una nota a la vez, 24 sonidos: ondas simples, acordes, arpegios, ecos, campanas, percusiones. Flechas, o programas 1 a 24. La rueda de tono sube o baja la nota hasta 2 semitonos. |
+| **El menú.** `1` a `4` inician una prueba, `E` cambia la entrada: BUSY o casete. | **4 JOUER** (tocar). Una nota a la vez, 24 sonidos. Flechas, o programas 1 a 24. La rueda de tono sube o baja la nota hasta 2 semitonos. |
+| ![La prueba SONDE: 84 flancos en BUSY, ninguno en el casete](docs/assets/img/sonde.png) | ![La prueba CAPTURE: 12 bytes decodificados en BUSY, veredicto OK](docs/assets/img/capture.png) |
+| **1 SONDE** (sonda). ¿Llega la señal? Cuenta los flancos en las entradas de casete y BUSY. | **2 CAPTURE** (captura). ¿Está limpia? Graba 205 ms, decodifica los bytes y da un veredicto. |
+| ![El trazado de la señal: un acorde de ocho notas en la línea BUSY](docs/assets/img/trace.png) | ![La prueba RECEPTION: notas, modulación, rueda de tono y programa en texto claro](docs/assets/img/reception.png) |
+| **2 CAPTURE, tecla `T`.** La señal, dibujada bit a bit: aquí un acorde de ocho notas. | **3 RECEPTION** (recepción). ¿Qué dice el teclado? Muestra cada mensaje MIDI en texto claro. |
 
 **Los 24 sonidos:** 1 cuadrada · 2 octava · 3 chorus · 4 buzzer · 5 triángulo · 6 sync · 7 punteado · 8 ruido · 9 vibrato · 10 eco · 11 bajo · 12 órgano · 13 cuerdas · 14 campana · 15 quinta · 16 acorde mayor · 17 acorde menor · 18 arpegio mayor · 19 arpegio menor · 20 arpegio de octava · 21 láser · 22 moneda · 23 sirena · 24 batería (una percusión por tecla)
 
@@ -89,6 +90,23 @@ Seis intentos llevaron a este montaje. Cada uno tiene su etiqueta, con el códig
 
 ➡️ [El cuaderno de experimentos](docs/experiences.md) (en francés)
 
+<a id="cassette"></a>
+
+### 📼 El montaje por la toma de casete
+
+> 🔴 **Este montaje no funciona.** Se conserva entre las pruebas: no lo construyas para tocar.
+
+![Esquema del montaje por casete, marcado «no funciona»: teclado MIDI, módulo 6N138 alimentado por un cargador USB, toma TAPE del CPC 6128](docs/assets/img/cassette-es.png)
+
+| De | A | |
+|---|---|---|
+| cargador USB **5 V** | módulo **VCC** | 5 V |
+| cargador USB **0 V** | módulo **GND** | masa |
+| módulo **GND** | CPC, toma TAPE **2** | masa |
+| módulo **RX** | CPC, toma TAPE **4** (DATA IN), con 4,7 kΩ | las notas no pasan bien |
+
+La toma TAPE está hecha para el sonido de un magnetófono. La misma señal sí pasa por BUSY, en el puerto de impresora. MIDITEST todavía puede escuchar el casete: `E` en el menú elige esa entrada, y SONDE y CAPTURE muestran siempre las dos juntas.
+
 ## 🛠️ Compilar y probar
 
 ```bash
@@ -96,7 +114,9 @@ RASM=/ruta/rasm ./build.sh         # el disco (build.bat en Windows)
 pip install z80
 python tools/test_miditest.py      # MIDITEST en un CPC simulado (51 pruebas)
 python tools/test_loader.py        # la pantalla de carga (6 pruebas)
-python tools/test_promicro.py      # el firmware y toda la cadena (21 pruebas, necesita g++)
+python tools/test_promicro.py      # el firmware y toda la cadena (20 pruebas, necesita g++)
+python tools/test_site.py          # el sitio web y los README (15 pruebas)
+python tools/gen_site.py           # rehace las páginas del sitio
 ```
 
 ## 📁 Organización
@@ -106,8 +126,8 @@ python tools/test_promicro.py      # el firmware y toda la cadena (21 pruebas, n
 | `promicro/` | el firmware del Pro Micro (Arduino) |
 | `src/` | MIDITEST y su cargador (ensamblador Z80, rasm) |
 | `build/` | el disco listo para usar |
-| `docs/` | el tutorial, el cuaderno de experimentos, las imágenes |
-| `tools/` | el CPC simulado, las pruebas, la pantalla de carga, las capturas |
+| `docs/` | el sitio web en tres idiomas, el cuaderno de experimentos, las imágenes |
+| `tools/` | el CPC simulado, las pruebas, y lo que fabrica el sitio: páginas, sonidos, vídeo, capturas |
 
 ## 🗺️ Lo que viene
 
@@ -117,4 +137,4 @@ Mira también [SEQ-16](https://github.com/ChristopheCruz/CPC-SEQ-16), el secuenc
 
 ## 📜 Licencia
 
-[MIT](LICENSE). Las tipografías del tutorial (Press Start 2P, VT323) tienen licencia [OFL](docs/assets/fonts), igual que la de MIDITEST, derivada de Press Start 2P. Amstrad, Schneider, CPC y Arduino son marcas de sus respectivos propietarios.
+[MIT](LICENSE). Las tipografías del sitio (Press Start 2P, VT323) tienen licencia [OFL](docs/assets/fonts), igual que la de MIDITEST, derivada de Press Start 2P. Amstrad, Schneider, CPC y Arduino son marcas de sus respectivos propietarios.
