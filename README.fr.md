@@ -23,7 +23,7 @@ Un module MIDI 6N138, un Arduino Pro Micro et quelques fils sur la prise imprima
 
 </div>
 
-> **Essayé sur un vrai CPC 6128** le 22 décembre 2026 : 7 294 messages reçus du clavier, aucun perdu par le Pro Micro.
+> **Essayé sur un vrai CPC 6128** le 22 décembre 2026, avec MIDITEST v1.1 : 7 294 messages reçus du clavier, aucun perdu par le Pro Micro.
 
 ## 🔌 Le montage
 

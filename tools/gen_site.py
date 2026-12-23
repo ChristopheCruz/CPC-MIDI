@@ -346,9 +346,9 @@ def accueil(p):
                    tr("Le programme MIDITEST lit les notes sur la prise imprimante et les joue sur l’AY-3-8912.",
                       "The MIDITEST program reads the notes from the printer port and plays them on the AY-3-8912.",
                       "El programa MIDITEST lee las notas en el puerto de impresora y las toca en el AY-3-8912."))) +
-        '<p class="vu">%s</p>\n' % tr("<strong>Essayé sur un vrai CPC 6128</strong> le 22 décembre 2026 : 7 294 messages reçus du clavier, aucun perdu par le Pro Micro.",
-                                      "<strong>Tried on a real CPC 6128</strong> on 22 December 2026: 7,294 messages received from the keyboard, none lost by the Pro Micro.",
-                                      "<strong>Probado en un CPC 6128 real</strong> el 22 de diciembre de 2026: 7.294 mensajes recibidos del teclado, ninguno perdido por el Pro Micro.") +
+        '<p class="vu">%s</p>\n' % tr("<strong>Essayé sur un vrai CPC 6128</strong> le 22 décembre 2026, avec MIDITEST v1.1 : 7 294 messages reçus du clavier, aucun perdu par le Pro Micro.",
+                                      "<strong>Tried on a real CPC 6128</strong> on 22 December 2026, with MIDITEST v1.1: 7,294 messages received from the keyboard, none lost by the Pro Micro.",
+                                      "<strong>Probado en un CPC 6128 real</strong> el 22 de diciembre de 2026, con MIDITEST v1.1: 7.294 mensajes recibidos del teclado, ninguno perdido por el Pro Micro.") +
         "<h3>%s</h3>\n<p>%s</p>\n" % (
             tr("Pourquoi un Pro Micro ?", "Why a Pro Micro?", "¿Por qué un Pro Micro?"),
             tr("Le CPC n’a pas de liaison série : MIDITEST lit le signal bit par bit, un toutes les 32 microsecondes. Pendant qu’il joue une note, il n’écoute plus, et ce qui arrive à ce moment-là est perdu. Le Pro Micro, lui, écoute toujours.",

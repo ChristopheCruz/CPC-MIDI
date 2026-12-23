@@ -23,7 +23,7 @@ A 6N138 MIDI module, an Arduino Pro Micro and a few wires on the printer port. T
 
 </div>
 
-> **Tried on a real CPC 6128** on 22 December 2026: 7,294 messages received from the keyboard, none lost by the Pro Micro.
+> **Tried on a real CPC 6128** on 22 December 2026, with MIDITEST v1.1: 7,294 messages received from the keyboard, none lost by the Pro Micro.
 
 ## 🔌 The wiring
 

@@ -23,7 +23,7 @@ Un módulo MIDI 6N138, un Arduino Pro Micro y unos cables en el puerto de impres
 
 </div>
 
-> **Probado en un CPC 6128 real** el 22 de diciembre de 2026: 7.294 mensajes recibidos del teclado, ninguno perdido por el Pro Micro.
+> **Probado en un CPC 6128 real** el 22 de diciembre de 2026, con MIDITEST v1.1: 7.294 mensajes recibidos del teclado, ninguno perdido por el Pro Micro.
 
 ## 🔌 El montaje
 
