@@ -109,8 +109,8 @@ figcaption strong{display:block;color:var(--yellow);font-weight:600}
 .card{background:var(--panel);border:2px solid var(--line);padding:1.1rem 1.2rem;margin:0}
 .card h3{margin:0 0 .6rem;font-size:.75rem;line-height:1.6;color:var(--yellow)}
 .card p{margin:0;color:var(--text)}
-.split{display:grid;gap:1.5rem 2rem;grid-template-columns:1fr}
-@media (min-width:900px){.split{grid-template-columns:1fr 1fr}.split.wide-left{grid-template-columns:3fr 2fr}}
+.split{display:grid;gap:1.5rem 2rem;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.split{grid-template-columns:repeat(2,minmax(0,1fr))}.split.wide-left{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 
 /* ---------- tables ---------- */
 .table-wrap{overflow-x:auto;margin:0 0 1.4rem;border:2px solid var(--line);background:var(--bg-deep)}
@@ -189,9 +189,18 @@ td.wrapok{white-space:normal}
 .trait.st{border-top-style:dashed}
 .trait.v5{color:var(--v5)}.trait.gnd{color:var(--gnd)}.trait.rx{color:var(--rx)}.trait.tx{color:var(--tx)}.trait.st{color:var(--st)}
 
-/* ---------- écrans de MIDITEST (mode 2, 80 colonnes : il leur faut de la place) ---------- */
-.crt img.net{image-rendering:auto}
-@media (max-width:700px){.crt.defile{overflow-x:auto}.crt.defile img{width:620px;max-width:none}.crt.defile::after{display:none}}
+/* ---------- écrans de MIDITEST ---------- */
+.crt img.net{height:auto;image-rendering:auto}
+
+/* ---------- liste des sons : deux lignes par son sur un téléphone ---------- */
+@media (max-width:600px){
+  .sons tr{display:grid;grid-template-columns:2rem minmax(0,1fr);padding:.5rem .75rem}
+  .sons td{padding:0}
+  .sons td::before{content:none}
+  .sons td:nth-child(n+3){grid-column:2}
+  .sons td:first-child{color:var(--cyan)}
+  .sons td:last-child{color:var(--muted);font-size:.95rem}
+}
 
 /* ---------- étapes, verdicts, chiffres, programme ---------- */
 .grid + .vu,.table-wrap + .grid{margin-top:1.6rem}

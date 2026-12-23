@@ -9,13 +9,13 @@ RUN"MIDITEST
 ```
 
 **Play your Amstrad CPC 6128 from a MIDI keyboard.**
-A 6N138 MIDI module, an Arduino Pro Micro and a few wires on the printer port. The Pro Micro receives the notes, drops the clock and hands them to the CPC one at a time, as fast as it can play them. The MIDITEST program plays them on the AY-3-8912, with 8 chiptune sounds.
+A 6N138 MIDI module, an Arduino Pro Micro and a few wires on the printer port. The Pro Micro receives the notes, drops the clock and hands them to the CPC one at a time, as fast as it can play them. The MIDITEST program plays them on the AY-3-8912, with 24 chiptune sounds and pitch bend.
 
 ![Platform](https://img.shields.io/badge/Amstrad-CPC%206128-000080?style=flat-square&labelColor=FFFF00)
 ![MIDI](https://img.shields.io/badge/MIDI%20IN-31%2C250%20baud-000080?style=flat-square&labelColor=00FFFF)
 ![Firmware](https://img.shields.io/badge/firmware-Pro%20Micro%205%20V-000080?style=flat-square&labelColor=FF8000)
 ![Language](https://img.shields.io/badge/Z80-rasm%20assembly-000080?style=flat-square&labelColor=00FF00)
-[![Release](https://img.shields.io/badge/release-v1.1-000080?style=flat-square&labelColor=FF00FF)](https://github.com/ChristopheCruz/CPC-MIDI/releases/latest)
+[![Release](https://img.shields.io/badge/release-v1.2-000080?style=flat-square&labelColor=FF00FF)](https://github.com/ChristopheCruz/CPC-MIDI/releases/latest)
 
 🇬🇧 English · [🇫🇷 Français](README.fr.md) · [🇪🇸 Español](README.es.md)
 
@@ -53,24 +53,26 @@ A 6N138 MIDI module, an Arduino Pro Micro and a few wires on the printer port. T
 
 The program's screens are in French.
 
-![The JOUER test in MIDITEST, with its 8 sounds](docs/assets/img/jouer.png)
+| ![The MIDITEST menu: the project's picture above the four tests](docs/assets/img/menu.png) | ![The JOUER test: 24 sounds, the last note, the pitch wheel and a piano keyboard](docs/assets/img/jouer.png) |
+|---|---|
 
 | Test | What it is for |
 |---|---|
 | **1 SONDE** (probe) | Is there a signal? Counts the edges on the cassette and BUSY inputs. |
 | **2 CAPTURE** | Is it clean? Records 205 ms, decodes the bytes and gives a verdict. |
 | **3 RECEPTION** | What does the keyboard say? Shows every MIDI message in plain text. |
-| **4 JOUER** (play) | One voice, 8 sounds: square, octave, chorus, buzzer, triangle, sync, pluck, noise. Arrow keys, or programs 1 to 8. |
+| **4 JOUER** (play) | One note at a time, 24 sounds: plain waves, chords, arpeggios, echoes, bells, drums. Arrow keys, or programs 1 to 24. The pitch wheel bends the note by ±2 semitones. |
 
-`SPACE` goes back to the menu, `RETURN` refreshes the screen at once. The **Sautes** (skipped) counter may go up: it counts the Pro Micro's wake-up bytes, not lost notes.
+**The 24 sounds:** 1 square · 2 octave · 3 chorus · 4 buzzer · 5 triangle · 6 sync · 7 pluck · 8 noise · 9 vibrato · 10 echo · 11 bass · 12 organ · 13 strings · 14 bell · 15 fifth · 16 major chord · 17 minor chord · 18 major arpeggio · 19 minor arpeggio · 20 octave arpeggio · 21 laser · 22 coin · 23 siren · 24 drum kit (one drum per key)
+
+`SPACE` goes back to the menu. `RETURN` shows the counters at once, but wait until you stop playing: a note could be missed. The **Sautes** (skipped) counter may go up: it counts the Pro Micro's wake-up bytes, not lost notes.
 
 ## 🧠 How it works
 
 The CPC has no serial port: MIDITEST reads the signal bit by bit, one every 32 µs. While it plays a note it stops listening, and whatever arrives then is lost. The Pro Micro always listens. It stores the notes, gives the CPC 2 ms after each one, and wakes it with a harmless byte after a silence.
 
-- **0 messages lost out of 5,912** in simulation, with very fast playing and while the screen is being drawn. Wired straight to the module, the CPC loses 5 to 15 %.
+- **0 messages lost out of 36,472** in simulation: very fast playing, pitch wheel, sound changes, notes while the screen is being drawn. Wired straight to the module, the CPC loses 5 to 17%.
 - **3 ms of delay** per note, 9 ms for the first one after a second of silence.
-- **Known limit:** within 0.2 s of a program change, about one note in thirty may be missed.
 
 ## 🧪 The experiments
 
@@ -92,9 +94,9 @@ It took six attempts to get here. Each one has its tag, with the code and the di
 ```bash
 RASM=/path/to/rasm ./build.sh      # the disk (build.bat on Windows)
 pip install z80
-python tools/test_miditest.py      # MIDITEST on a simulated CPC (32 tests)
-python tools/test_loader.py        # the loading screen (5 tests)
-python tools/test_promicro.py      # the firmware and the whole chain (18 tests, needs g++)
+python tools/test_miditest.py      # MIDITEST on a simulated CPC (51 tests)
+python tools/test_loader.py        # the loading screen (6 tests)
+python tools/test_promicro.py      # the firmware and the whole chain (21 tests, needs g++)
 ```
 
 ## 📁 Layout
@@ -115,4 +117,4 @@ See also [SEQ-16](https://github.com/ChristopheCruz/CPC-SEQ-16), the chiptune se
 
 ## 📜 License
 
-[MIT](LICENSE). The tutorial's fonts (Press Start 2P, VT323) are under the [OFL](docs/assets/fonts). Amstrad, Schneider, CPC and Arduino are trademarks of their respective owners.
+[MIT](LICENSE). The tutorial's fonts (Press Start 2P, VT323) are under the [OFL](docs/assets/fonts), and so is MIDITEST's, derived from Press Start 2P. Amstrad, Schneider, CPC and Arduino are trademarks of their respective owners.

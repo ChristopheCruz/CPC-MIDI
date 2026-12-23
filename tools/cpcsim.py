@@ -475,9 +475,10 @@ class CPC:
         self.m.c = (0x20 if KEY_SHIFT in self.keys else 0) | (0x80 if KEY_CTRL in self.keys else 0)
         self._zero(not pressed)              # NZ = touche enfoncée
 
-    def fw_KM_READ_CHAR(self):
-        self._carry(False)
-        self.m.a = JUNK
+    def fw_KM_READ_CHAR(self):               # retenue : une touche attendait
+        attendait = bool(self.chars)
+        self.m.a = self.chars.pop(0) if attendait else JUNK
+        self._carry(attendait)
 
     def fw_KM_WAIT_CHAR(self):
         c = self.chars.pop(0) if self.chars else 13   # RETURN par défaut

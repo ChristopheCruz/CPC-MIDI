@@ -82,6 +82,17 @@ def add_file(dsk_path, name, data, load=0x0000, exec_addr=0x0000):
     return 128 + len(data)
 
 
+def add_text(dsk_path, name, texte):
+    """Ajoute un texte : ASCII, sans en-tête (OPENIN, |TYPE...)."""
+    disk, fs = _ouvrir(dsk_path)
+    data = texte.replace("\r\n", "\n").replace("\n", "\r\n").encode("ascii")
+    try:
+        fs.write_file(name, data, mode="raw", overwrite=True)
+    except CpcError as exc:
+        raise ValueError(str(exc))
+    disk.save(dsk_path)
+
+
 def remove_file(dsk_path, name):
     """Efface un fichier (ses entrées passent à #E5). True s'il existait."""
     disk, fs = _ouvrir(dsk_path)

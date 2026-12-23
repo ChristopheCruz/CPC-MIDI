@@ -1,4 +1,4 @@
-"""gen_screen.py : l'écran de chargement de CPC-MIDI (synthwave).
+"""gen_screen.py : l'écran de chargement de CPC-MIDI et le bandeau du menu.
 
 Repris de SEQ-16 (tools/gen_screen.py) : même mode, mêmes encres, même
 compression.  Le soleil est une prise MIDI, la grille un clavier de piano où
@@ -11,13 +11,17 @@ couleurs parmi les 27 de la palette.
                                    compressée (lz_pack)
     src/loader_inks.asm            les 16 encres et la bordure (src/loader.asm)
     docs/assets/img/cpc-midi.png   l'aperçu (x8 en largeur, x4 en hauteur)
+    build/BANDEAU.LZ               le haut du menu de MIDITEST : la même scène
+                                   sur 84 lignes, compressée ligne par ligne
+    src/bandeau.asm                sa hauteur et ses 16 encres (src/miditest.asm)
 
-    python tools/gen_screen.py         écrit tout cela
+    python tools/gen_screen.py         écrit tout cela (avant d'assembler)
     python tools/gen_screen.py --disk  et met le chargeur (build/loader.bin) et
                                        l'écran sur build/miditest.dsk
 
 Sur la disquette : MIDITEST (le chargeur, sans extension : RUN"MIDITEST le
-trouve avant MIDITEST.BIN), MIDITEST.SCR (l'écran), MIDITEST.BIN (le programme).
+trouve avant MIDITEST.BIN), MIDITEST.SCR (l'écran), MIDITEST.BIN (le programme),
+POLICE.TXT (la licence de la police, voir tools/gen_font.py).
 """
 import math
 import os
@@ -32,13 +36,18 @@ sys.path.insert(0, HERE)
 W, H = 160, 200
 LV = (0, 128, 255)
 LOADER_ADDR = 0xA400                       # voir src/loader.asm
-LOGO, SUBTITLE = "CPC-MIDI", "MIDITEST V1.1"
+LOGO, SUBTITLE = "CPC-MIDI", "MIDITEST V1.2"
 # Les 16 encres (couleurs du firmware, 0 à 26) et la bordure
 INKS = [0, 1, 4, 10, 8, 16, 15, 24, 26, 20, 2, 7, 3, 6, 23, 25]
 #       0 noir 1 bleu nuit 2 violet 3 mauve 4 magenta 5 rose 6 orange
 #       7 jaune 8 blanc 9 cyan 10 bleu 11 rose pâle 12 rouge sombre 13 rouge
 #       14 bleu pastel 15 jaune pâle
 BORDER = 0
+# Le menu : les encres 0 à 3 sont celles du texte en mode 1, sous le bandeau ;
+# 13, 14 et 15 sont do, mi et sol, que le menu allume et éteint.
+ENCRES_MENU = [1, 24, 20, 26, 0, 4, 10, 8, 16, 15, 2, 6, 23, 20, 24, 16]
+HAUT_BANDEAU = 84
+DO, MI, SOL = 16, 17, 18                   # encres provisoires de scene()
 
 
 def cpc_rgb(n):
@@ -121,21 +130,23 @@ class Img:
                 x += (len(g[0]) + 1) * sx
 
 
-def draw():
-    """L'écran synthwave : ciel en bandes, soleil en prise MIDI, montagnes,
-    clavier de piano en perspective."""
-    img = Img(0)
-    sky = [1, 1, 1, 2, 2, 3, 3, 4]
-    for j in range(120):
-        band = j * len(sky) // 120
+def scene(img, sky, horizon, front, soleil, broches, reliefs, etoiles, pente, touches):
+    """Ciel en bandes, soleil en prise MIDI, montagnes, clavier de piano en
+    perspective de la ligne horizon à la ligne front.
+      sky      : les bandes du ciel, de haut en bas
+      soleil   : (centre, rayon) ; broches : écart au centre, en x et en y
+      reliefs  : hauteurs des deux plans de montagnes, en fonction de x
+      pente    : largeur d'une touche à la ligne d (depuis l'horizon)
+      touches  : encres de do, mi et sol"""
+    for j in range(horizon):
+        band = j * len(sky) // horizon
         c = sky[band]
         if j % 8 == 7 and band < len(sky) - 1:     # tramage entre deux bandes
             c = sky[band + 1]
         img.rect(0, j, W, 1, c)
-    for (sx, sy) in [(9, 8), (27, 30), (52, 12), (118, 9), (144, 25), (133, 44), (16, 52),
-                     (74, 4), (101, 36), (150, 6)]:
+    for (sx, sy) in etoiles:
         img.px(sx, sy, 8)
-    cx, cy, r = 80, 96, 36                         # le soleil...
+    cx, (cy, r) = 80, soleil                       # le soleil...
     sun = [7, 7, 15, 6, 6, 5, 13, 4]
     for y in range(cy - r, cy + 1):
         dy = cy - y
@@ -143,42 +154,76 @@ def draw():
         band = (y - (cy - r)) * len(sun) // (r + 1)
         img.rect(cx - half, y, 2 * half, 1, sun[min(band, len(sun) - 1)])
     for angle in (162, 126, 90, 54, 18):           # ... en prise MIDI : 5 broches
-        a = math.radians(angle)
-        px, py = cx + 12 * math.cos(a), cy - 3 - 24 * math.sin(a)
-        img.rect(round(px) - 1, round(py) - 2, 3, 5, 2)
-        img.rect(round(px), round(py) - 1, 1, 3, 0)
+        t = math.radians(angle)
+        px, py = cx + broches[0] * math.cos(t), cy - 3 - broches[1] * math.sin(t)
+        if r > 30:
+            img.rect(round(px) - 1, round(py) - 2, 3, 5, 2)
+            img.rect(round(px), round(py) - 1, 1, 3, 0)
+        else:
+            img.rect(round(px), round(py) - 1, 1, 3, 0)
     for x in range(W):                             # montagnes (deux plans)
-        h1 = 18 + int(9 * math.sin(x * 0.09) + 6 * math.sin(x * 0.23 + 1))
-        h2 = 10 + int(5 * math.sin(x * 0.15 + 2))
-        img.rect(x, 120 - h1, 1, h1, 2)
-        img.rect(x, 120 - h2, 1, h2, 1)
-    lit = {-2: 9, 0: 7, 2: 5}                      # do, mi, sol allumés
-    front = 180
-    for y in range(120, front):                    # touches blanches
-        step = 4 + 30 * (y - 120) / 80
+        h1, h2 = reliefs(x)
+        img.rect(x, horizon - h1, 1, h1, 2)
+        img.rect(x, horizon - h2, 1, h2, 1)
+    lit = dict(zip((-2, 0, 2), touches))           # do, mi, sol allumés
+    loin = (front - horizon) * 9 // 60
+    for y in range(horizon, front):                # touches blanches
+        step = pente(y - horizon)
         for x in range(W):
             u = (x + 0.5 - 80) / step + 0.5
             k = math.floor(u)
             c = lit.get(k, 8)
-            if c == 8 and y < 129:                 # au loin : bleu pastel
+            if c == 8 and y < horizon + loin:      # au loin : bleu pastel
                 c = 14
-            if (u - k) * step < 1 and (y > 134 or abs(k) < 4):
-                c = 2 if y < 150 else 4            # séparation entre deux touches
+            if (u - k) * step < 1 and (step > 9.25 or abs(k) < 4):
+                c = 2 if step < 15.25 else 4       # séparation entre deux touches
             img.px(x, y, c)
-    for y in range(120, 151):                      # touches noires
-        step = 4 + 30 * (y - 120) / 80
+    noires = (front - horizon) * 31 // 60
+    for y in range(horizon, horizon + noires):     # touches noires
+        step = pente(y - horizon)
         for k in range(-24, 25):
             if (k + 2) % 7 in (0, 3):              # rien entre si-do et mi-fa
                 continue
             x0, x1 = 80 + (k - 0.5 - 0.3) * step, 80 + (k - 0.5 + 0.3) * step
-            img.rect(round(x0), y, max(1, round(x1) - round(x0)), 1, 0 if y < 148 else 1)
-    img.rect(0, 120, W, 1, 5)                      # horizon
+            img.rect(round(x0), y, max(1, round(x1) - round(x0)), 1,
+                     0 if y < horizon + noires - 3 else 1)
+    img.rect(0, horizon, W, 1, 5)                  # horizon
     img.rect(0, front, W, 1, 5)                    # devant du clavier
+
+
+def draw():
+    """L'écran de chargement."""
+    img = Img(0)
+    front = 180
+    scene(img, [1, 1, 1, 2, 2, 3, 3, 4], 120, front, (96, 36), (12, 24),
+          lambda x: (18 + int(9 * math.sin(x * 0.09) + 6 * math.sin(x * 0.23 + 1)),
+                     10 + int(5 * math.sin(x * 0.15 + 2))),
+          [(9, 8), (27, 30), (52, 12), (118, 9), (144, 25), (133, 44), (16, 52),
+           (74, 4), (101, 36), (150, 6)],
+          lambda d: 4 + 30 * d / 80, (9, 7, 5))
     img.rect(0, front + 1, W, H - front - 1, 0)
     img.logo(14, [8, 9, 9, 9, 14, 10, 10, 10, 2], shadow=0)
     img.centered(SUBTITLE, 46, 5)
     img.centered("AMSTRAD CPC 6128", 187, 8)
     return img.p
+
+
+def bandeau():
+    """Le haut du menu : la même scène sur 84 lignes, avec les encres du menu."""
+    img = Img(1)
+    def reliefs(x):                                # plus bas devant le soleil
+        creux = 1 - 0.62 * math.exp(-((x - 80) / 20) ** 2)
+        return (round((11 + 4 * math.sin(x * 0.09 + 0.6) + 3 * math.sin(x * 0.23 + 1)) * creux),
+                round((6 + 2.5 * math.sin(x * 0.15 + 2)) * creux))
+    scene(img, [1, 1, 1, 1, 2, 3, 3, 4], 56, HAUT_BANDEAU - 1, (54, 24), (8, 14), reliefs,
+          [(5, 6), (150, 5), (11, 25), (148, 23), (31, 38), (126, 40), (2, 16), (156, 14)],
+          lambda d: 4 + 30 * d / 38, (DO, MI, SOL))
+    img.logo(2, [8, 9, 9, 9, 14, 10, 10, 10, 10], shadow=0)
+    encre = {c: n for n, c in reversed(list(enumerate(ENCRES_MENU[:13])))}
+    encre[25] = encre[24]                          # jaune pâle : jaune
+    vers = {n: encre[c] for n, c in enumerate(INKS) if c in encre}
+    vers.update({DO: 13, MI: 14, SOL: 15})
+    return [[vers[c] for c in li] for li in img.p[:HAUT_BANDEAU]]
 
 
 # --- la mémoire écran du mode 0 ------------------------------------------------------
@@ -301,6 +346,21 @@ def write_png(path, img, sx=8, sy=4):
         fh.write(data)
 
 
+def bandeau_lignes(img):
+    """Le bandeau, ligne par ligne (80 octets chacune), prêt à compresser."""
+    return b"".join(bytes(pack_pair(li[2 * x], li[2 * x + 1]) for x in range(80)) for li in img)
+
+
+def bandeau_asm(taille):
+    return "\n".join([
+        "; Fichier généré par tools/gen_screen.py - ne pas modifier à la main.",
+        "; Le bandeau du menu (build/BANDEAU.LZ, %d octets) et les encres du menu" % taille,
+        "; (couleurs du firmware) ; 13, 14 et 15 : do, mi et sol.",
+        "BANDEAU_H equ %d" % HAUT_BANDEAU,
+        "encres_menu:",
+        "        db " + ",".join("%2d" % n for n in ENCRES_MENU), ""])
+
+
 def inks_asm():
     return "\n".join([
         "; Fichier généré par tools/gen_screen.py - ne pas modifier à la main.",
@@ -322,6 +382,13 @@ def write_all():
     write_png(os.path.join(ROOT, "docs", "assets", "img", "cpc-midi.png"), img)
     with open(os.path.join(ROOT, "src", "loader_inks.asm"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(inks_asm())
+    lignes = bandeau_lignes(bandeau())
+    lz = lz_pack(lignes)
+    assert lz_unpack(lz, len(lignes)) == lignes
+    with open(os.path.join(ROOT, "build", "BANDEAU.LZ"), "wb") as fh:
+        fh.write(lz)
+    with open(os.path.join(ROOT, "src", "bandeau.asm"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(bandeau_asm(len(lz)))
     return packed
 
 
@@ -333,11 +400,15 @@ def add_to_disk(packed):
     dsk = os.path.join(ROOT, "build", "miditest.dsk")
     amsdsk.add_file(dsk, "MIDITEST", loader, load=LOADER_ADDR, exec_addr=LOADER_ADDR)
     amsdsk.add_file(dsk, "MIDITEST.SCR", packed, load=0xC000)
-    print("OK : MIDITEST (chargeur) et MIDITEST.SCR sur build/miditest.dsk")
+    with open(os.path.join(ROOT, "docs", "assets", "fonts", "OFL-PressStart2P.txt"),
+              encoding="ascii") as fh:
+        amsdsk.add_text(dsk, "POLICE.TXT", fh.read())     # la licence de la police
+    print("OK : MIDITEST (chargeur), MIDITEST.SCR et POLICE.TXT sur build/miditest.dsk")
 
 
 if __name__ == "__main__":
     packed = write_all()
-    print("OK : build/MIDITEST.SCR (%d octets), src/loader_inks.asm, docs/assets/img/cpc-midi.png" % len(packed))
+    print("OK : build/MIDITEST.SCR (%d octets), src/loader_inks.asm, docs/assets/img/cpc-midi.png,"
+          " build/BANDEAU.LZ, src/bandeau.asm" % len(packed))
     if "--disk" in sys.argv:
         add_to_disk(packed)

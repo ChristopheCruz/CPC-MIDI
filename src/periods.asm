@@ -1,4 +1,5 @@
 ; Généré par tools/gen_periods.py : période de l'AY (1 MHz) par note MIDI
+        dw 4095,4095      ; deux demi-tons sous la note 0
 periods:
         dw 4095,4095,4095,4095,4095,4095,4095,4095      ; notes 0-7
         dw 4095,4095,4095,4050,3822,3608,3405,3214      ; notes 8-15
@@ -16,3 +17,4 @@ periods:
         dw 19,18,17,16,15,14,13,13      ; notes 104-111
         dw 12,11,11,10,9,9,8,8      ; notes 112-119
         dw 7,7,7,6,6,6,5,5      ; notes 120-127
+        dw 5,4      ; et deux au-dessus de la note 127

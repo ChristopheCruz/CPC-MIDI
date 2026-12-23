@@ -7,11 +7,11 @@ RASM=${RASM:-rasm}
 PYTHON=${PYTHON:-python3}
 mkdir -p build
 $PYTHON tools/gen_periods.py
+$PYTHON tools/gen_screen.py              # l'écran de chargement, le bandeau du menu
 rm -f build/miditest.dsk
-$RASM src/miditest.asm -o build/miditest -s
+$RASM src/miditest.asm -fq -o build/miditest -s -sq     # (-fq : textes en UTF-8)
 test -f build/miditest.dsk
-$PYTHON tools/gen_screen.py              # l'écran de chargement
 $RASM src/loader.asm                     # build/loader.bin
-$PYTHON tools/gen_screen.py --disk       # les deux sur la disquette
+$PYTHON tools/gen_screen.py --disk       # le chargeur et l'écran sur la disquette
 cp promicro/promicro.ino docs/promicro.txt   # affiché par le tutoriel
 echo "OK : build/miditest.dsk"

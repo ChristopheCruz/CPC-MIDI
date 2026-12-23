@@ -5,9 +5,9 @@ cd /d "%~dp0"
 if "%RASM%"=="" set RASM=tools\rasm.exe
 if not exist build mkdir build
 python tools\gen_periods.py || exit /b 1
-if exist build\miditest.dsk del build\miditest.dsk
-"%RASM%" src\miditest.asm -o build\miditest -s || exit /b 1
 python tools\gen_screen.py || exit /b 1
+if exist build\miditest.dsk del build\miditest.dsk
+"%RASM%" src\miditest.asm -fq -o build\miditest -s -sq || exit /b 1
 "%RASM%" src\loader.asm || exit /b 1
 python tools\gen_screen.py --disk || exit /b 1
 copy /y promicro\promicro.ino docs\promicro.txt >nul

@@ -98,7 +98,21 @@ L'octet de réveil est un statut Note Off sans données (80) : il n'a aucun effe
 
 **La surprise.** Les compteurs l'ont montré : le clavier de l'essai n'envoie pas de time code, seulement une horloge à 120 BPM.
 
-**La limite connue.** Pendant les 0,2 s qui suivent un changement de programme, une note sur trente environ peut manquer : MIDITEST déplace son repère à l'écran.
+**La limite connue.** Pendant les 0,2 s qui suivent un changement de programme, une note sur trente environ peut manquer : MIDITEST déplace son repère à l'écran. La v1.2 l'a supprimée.
+
+## Ensuite : MIDITEST v1.2
+
+*23 décembre*
+
+**Ce qui change.** L'image du projet au lancement et en haut du menu, un affichage dans le même style, 24 sons au lieu de 8, et la molette de hauteur. Le récepteur, le décodeur MIDI et le firmware du Pro Micro sont ceux de la v1.1 : le code machine est le même.
+
+**L'idée.** Le firmware du CPC est trop lent pour dessiner pendant qu'on joue. MIDITEST écrit donc lui-même dans la mémoire vidéo, par petits bouts, dans les 2 ms que le Pro Micro laisse après chaque message. Chaque appel ne fait qu'une chose longue : une note, un pas du son, la molette, ou un ou deux caractères.
+
+**Le résultat, en simulation.** Un message est toujours traité en moins de 1,4 ms, un silence en moins de 1 ms. **36 472 messages, aucun perdu** : jeu très rapide, molette, changements de son, reprise pendant l'affichage. Une bonne moitié est passée par l'émulateur Caprice32, avec les ROM d'origine du CPC 6128. Sur les mêmes changements de programme, la v1.1 en perdait 155 sur 5 646.
+
+**Un défaut trouvé au passage.** MIDITEST dessine ses compteurs après une seconde de silence. Si le réveil du Pro Micro commençait pile pendant le dernier appel d'avant, long d'un dixième de milliseconde environ, le CPC le sautait, croyait la ligne calme, dessinait, et ratait la note. La v1.1 l'avait aussi. La v1.2 ne dessine plus quand un octet vient d'être sauté.
+
+**Ce qui reste.** `RETURN` redessine les compteurs d'un coup : une note peut manquer si on joue à ce moment-là.
 
 ## Les outils de mesure
 
