@@ -14,6 +14,7 @@ bit 6 (BUSY) du port B du PPI, au microseconde près.  On vérifie :
   chaque appel (le Pro Micro laisse 2 ms après chaque message).
 
     python tools/test_miditest.py          (après build.sh ; pip install z80)
+    MIDITEST_LANGUE=en python tools/test_miditest.py     la disquette anglaise
 """
 import bisect
 import math
@@ -28,24 +29,23 @@ sys.path.insert(0, HERE)
 import amsdsk  # noqa: E402
 import cpcsim  # noqa: E402
 import gen_screen  # noqa: E402
+import lang  # noqa: E402
 
-DSK = os.path.join(ROOT, "build", "miditest.dsk")
-SYM = os.path.join(ROOT, "build", "miditest.sym")
 VERSION = "MIDITEST v1.2"
 KEY_ENTER = 6                                 # ENTER du pavé (ligne 0, bit 6)
 KEY_T, KEY_C, KEY_E = 51, 62, 58
 CHIFFRES = {"1": 64, "2": 65, "3": 57, "4": 56}
 
 
-def lire_police():
-    """src/police.asm -> {code: 8 octets}"""
-    with open(os.path.join(ROOT, "src", "police.asm"), encoding="utf-8") as fh:
+def lire_police(langue):
+    """La police de cette langue (police.asm) -> {code: 8 octets}"""
+    source = os.path.join(ROOT, "src") if langue == "fr" else lang.dossier(langue)
+    with open(os.path.join(source, "police.asm"), encoding="utf-8") as fh:
         lignes = [li.split(";")[0] for li in fh if li.strip().startswith("db ")]
     return {32 + n: bytes(int(x, 16) for x in re.findall("#([0-9a-f]{2})", li))
             for n, li in enumerate(lignes)}
 
 
-POLICE = lire_police()
 SIGNES = dict(zip(range(0x90, 0x9D), "┌┐└┘─│■·↑↓←→╌"))
 JAUNE, CYAN, BLANC = 1, 2, 3
 # les 27 couleurs du CPC, numéros du Gate Array
@@ -75,7 +75,19 @@ def _cases():
     return cases
 
 
-CASES = _cases()
+def choisir(langue):
+    """La disquette à essayer : fr, en ou es (tools/lang.py)."""
+    global LANGUE, DSK, SYM, POLICE, CASES
+    LANGUE, DSK, SYM, POLICE = langue, lang.dsk(langue), lang.symboles(langue), lire_police(langue)
+    CASES = _cases()
+
+
+def T(francais):
+    """Un texte de l'écran, tel que dans le source, dans la langue essayée."""
+    return lang.texte(francais, LANGUE).replace("Ó", "ó")       # (même dessin)
+
+
+choisir(os.environ.get("MIDITEST_LANGUE", "fr"))
 
 
 class Line:
@@ -482,11 +494,11 @@ class Capture(unittest.TestCase):
         # Verdicts et messages à l'écran (entrée choisie : BUSY)
         cpc.poke(cpc.addr("INP_MASK"), [0x40])
         cpc.call("SHOW_RESULTS")
-        self.assertEqual(cpc.row(13).split(), ["Verdict", "OK", "OK"])
+        self.assertEqual(cpc.row(13).split(), [T("Verdict"), "OK", "OK"])
         self.assertEqual(cpc.row(15).strip(), "90 3C 64 80 3C 40")
         text = cpc.screen_text()
-        self.assertIn("90 3C 64 NOTE ON  C 4  VEL 100 CANAL  1", text)
-        self.assertIn("80 3C 40 NOTE OFF C 4          CANAL  1", text)
+        self.assertIn("90 3C 64 NOTE ON  C 4  VEL 100 %s 1" % T("CANAL "), text)
+        self.assertIn("80 3C 40 NOTE OFF C 4          %s 1" % T("CANAL "), text)
 
     def test_nothing_and_noise(self):
         noise = Line()
@@ -501,15 +513,15 @@ class Capture(unittest.TestCase):
         self.assertGreater(cas["edges"], 400)
         cpc.call("POLICE_INIT")
         cpc.call("SHOW_RESULTS")
-        self.assertEqual(cpc.row(13).split()[2], "RIEN")
-        self.assertIn("aucun octet décodé", cpc.screen_text())
+        self.assertEqual(cpc.row(13).split()[2], T("   RIEN").strip())
+        self.assertIn(T("aucun octet décodé"), cpc.screen_text())
 
     def test_trace_draws(self):
         cpc = self.capture({6: stream([0x90, 0x3C, 0x64], 5), 7: None})
         cpc.key_events = [(cpc.t + 2_000_000, cpc.t + 2_100_000, cpcsim.KEY_SPACE)]
         cpc.call("TRACE")
         self.assertEqual(cpc.mode, 2)
-        self.assertTrue(cpc.row80(1).startswith("TRACE    haut : CASSETTE    bas : BUSY"), cpc.row80(1))
+        self.assertEqual(cpc.row80(1).strip(), T("TRACE    haut : CASSETTE    bas : BUSY    un bit MIDI = 4 points (32 us)"))
         # bande 1 : BUSY sur les lignes de texte 5 (haut) et 6 (bas), pixels 2-3
         hi = cpc.peek(0xC000 + 5 * 80 + 0x1000, 80)
         lo = cpc.peek(0xC000 + 6 * 80 + 0x1000, 80)
@@ -531,14 +543,14 @@ class Ecran(unittest.TestCase):
             attendu = bytes(gen_screen.pack_pair(ligne[2 * x], ligne[2 * x + 1]) for x in range(80))
             self.assertEqual(cpc.peek(base, 80), attendu, "ligne %d du bandeau" % y)
         self.assertEqual(cpc.row(13).strip(), VERSION)
-        for n, texte in ((15, "1  SONDE     niveaux et fronts"),
-                         (17, "2  CAPTURE   octets, tracé du signal"),
-                         (19, "3  RECEPTION messages en direct"),
-                         (21, "4  JOUER     24 sons chiptune"),
-                         (23, "E  ENTREE    BUSY, imprimante 11")):
-            self.assertEqual(cpc.row(n).strip(), texte)
+        for n, touche, nom, texte in ((15, "1", " SONDE", "niveaux et fronts"),
+                                      (17, "2", " CAPTURE", "octets, tracé du signal"),
+                                      (19, "3", " RECEPTION", "messages en direct"),
+                                      (21, "4", " JOUER", "24 sons chiptune"),
+                                      (23, "E", " ENTREE", "BUSY, imprimante 11   ")):
+            self.assertEqual(cpc.row(n).strip(), "%s %-11s%s" % (touche, T(nom), T(texte).strip()))
         self.assertEqual(cpc.case(15, 3), ("1", 0, 2))              # marine sur cyan
-        self.assertEqual(cpc.case(15, 6), ("S", JAUNE, 0))
+        self.assertEqual(cpc.case(15, 6), (T(" SONDE")[1], JAUNE, 0))
         # les encres du bandeau (0 à 12 : fixes) et les deux modes de chaque trame
         self.assertEqual(cpc.palette[:13], [COULEURS[c] for c in gen_screen.ENCRES_MENU[:13]])
         self.assertEqual(cpc.palette[16], COULEURS[1])              # la bordure : marine
@@ -568,7 +580,7 @@ class Ecran(unittest.TestCase):
 
     def test_ecran_des_essais(self):
         """Hors du menu : mode 1, plus d'interruptions, marine, jaune, cyan, blanc."""
-        for touche, titre in (("1", "SONDE"), ("3", "RECEPTION"), ("4", "JOUER")):
+        for touche, titre in (("1", T(" SONDE")[1:]), ("3", T(" RECEPTION")[1:]), ("4", T(" JOUER")[1:])):
             cpc = MidiCPC()
             cpc.to_menu()
             cpc.menu(touche, until="TS_LOOP" if touche == "1" else "RX_IDLE")
@@ -596,8 +608,8 @@ class FromMenu(unittest.TestCase):
             cpc.step()
             cpc.run_until("TS_LOOP")
         # la dernière fenêtre affichée a vu des fronts sur BUSY, aucun sur cassette
-        self.assertRegex(cpc.row(7), "Niveau 1  Fronts +0   Total +0 ")
-        fronts = int(re.search(r"Niveau 1  Fronts +(\d+)", cpc.row(12))[1])
+        self.assertRegex(cpc.row(7), "%s +1  %s +0   Total +0 " % (T("Niveau"), T("Fronts")))
+        fronts = int(re.search(r"%s +1  %s +(\d+)" % (T("Niveau"), T("Fronts")), cpc.row(12))[1])
         self.assertGreater(fronts, 100)
         self.assertGreater(cpc.row(13).count("■"), 15)
         self.assertEqual(cpc.row(8).count("■"), 0)
@@ -608,14 +620,14 @@ class FromMenu(unittest.TestCase):
     def test_autre_entree(self):
         """E : cassette au lieu de BUSY."""
         cpc = self.start()
-        self.assertIn("BUSY, imprimante 11", cpc.row(23))   # entrée par défaut
+        self.assertIn(T("BUSY, imprimante 11   "), cpc.row(23))   # entrée par défaut
         cpc.taper(KEY_E)
         cpc.step()
         cpc.run_until("MENU_KEY")
-        self.assertIn("CASSETTE, prise TAPE 4", cpc.row(23))
+        self.assertIn(T("CASSETTE, prise TAPE 4"), cpc.row(23))
         self.assertEqual(cpc.var("INP_MASK"), 0x80)
         cpc.menu("3", until="RX_IDLE")
-        self.assertIn("TAPE repos 1", cpc.row(25))
+        self.assertIn(T("TAPE repos ") + "1", cpc.row(25))
         cpc.lines[7] = Line(stream([0x90, 0x3C, 0x64], cpc.t + 5000))
         cpc.run_to(cpc.t + 20_000)
         self.assertEqual(cpc.var("RX_COUNT", 2), 3)
@@ -645,10 +657,10 @@ class FromMenu(unittest.TestCase):
         cpc.lines[6] = Line(stream([0x90, 0x3C, 0x64], t0 + 2000) +
                             stream([0xB0, 0x01, 0x20], t0 + 80_000))
         cpc.run_to(t0 + 1_600_000)                      # affichage après 1 s de silence
-        self.assertEqual(cpc.row(6), "90 3C 64 NOTE ON  C 4  VEL 100 CANAL  1 ")
-        self.assertEqual(cpc.row(7), "B0 01 20 CONTROLE   1 =  32    CANAL  1←")
-        self.assertEqual(cpc.row(24), "Octets     6 Erreurs     0 Sautes     0 ")
-        self.assertEqual(cpc.row(25), "F8         0 FE          0 BUSY repos 1 ")
+        self.assertEqual(cpc.row(6), "90 3C 64 NOTE ON  C 4  VEL 100 %s 1 " % T("CANAL "))
+        self.assertEqual(cpc.row(7), "B0 01 20 %s  1 =  32    %s 1←" % (T("CONTROLE "), T("CANAL ")))
+        self.assertEqual(cpc.row(24), "%-7s    6 %-8s    0 %-7s    0 " % (T("Octets"), T("Erreurs"), T("Sautes")))
+        self.assertEqual(cpc.row(25), ("F8         0 FE          0 %s1" % T("BUSY repos ")).ljust(40))
         cpc.taper(cpcsim.KEY_SPACE)
         cpc.run_until("MENU_KEY")
 
@@ -717,7 +729,7 @@ class RealPlaying(unittest.TestCase):
         self.assertGreaterEqual(got, 2 * PLAYING_BYTES - 5, (got, cpc.var("RX_ERRS", 2)))
         self.assertEqual(cpc.var("RX_ERRS", 2), 0)
         self.assertIn(VERSION, cpc.row(13))             # (abort remis à 0)
-        self.assertIn("4  JOUER", cpc.row(21))
+        self.assertIn("4 " + T(" JOUER"), cpc.row(21))
 
     def test_jouer_replay_after_rest(self):
         """Reprise juste après l'affichage de JOUER (1 s de silence)."""
@@ -756,7 +768,7 @@ class Interrupts(unittest.TestCase):
         cpc.space_at = end
         cpc.run_to(end)
         self.assertEqual(cpc.n_isr, n_isr, "interruption pendant l'essai")
-        self.assertRegex(cpc.row(24), r"Octets +[1-9]", "(aucun affichage : test sans objet)")
+        self.assertRegex(cpc.row(24), T("Octets") + " +[1-9]", "(aucun affichage : test sans objet)")
         cpc.run_until("MENU_KEY", 2_000_000_000)
         return cpc, t0, end
 
@@ -879,7 +891,7 @@ class Sons(unittest.TestCase):
         cpc.start_test("4")
         for n, (nom, mix, forme, _) in enumerate(SONS):
             lu = "".join(cpc.case(6 + n % 8, 1 + 13 * (n // 8) + i)[0] for i in range(12))
-            self.assertEqual(lu.strip(), "%d %s" % (n + 1, nom))
+            self.assertEqual(lu.strip(), "%d%s" % (n + 1, T(" " + nom)))
             avant = len(cpc.ay_writes)
             cpc.call("INST_SELECT", a=n)
             w = [(r, v) for _, r, v in cpc.ay_writes[avant:]]
@@ -944,8 +956,8 @@ class Sons(unittest.TestCase):
         self.run_jouer(cpc, ev, t0 + 700_000)
         self.assertEqual(cpc.var("INST"), 3)
         self.assertEqual(cpc.case(9, 4), ("B", 0, JAUNE))
-        self.assertEqual(cpc.case(6, 4), ("C", BLANC, 0))
-        self.assertEqual(cpc.row(15).strip(), "Enveloppe en dents de scie, pour basses")
+        self.assertEqual(cpc.case(6, 4), (T(" Carré")[1], BLANC, 0))
+        self.assertEqual(cpc.row(15).strip(), T("Enveloppe en dents de scie, pour basses"))
         ep = int(period(48) / 16 + 0.5)
         w = [(r, v) for _, r, v in cpc.ay_writes[w0:]]
         i = w.index((13, 0x08))                         # dents de scie
@@ -1021,7 +1033,7 @@ class Sons(unittest.TestCase):
         vols = [v for _, r, v in cpc.ay_writes[w0:] if r == 8]
         self.assertEqual(vols, PLAYING_VOLUMES)
         self.assertEqual(cpc.var("RX_ERRS", 2), 0)
-        self.assertEqual(cpc.row(16)[:12], "Note F 4 110")
+        self.assertEqual(cpc.row(16)[:12], T("Note") + " F 4 110")
         self.assertRegex(cpc.row(25), "F8 +[1-9]")
 
     def test_enter_shows_reception_with_clock(self):
@@ -1152,14 +1164,14 @@ class Molette(unittest.TestCase):
         """Derrière le Pro Micro (reconnu à un octet 80 seul), le curseur suit."""
         cpc = MidiCPC()
         t0 = cpc.start_test("4")
-        self.assertEqual(cpc.row(16)[18:], "Molette ──────■────── ")
+        self.assertEqual(cpc.row(16)[18:], "%-8s──────■────── " % T("Molette"))
         cpc.lines[6] = Line(reveille(stream([0xE0, 127, 127], t0 + 4000)))
         cpc.run_to(t0 + 200_000)
-        self.assertEqual(cpc.row(16)[18:], "Molette ────────────■ ")
+        self.assertEqual(cpc.row(16)[18:], "%-8s────────────■ " % T("Molette"))
         self.assertEqual((cpc.case(16, 39)[1], cpc.case(16, 33)[1]), (JAUNE, CYAN))
         cpc.lines[6] = Line(reveille(stream([0xE0, 0, 0], t0 + 210_000)))
         cpc.run_to(t0 + 400_000)
-        self.assertEqual(cpc.row(16)[18:], "Molette ■──────────── ")
+        self.assertEqual(cpc.row(16)[18:], "%-8s■──────────── " % T("Molette"))
 
 
 if __name__ == "__main__":

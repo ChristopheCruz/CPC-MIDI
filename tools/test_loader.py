@@ -19,7 +19,7 @@ import amsdsk  # noqa: E402
 import gen_screen  # noqa: E402
 import test_miditest as M  # noqa: E402
 
-DSK = os.path.join(ROOT, "build", "miditest.dsk")
+DSK = M.DSK                                   # (MIDITEST_LANGUE : voir test_miditest.py)
 
 
 def read(*parts):
